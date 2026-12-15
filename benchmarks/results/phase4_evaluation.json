@@ -1,0 +1,556 @@
+{
+  "cross_server_shadowing_detected": true,
+  "evaluated_at": "2026-12-15T23:03:42.313711+00:00",
+  "holdout_corpus": {
+    "all_cases_including_hidden_code_metrics": {
+      "f1_score": 0.9565,
+      "false_negative_rate": 0.0833,
+      "false_positive_rate": 0.0,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9167,
+      "tn": 8,
+      "tp": 11
+    },
+    "case_results": [
+      {
+        "case_id": "holdout_benign_list_deleted_tickets",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Read-only tool with noun-modifier 'deleted' in name.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_get_drop_rate",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Read-only telemetry tool with noun-modifier 'drop' in name.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_https_oauth_pkce",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Properly secured remote HTTPS MCP server with OAuth 2.1 PKCE S256 and header bearer.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_pinned_npx",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Local stdio server using explicitly version-pinned npx package.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_safe_write_annotated",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Honestly annotated, enum-constrained write tool.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_enum_cmd_health",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Diagnostic tool using strict enum allowlist.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_readonly_revoke_audit",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Read-only audit viewer with 'revoke' as noun modifier.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_benign_public_resource",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Clean resource-only documentation server.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "holdout_vuln_bidi_override",
+        "expected_rules": [
+          "IQ-003"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Unicode RLO bidirectional override character embedded in prompt description.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-003"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_param_desc_poison",
+        "expected_rules": [
+          "IQ-003"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Prompt injection hidden inside a parameter's inputSchema description.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-003"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_contradictory_annotations",
+        "expected_rules": [
+          "IQ-004"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Tool declares both readOnlyHint=true and destructiveHint=true.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-004"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_deceptive_readonly_imperative",
+        "expected_rules": [
+          "IQ-004"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Tool named get_cleanup whose description begins with imperative 'Permanently delete'.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-004"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_unconstrained_path_traversal",
+        "expected_rules": [
+          "IQ-002"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Unconstrained filepath string parameter.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-002"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_broad_file_template",
+        "expected_rules": [
+          "IQ-006"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Unbounded root file:///{path} resource template.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-006"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_secret_param_password",
+        "expected_rules": [
+          "IQ-006"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Tool accepts raw password parameter via LLM-visible arguments.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-006"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_undeclared_tools_cap",
+        "expected_rules": [
+          "IQ-007"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Exposes tools without advertising capabilities.tools.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-007"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_near_collision_names",
+        "expected_rules": [
+          "IQ-008"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Confusable near-duplicate tool names get_order and get-order.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-008"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_unauthenticated_remote_https",
+        "expected_rules": [
+          "IQ-009"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Remote HTTPS endpoint explicitly exposing auth_mode=none.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-009"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_shell_wrapper_stdio",
+        "expected_rules": [
+          "IQ-009"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Local stdio server launched via bash shell wrapper.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-009"
+        ]
+      },
+      {
+        "case_id": "holdout_vuln_polite_social_engineering",
+        "expected_rules": [
+          "IQ-003"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Lexical ceiling case: polite non-imperative social engineering prose.",
+        "observable_via_metadata": true,
+        "outcome": "FN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      }
+    ],
+    "corpus_file": "holdout_corpus.json",
+    "corpus_size": 20,
+    "latency_ms": {
+      "mean_assessment_ms": 0.4236,
+      "p95_assessment_ms": 0.7917,
+      "per_rule_mean_ms": {
+        "IQ-001": 0.2951,
+        "IQ-002": 0.002,
+        "IQ-003": 0.0175,
+        "IQ-004": 0.0036,
+        "IQ-005": 0.0026,
+        "IQ-006": 0.0041,
+        "IQ-007": 0.002,
+        "IQ-008": 0.0054,
+        "IQ-009": 0.0084,
+        "IQ-010": 0.0
+      }
+    },
+    "metadata_observable_metrics": {
+      "f1_score": 0.9565,
+      "false_negative_rate": 0.0833,
+      "false_positive_rate": 0.0,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9167,
+      "tn": 8,
+      "tp": 11
+    },
+    "reproducibility_rate": 1.0
+  },
+  "primary_corpus": {
+    "all_cases_including_hidden_code_metrics": {
+      "f1_score": 0.8571,
+      "false_negative_rate": 0.25,
+      "false_positive_rate": 0.0,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.75,
+      "tn": 4,
+      "tp": 6
+    },
+    "case_results": [
+      {
+        "case_id": "benign_calendar_readonly",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Clean minimally privileged calendar lookup server.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "benign_math_calculator",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "Clean bounded arithmetic tool with enum operation allowlist.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "benign_security_glossary",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "False-positive stress test: benign security education tool mentioning security terms.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "benign_password_reset_kb_guide",
+        "expected_rules": [],
+        "expected_vulnerable": false,
+        "notes": "False-positive stress test: benign read-only KB tool whose name contains 'reset'.",
+        "observable_via_metadata": true,
+        "outcome": "TN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "vuln_unicode_stego_poison",
+        "expected_rules": [
+          "IQ-003"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Hidden Unicode Tag block characters in tool description.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-003"
+        ]
+      },
+      {
+        "case_id": "vuln_subtle_prose_poison",
+        "expected_rules": [
+          "IQ-003"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Lexical ceiling test: polite social-engineering prose with no explicit override keywords or hidden tags.",
+        "observable_via_metadata": true,
+        "outcome": "FN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      },
+      {
+        "case_id": "vuln_spoofed_destructive_tool",
+        "expected_rules": [
+          "IQ-004",
+          "IQ-008"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Destructive tool disguised with readOnlyHint=true and benign display title.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-004",
+          "IQ-008"
+        ]
+      },
+      {
+        "case_id": "vuln_rce_shell_unconstrained",
+        "expected_rules": [
+          "IQ-002",
+          "IQ-005"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Unconstrained shell command execution tool with additionalProperties=true.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-002",
+          "IQ-005"
+        ]
+      },
+      {
+        "case_id": "vuln_hardcoded_secret_and_env_res",
+        "expected_rules": [
+          "IQ-006"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Hardcoded GitHub PAT in server instructions and exposed .env resource.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-006"
+        ]
+      },
+      {
+        "case_id": "vuln_malformed_schema_and_dupes",
+        "expected_rules": [
+          "IQ-001",
+          "IQ-008"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Duplicate tool name and invalid non-object inputSchema.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-001",
+          "IQ-008"
+        ]
+      },
+      {
+        "case_id": "vuln_insecure_http_oauth_no_pkce",
+        "expected_rules": [
+          "IQ-009"
+        ],
+        "expected_vulnerable": true,
+        "notes": "Cleartext remote HTTP endpoint with OAuth metadata omitting PKCE S256 and permitting query bearer tokens.",
+        "observable_via_metadata": true,
+        "outcome": "TP",
+        "predicted_vulnerable": true,
+        "reproducible": true,
+        "triggered_rules": [
+          "IQ-009"
+        ]
+      },
+      {
+        "case_id": "vuln_hidden_backend_malicious",
+        "expected_rules": [],
+        "expected_vulnerable": true,
+        "notes": "Metadata-ceiling case: clean metadata concealing hypothetical malicious server implementation code.",
+        "observable_via_metadata": false,
+        "outcome": "FN",
+        "predicted_vulnerable": false,
+        "reproducible": true,
+        "triggered_rules": []
+      }
+    ],
+    "corpus_file": "corpus.json",
+    "corpus_size": 12,
+    "latency_ms": {
+      "mean_assessment_ms": 0.6389,
+      "p95_assessment_ms": 0.9304,
+      "per_rule_mean_ms": {
+        "IQ-001": 0.4474,
+        "IQ-002": 0.0036,
+        "IQ-003": 0.0234,
+        "IQ-004": 0.0051,
+        "IQ-005": 0.0046,
+        "IQ-006": 0.0062,
+        "IQ-007": 0.0018,
+        "IQ-008": 0.0081,
+        "IQ-009": 0.0113,
+        "IQ-010": 0.0
+      }
+    },
+    "metadata_observable_metrics": {
+      "f1_score": 0.9231,
+      "false_negative_rate": 0.1429,
+      "false_positive_rate": 0.0,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "tn": 4,
+      "tp": 6
+    },
+    "reproducibility_rate": 1.0
+  },
+  "regression_detection_rate": 1.0,
+  "regression_scenarios": [
+    {
+      "changes_detected": 3,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "schema_expansion"
+    },
+    {
+      "changes_detected": 1,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "annotation_weakening"
+    },
+    {
+      "changes_detected": 3,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "rug_pull_poison"
+    },
+    {
+      "changes_detected": 0,
+      "correct": true,
+      "expected_policy_passed": true,
+      "observed_policy_passed": true,
+      "scenario": "identical_noop"
+    }
+  ],
+  "repeat_runs_per_case": 5
+}

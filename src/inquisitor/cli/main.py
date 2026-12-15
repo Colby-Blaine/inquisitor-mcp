@@ -25,6 +25,7 @@ from inquisitor import (
     COMPARISON_SCHEMA_VERSION,
     CONFIG_AUDIT_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
+    HISTORY_SCHEMA_VERSION,
     SOURCE_AUDIT_SCHEMA_VERSION,
     SUPPLY_CHAIN_SCHEMA_VERSION,
     __version__,
@@ -61,6 +62,8 @@ from inquisitor.policies import (
     resolve_approved_target,
 )
 from inquisitor.reporting import (
+    AssessmentHistoryReport,
+    build_history_from_paths,
     render_assessment_html,
     render_assessment_sarif,
     render_assessment_terminal,
@@ -75,6 +78,8 @@ from inquisitor.reporting import (
     render_findings_terminal,
     render_fleet_html,
     render_fleet_terminal,
+    render_history_html,
+    render_history_terminal,
     render_json,
     render_rule_describe_terminal,
     render_rules_list_terminal,
@@ -87,6 +92,7 @@ from inquisitor.rules import (
     run_assessment,
     run_fleet_assessment,
 )
+from inquisitor.schemas import export_all_schemas
 from inquisitor.source_audit import (
     SOURCE_AUDIT_RULES,
     SourceAuditReport,
@@ -453,6 +459,30 @@ def _cmd_verify_behavior(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_history(args: argparse.Namespace) -> int:
+    paths = [Path(p) for p in args.artifacts]
+    if len(paths) < 2:
+        raise InvalidSnapshotError("History timeline requires at least 2 snapshot/report files.")
+    policy = load_assessment_policy(Path(args.policy)) if args.policy else None
+    history = build_history_from_paths(paths, policy=policy)
+    if args.format == "json":
+        rendered = render_json(history)
+    elif args.format == "html":
+        rendered = render_history_html(history)
+    else:
+        rendered = render_history_terminal(history)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    return EXIT_OK
+
+
+def _cmd_schemas_export(args: argparse.Namespace) -> int:
+    out_dir = Path(args.output_dir)
+    written = export_all_schemas(out_dir)
+    for path in written:
+        sys.stdout.write(f"Exported {path}\n")
+    return EXIT_OK
+
+
 def _cmd_baseline_create(args: argparse.Namespace) -> int:
     bundle = load_offline_snapshot(Path(args.snapshot))
     policy = load_assessment_policy(Path(args.policy)) if args.policy else None
@@ -540,6 +570,15 @@ def _cmd_report(args: argparse.Namespace) -> int:
         if schema_version == BEHAVIORAL_SCHEMA_VERSION:
             beh_report = BehavioralVerificationReport.model_validate(raw)
             _write_or_print(_render_behavioral(beh_report, args.format), output_path)
+            return EXIT_OK
+        if schema_version == HISTORY_SCHEMA_VERSION:
+            hist_report = AssessmentHistoryReport.model_validate(raw)
+            if args.format == "json":
+                _write_or_print(render_json(hist_report), output_path)
+            elif args.format == "html":
+                _write_or_print(render_history_html(hist_report), output_path)
+            else:
+                _write_or_print(render_history_terminal(hist_report), output_path)
             return EXIT_OK
     except ValidationError as exc:
         raise InvalidSnapshotError(f"Artifact validation failed: {exc}") from exc
@@ -675,6 +714,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_beh.add_argument("--output", help="Write behavioral verification report to file")
     p_beh.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_beh.set_defaults(handler=_cmd_verify_behavior)
+
+    # history
+    p_hist = subparsers.add_parser(
+        "history",
+        help="Build chronological security trend report from ordered snapshots/reports",
+    )
+    p_hist.add_argument(
+        "--artifacts",
+        nargs="+",
+        required=True,
+        help="Ordered paths to 2+ snapshots, baselines, or assessment reports",
+    )
+    p_hist.add_argument("--policy", help="Optional AssessmentPolicy JSON")
+    p_hist.add_argument("--format", choices=("terminal", "json", "html"), default="terminal")
+    p_hist.add_argument("--output", help="Write history timeline report to file")
+    p_hist.set_defaults(handler=_cmd_history)
+
+    # schemas
+    p_sch = subparsers.add_parser("schemas", help="Export versioned JSON Schema contracts")
+    sch_sub = p_sch.add_subparsers(dest="schemas_command", required=True)
+    p_sexp = sch_sub.add_parser("export", help="Export Draft 2020-12 JSON Schemas for all models")
+    p_sexp.add_argument(
+        "--output-dir", default="schemas", help="Target directory (default: schemas)"
+    )
+    p_sexp.set_defaults(handler=_cmd_schemas_export)
 
     # baseline
     p_base = subparsers.add_parser("baseline", help="Create or compare security baselines")

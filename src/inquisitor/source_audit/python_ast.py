@@ -843,23 +843,30 @@ def audit_python_source(
     *,
     snapshot: EvidenceBundle | None = None,
 ) -> SourceAuditReport:
-    """Statically analyze a Python file or directory of MCP server source code via AST."""
+    """Statically analyze Python and/or TypeScript/JavaScript MCP server source files."""
+    from inquisitor.source_audit.ts_js_audit import TS_JS_EXTENSIONS, analyze_ts_js_file
+
     if not target_path.exists():
         raise InvalidSnapshotError(f"Source path not found: {target_path}")
 
-    py_files: list[Path]
+    supported_exts = {".py", *TS_JS_EXTENSIONS}
+    source_files: list[Path]
     if target_path.is_file():
-        if target_path.suffix.lower() != ".py":
+        if target_path.suffix.lower() not in supported_exts:
             raise InvalidSnapshotError(
-                f"Static AST source audit expects a .py file or directory, got: {target_path}"
+                "Static source audit expects a .py/.ts/.tsx/.js/.mjs/.cjs file or directory, "
+                f"got: {target_path}"
             )
-        py_files = [target_path]
+        source_files = [target_path]
         base_root = target_path.parent
     else:
-        py_files = sorted(
+        ignored_dirs = {"__pycache__", ".venv", "node_modules", "dist", "build"}
+        source_files = sorted(
             p
-            for p in target_path.rglob("*.py")
-            if "__pycache__" not in p.parts and ".venv" not in p.parts
+            for p in target_path.rglob("*")
+            if p.is_file()
+            and p.suffix.lower() in supported_exts
+            and not ignored_dirs.intersection(p.parts)
         )
         base_root = target_path
 
@@ -876,12 +883,15 @@ def audit_python_source(
     file_summaries: list[SourceFileSummary] = []
     all_findings: list[Finding] = []
 
-    for py_file in py_files:
+    for src_file in source_files:
         try:
-            rel_label = py_file.relative_to(base_root).as_posix()
+            rel_label = src_file.relative_to(base_root).as_posix()
         except ValueError:
-            rel_label = py_file.name
-        f_summary, f_findings = _analyze_python_file(py_file, rel_label, snapshot_tool_hints)
+            rel_label = src_file.name
+        if src_file.suffix.lower() == ".py":
+            f_summary, f_findings = _analyze_python_file(src_file, rel_label, snapshot_tool_hints)
+        else:
+            f_summary, f_findings = analyze_ts_js_file(src_file, rel_label, snapshot_tool_hints)
         file_summaries.append(f_summary)
         all_findings.extend(f_findings)
 

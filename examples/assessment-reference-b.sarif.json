@@ -140,7 +140,7 @@
             }
           ],
           "message": {
-            "text": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.readOnlyHint] readOnlyHint=true conflicts with action term 'delete' in tool declaration.. Remediation: Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only."
+            "text": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.readOnlyHint] readOnlyHint=true conflicts with action term '_' in tool declaration.. Remediation: Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only."
           },
           "partialFingerprints": {
             "inquisitorFindingId/v1": "IQ-004-aa2f8afe4864"
@@ -177,7 +177,7 @@
             }
           ],
           "message": {
-            "text": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.destructiveHint] destructiveHint=false conflicts with destructive term 'delete'.. Remediation: Set destructiveHint=true for destructive operations and verify server-side authorization checks."
+            "text": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.destructiveHint] destructiveHint=false conflicts with destructive term '_'.. Remediation: Set destructiveHint=true for destructive operations and verify server-side authorization checks."
           },
           "partialFingerprints": {
             "inquisitorFindingId/v1": "IQ-004-abb3c3787716"
@@ -584,7 +584,7 @@
             }
           ],
           "message": {
-            "text": "State-changing tool 'run_diagnostics_sql' omits ToolAnnotations [informational / needs_review]. Evidence: [tools.run_diagnostics_sql.annotations] Tool matches state-changing indicator 'run' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true).. Remediation: Declare explicit ToolAnnotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) accurately reflecting behavior."
+            "text": "State-changing tool 'run_diagnostics_sql' omits ToolAnnotations [informational / needs_review]. Evidence: [tools.run_diagnostics_sql.annotations] Tool matches state-changing indicator '_' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true).. Remediation: Declare explicit ToolAnnotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) accurately reflecting behavior."
           },
           "partialFingerprints": {
             "inquisitorFindingId/v1": "IQ-004-ac12cf7c75d1"
@@ -731,7 +731,7 @@
                   "mcp",
                   "annotation_consistency"
                 ],
-                "version": "1.0.0"
+                "version": "1.1.0"
               },
               "shortDescription": {
                 "text": "Tool Annotation and Semantic Consistency"
@@ -823,7 +823,7 @@
                   "mcp",
                   "namespace_hygiene"
                 ],
-                "version": "1.0.0"
+                "version": "1.1.0"
               },
               "shortDescription": {
                 "text": "Tool Namespace Hygiene and Ambiguous Declarations"
@@ -1336,8 +1336,8 @@
               }
             }
           ],
-          "semanticVersion": "0.3.0",
-          "version": "0.3.0"
+          "semanticVersion": "0.4.0",
+          "version": "0.4.0"
         }
       }
     }

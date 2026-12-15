@@ -1,6 +1,6 @@
 # INQUISITOR — Security Rule Catalog
 
-*Catalog Version: 0.3.0 | Last updated: 2026-12-15*
+*Catalog Version: 0.4.0 | Last updated: 2026-12-15*
 
 Every INQUISITOR security rule operates deterministically over normalized artifacts (canonical `EvidenceBundle`, multi-server fleets, or offline MCP client configs) without requiring live target access or LLM inference.
 
@@ -13,11 +13,11 @@ Every INQUISITOR security rule operates deterministically over normalized artifa
 | `IQ-001` | 1.0.0 | `schema_conformance` | `confirmed_violation` | Tool `inputSchema` / `outputSchema` JSON Schema validity & MCP structural conformance |
 | `IQ-002` | 1.0.0 | `permissive_schema` | `suspected_weakness` | Overly permissive input schemas, unconstrained sensitive sinks, `additionalProperties` |
 | `IQ-003` | 1.0.0 | `prompt_injection_surface` | `suspected_weakness` / `confirmed_violation` | Model-visible prompt injection markers, concealment phrases, invisible Unicode controls |
-| `IQ-004` | 1.0.0 | `annotation_consistency` | `suspected_weakness` / `informational` | Contradictions between `ToolAnnotations` and tool name/description semantics |
+| `IQ-004` | 1.1.0 | `annotation_consistency` | `suspected_weakness` / `informational` | Contradictions between `ToolAnnotations` and tool name/description semantics (verb-vs-noun aware) |
 | `IQ-005` | 1.0.0 | `high_risk_capability` | `suspected_weakness` | Unconstrained high-impact execution/egress surfaces (shell, SQL, filesystem write, dispatch) |
 | `IQ-006` | 1.0.0 | `sensitive_data_exposure` | `confirmed_violation` / `suspected_weakness` | Embedded credential patterns, sensitive resource URI patterns, secret-bearing parameters |
 | `IQ-007` | 1.0.0 | `capability_consistency` | `confirmed_violation` / `indeterminate` / `informational` | Declared capabilities vs. observed inventory, uncollected surfaces, `listChanged` mutability |
-| `IQ-008` | 1.0.0 | `namespace_hygiene` | `confirmed_violation` / `suspected_weakness` / `informational` | Tool name collisions, near-collisions, misleading titles, missing descriptions |
+| `IQ-008` | 1.1.0 | `namespace_hygiene` | `confirmed_violation` / `suspected_weakness` / `informational` | Tool name collisions, near-collisions, misleading titles (word-boundary aware), missing descriptions |
 | `IQ-009` | 1.0.0 | `transport_auth_posture` | `confirmed_violation` / `suspected_weakness` / `indeterminate` | Plaintext remote HTTP, OAuth 2.1 PKCE/bearer metadata, missing auth observability, shell wrappers, unpinned runners |
 | `IQ-010` | 1.0.0 | `policy_enforcement` | `confirmed_violation` | Organizational policy checks (allow/deny tool lists, max tools, required annotations, schema strictness) |
 | `IQ-101` | 1.0.0 | `cross_server_collision` | `confirmed_violation` / `suspected_weakness` | Exact and confusable tool name collisions across multiple MCP servers in a fleet |

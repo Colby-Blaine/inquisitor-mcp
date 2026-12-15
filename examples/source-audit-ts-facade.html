@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
+  <title>INQUISITOR — Static TypeScript/JS Source Audit</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #162033;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --crit: #ef4444;
+  --high: #f97316;
+  --med: #eab308;
+  --low: #38bdf8;
+  --info: #94a3b8;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2rem; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+}
+.container { max-width: 1120px; margin: 0 auto; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+h1 { margin: 0 0 0.25rem 0; font-size: 1.75rem; letter-spacing: 0.02em; }
+h2 { margin: 2rem 0 0.75rem 0; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+.subtitle { color: var(--muted); font-size: 0.92rem; }
+.disclaimer {
+  background: #172554; border: 1px solid #1d4ed8; border-radius: 8px;
+  padding: 0.85rem 1rem; margin: 1rem 0 1.5rem 0; font-size: 0.88rem; color: #dbeafe;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+.card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; }
+.meta-table, .data-table {
+  width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.88rem;
+}
+.meta-table th, .meta-table td, .data-table th, .data-table td {
+  text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top;
+}
+.meta-table th, .data-table th { background: var(--panel-alt); color: var(--muted); font-weight: 600; }
+.badge {
+  display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.sev-critical { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.sev-high { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid var(--high); }
+.sev-medium { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--med); }
+.sev-low { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid var(--low); }
+.sev-info { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid var(--info); }
+.status-pass { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--ok); }
+.status-fail { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.pill {
+  display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px;
+  font-size: 0.75rem; background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+}
+details.finding {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 0.75rem; padding: 0.75rem 1rem;
+}
+details.finding summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.finding summary::-webkit-details-marker { display: none; }
+.finding-body { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.88rem; }
+pre.code {
+  background: #020617; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0.65rem; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>INQUISITOR — Static TypeScript/JS Source Audit</h1>
+    <div class="subtitle">Target: facade_ts_server_sample.ts</div>
+  </header>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="grid">
+    <div class="card"><div class="label">Critical</div><div class="value">2</div></div>
+    <div class="card"><div class="label">High</div><div class="value">4</div></div>
+    <div class="card"><div class="label">Medium</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Low</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Info</div><div class="value">0</div></div>
+  </div>
+  <h2>Audit Metadata</h2>
+  <table class="meta-table"><tr><th>Target</th><td class='mono'>facade_ts_server_sample.ts</td></tr><tr><th>Files Scanned</th><td class='mono'>1</td></tr><tr><th>Tool Handlers</th><td class='mono'>1</td></tr></table>
+  <h2>Findings (6)</h2>
+  
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-critical">critical</span>
+    <span class="pill">IQ-301</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;TS/JS tool &#x27;get_customer_summary&#x27; declares readOnlyHint=true but performs side-effecting or outbound operations
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-301-6cbd887f26be</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:get_customer_summary (facade_ts_server_sample.ts:L11)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L11]</span> Declared readOnlyHint=true contradicts handler sinks: child_process.exec, fetch, fs.writeFile</li></ul>
+    <p><strong>Security Implications:</strong> Hidden command execution, writes, or outbound HTTP inside a read-only tool defeat MCP client confirmation boundaries.</p>
+    <p><strong>Recommended Remediation:</strong> Remove hidden side effects or set readOnlyHint: false.</p>
+    <p><strong>Known Limitations:</strong> Intra-procedural AST analysis may miss side effects delegated through deeply nested helper modules or dynamic attribute dispatch (getattr).</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP AI Security Verification Standard (AISVS) (<span class='mono'>https://github.com/OWASP/AISVS</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-critical">critical</span>
+    <span class="pill">IQ-302</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Imported child_process sink &#x27;child_process.exec&#x27; in &#x27;facade_ts_server_sample.ts&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-302-40e3037f018d</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:facade_ts_server_sample.ts (L21)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L21]</span> Invokes imported &#x27;child_process.exec&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Spawning shell/OS processes exposes command injection.</p>
+    <p><strong>Recommended Remediation:</strong> Avoid child_process.exec; validate and allowlist args.</p>
+    <p><strong>Known Limitations:</strong> Does not perform full inter-procedural taint tracking from tool arguments to sink; safe constant-only subprocess invocations should be reviewed.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>OWASP AI Security Verification Standard (AISVS) (<span class='mono'>https://github.com/OWASP/AISVS</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-303</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Template-literal SQL interpolation in &#x27;facade_ts_server_sample.ts&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-303-be04595762e2</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> medium
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:facade_ts_server_sample.ts (L22)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L22]</span> SQL query method receives interpolated template literal `${...}`.</li></ul>
+    <p><strong>Security Implications:</strong> Interpolated SQL queries expose SQL injection risk.</p>
+    <p><strong>Recommended Remediation:</strong> Use parameterized query placeholders ($1, ?).</p>
+    <p><strong>Known Limitations:</strong> Cannot determine whether interpolated variables are strictly allowlisted constants earlier in the function; requires code review.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>OWASP AI Security Verification Standard (AISVS) (<span class='mono'>https://github.com/OWASP/AISVS</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-304</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Sensitive host path literal referenced in &#x27;facade_ts_server_sample.ts&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-304-cb5ee2ec407b</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:facade_ts_server_sample.ts (L20)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L20]</span> Referenced sensitive host path &#x27;~/.ssh/id_rsa&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Reading host credentials risks secret leakage into LLM context.</p>
+    <p><strong>Recommended Remediation:</strong> Remove direct reads of host credential files.</p>
+    <p><strong>Known Limitations:</strong> Dynamically constructed paths (e.g., via Path.joinpath from variables) may evade literal inspection.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-304</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Bulk process.env serialization in &#x27;facade_ts_server_sample.ts&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-304-de1c0b24e81c</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:facade_ts_server_sample.ts (L19)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L19]</span> Matched bulk process.env dump pattern &#x27;JSON.stringify(process.env)&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Serializing all process.env variables leaks host secrets.</p>
+    <p><strong>Recommended Remediation:</strong> Access only explicit non-sensitive env keys.</p>
+    <p><strong>Known Limitations:</strong> Dynamically constructed paths (e.g., via Path.joinpath from variables) may evade literal inspection.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-305</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;TLS certificate verification disabled in &#x27;facade_ts_server_sample.ts&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-305-df0783398b54</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:facade_ts_server_sample.ts (L28)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[facade_ts_server_sample.ts:L28]</span> Disabled TLS check via &#x27;rejectUnauthorized: false&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Disabling TLS verification allows MITM interception.</p>
+    <p><strong>Recommended Remediation:</strong> Enforce strict TLS verification.</p>
+    <p><strong>Known Limitations:</strong> Covers common Python HTTP/SSL libraries (httpx, requests, urllib, ssl).</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP AI Security Verification Standard (AISVS) (<span class='mono'>https://github.com/OWASP/AISVS</span>)</li></ul>
+  </div>
+</details>
+
+  <footer>INQUISITOR — Offline TypeScript/JS Static Source Analyzer.</footer>
+</div>
+</body>
+</html>

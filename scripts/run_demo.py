@@ -26,12 +26,14 @@ from inquisitor.policies import (
     resolve_approved_target,
 )
 from inquisitor.reporting import (
+    build_assessment_history,
     render_assessment_html,
     render_assessment_sarif,
     render_comparison_html,
     render_comparison_sarif,
     render_config_audit_html,
     render_findings_html,
+    render_history_html,
     render_json,
 )
 from inquisitor.rules import run_assessment
@@ -169,6 +171,35 @@ def run_demo() -> None:
             by_severity=sc_report.summary.by_severity,
             disclaimer=sc_report.assurance_disclaimer,
             footer_note="INQUISITOR — Offline Supply-Chain Auditor.",
+        ),
+        encoding="utf-8",
+    )
+
+    # 8. Phase IV artifacts: Meridian Helpdesk trend timeline & TypeScript source audit report
+    history = build_assessment_history(
+        [report_a, report_b, report_c],
+        labels=["v1.0.0 (Baseline)", "v1.4.0 (Regression)", "v1.5.0 (Remediated)"],
+    )
+    (EXAMPLES_DIR / "meridian-history.json").write_text(render_json(history), encoding="utf-8")
+    (EXAMPLES_DIR / "meridian-history.html").write_text(
+        render_history_html(history), encoding="utf-8"
+    )
+    ts_report = audit_python_source(
+        REPO_ROOT / "fixtures" / "source_samples" / "facade_ts_server_sample.ts"
+    )
+    (EXAMPLES_DIR / "source-audit-ts-facade.html").write_text(
+        render_findings_html(
+            title="INQUISITOR — Static TypeScript/JS Source Audit",
+            subtitle=f"Target: {ts_report.target_path}",
+            metadata_rows=[
+                ("Target", ts_report.target_path),
+                ("Files Scanned", str(ts_report.summary.files_scanned)),
+                ("Tool Handlers", str(ts_report.summary.tool_handlers_detected)),
+            ],
+            findings=ts_report.findings,
+            by_severity=ts_report.summary.by_severity,
+            disclaimer=ts_report.assurance_disclaimer,
+            footer_note="INQUISITOR — Offline TypeScript/JS Static Source Analyzer.",
         ),
         encoding="utf-8",
     )

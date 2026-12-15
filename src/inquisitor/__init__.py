@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 EVIDENCE_SCHEMA_VERSION = "inquisitor.evidence/v1"
 BASELINE_SCHEMA_VERSION = "inquisitor.baseline/v1"
@@ -14,6 +14,7 @@ SOURCE_AUDIT_SCHEMA_VERSION = "inquisitor.source_audit/v1"
 SUPPLY_CHAIN_SCHEMA_VERSION = "inquisitor.supply_chain/v1"
 BEHAVIORAL_SCHEMA_VERSION = "inquisitor.behavioral/v1"
 POLICY_RECOMMENDATION_SCHEMA_VERSION = "inquisitor.policy_recommendation/v1"
+HISTORY_SCHEMA_VERSION = "inquisitor.history/v1"
 TARGET_MANIFEST_SCHEMA_VERSION = "inquisitor.targets/v1"
 FINGERPRINT_ALGORITHM = "inquisitor-canonical-sha256-v1"
 
@@ -34,6 +35,7 @@ __all__ = [
     "EVIDENCE_SCHEMA_VERSION",
     "FINGERPRINT_ALGORITHM",
     "FLEET_ASSESSMENT_SCHEMA_VERSION",
+    "HISTORY_SCHEMA_VERSION",
     "POLICY_RECOMMENDATION_SCHEMA_VERSION",
     "SOURCE_AUDIT_SCHEMA_VERSION",
     "SUPPLY_CHAIN_SCHEMA_VERSION",

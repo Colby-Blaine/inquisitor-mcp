@@ -7,11 +7,14 @@ from inquisitor.source_audit.python_ast import (
     SourceFileSummary,
     audit_python_source,
 )
+from inquisitor.source_audit.ts_js_audit import TS_JS_EXTENSIONS, analyze_ts_js_file
 
 __all__ = [
     "SOURCE_AUDIT_RULES",
     "SourceAuditReport",
     "SourceAuditSummary",
     "SourceFileSummary",
+    "TS_JS_EXTENSIONS",
+    "analyze_ts_js_file",
     "audit_python_source",
 ]

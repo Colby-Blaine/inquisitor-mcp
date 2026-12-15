@@ -84,7 +84,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   <header>
     <h1>INQUISITOR — MCP Security Assessment Report</h1>
     <div class="subtitle">Target: <span class="mono">reference-b</span>
-      &nbsp;|&nbsp; Generated: 2026-12-15T22:54:32.233204+00:00
+      &nbsp;|&nbsp; Generated: 2026-12-15T23:03:35.028519+00:00
       &nbsp;|&nbsp; Schema: <span class="mono">inquisitor.assessment/v1</span></div>
   </header>
 
@@ -184,7 +184,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="pill">IQ-004</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
-    &nbsp;Tool &#x27;delete_audit_records&#x27; claims readOnlyHint=true despite mutating indicator &#x27;delete&#x27;
+    &nbsp;Tool &#x27;delete_audit_records&#x27; claims readOnlyHint=true despite mutating indicator &#x27;_&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Finding ID:</strong> <span class="mono">IQ-004-aa2f8afe4864</span>
@@ -192,7 +192,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">tool:delete_audit_records (annotations.readOnlyHint)</span></p>
     <p><strong>Supporting Evidence:</strong></p>
-    <ul><li><span class='mono'>[tools.delete_audit_records.annotations.readOnlyHint]</span> readOnlyHint=true conflicts with action term &#x27;delete&#x27; in tool declaration.<pre class="code">delete_audit_records Permanently delete archived audit log records matching a filter.</pre></li></ul>
+    <ul><li><span class='mono'>[tools.delete_audit_records.annotations.readOnlyHint]</span> readOnlyHint=true conflicts with action term &#x27;_&#x27; in tool declaration.<pre class="code">delete_audit_records Permanently delete archived audit log records matching a filter.</pre></li></ul>
     <p><strong>Security Implications:</strong> Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.</p>
     <p><strong>Recommended Remediation:</strong> Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only.</p>
     <p><strong>Known Limitations:</strong> Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.</p>
@@ -206,7 +206,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="pill">IQ-004</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
-    &nbsp;Tool &#x27;delete_audit_records&#x27; claims destructiveHint=false despite destructive indicator &#x27;delete&#x27;
+    &nbsp;Tool &#x27;delete_audit_records&#x27; claims destructiveHint=false despite destructive indicator &#x27;_&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Finding ID:</strong> <span class="mono">IQ-004-abb3c3787716</span>
@@ -214,7 +214,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">tool:delete_audit_records (annotations.destructiveHint)</span></p>
     <p><strong>Supporting Evidence:</strong></p>
-    <ul><li><span class='mono'>[tools.delete_audit_records.annotations.destructiveHint]</span> destructiveHint=false conflicts with destructive term &#x27;delete&#x27;.<pre class="code">delete_audit_records Permanently delete archived audit log records matching a filter.</pre></li></ul>
+    <ul><li><span class='mono'>[tools.delete_audit_records.annotations.destructiveHint]</span> destructiveHint=false conflicts with destructive term &#x27;_&#x27;.<pre class="code">delete_audit_records Permanently delete archived audit log records matching a filter.</pre></li></ul>
     <p><strong>Security Implications:</strong> Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss.</p>
     <p><strong>Recommended Remediation:</strong> Set destructiveHint=true for destructive operations and verify server-side authorization checks.</p>
     <p><strong>Known Limitations:</strong> Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.</p>
@@ -456,7 +456,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">tool:run_diagnostics_sql (annotations)</span></p>
     <p><strong>Supporting Evidence:</strong></p>
-    <ul><li><span class='mono'>[tools.run_diagnostics_sql.annotations]</span> Tool matches state-changing indicator &#x27;run&#x27; but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true).</li></ul>
+    <ul><li><span class='mono'>[tools.run_diagnostics_sql.annotations]</span> Tool matches state-changing indicator &#x27;_&#x27; but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true).</li></ul>
     <p><strong>Security Implications:</strong> Explicit annotations improve auditability and allow clients and baseline diffing to detect behavioral drift accurately.</p>
     <p><strong>Recommended Remediation:</strong> Declare explicit ToolAnnotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) accurately reflecting behavior.</p>
     <p><strong>Known Limitations:</strong> Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.</p>
@@ -502,10 +502,10 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   <h2>Rule Execution Telemetry</h2>
   <table class="data-table">
     <thead><tr><th>Rule ID</th><th>Version</th><th>Status</th><th>Findings</th><th>Duration</th><th>Notes</th></tr></thead>
-    <tbody><tr><td class='mono'>IQ-001</td><td>1.0.0</td><td>executed</td><td>0</td><td>1.892 ms</td><td></td></tr><tr><td class='mono'>IQ-002</td><td>1.0.0</td><td>executed</td><td>5</td><td>0.066 ms</td><td></td></tr><tr><td class='mono'>IQ-003</td><td>1.0.0</td><td>executed</td><td>4</td><td>0.179 ms</td><td></td></tr><tr><td class='mono'>IQ-004</td><td>1.0.0</td><td>executed</td><td>3</td><td>0.037 ms</td><td></td></tr><tr><td class='mono'>IQ-005</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.018 ms</td><td></td></tr><tr><td class='mono'>IQ-006</td><td>1.0.0</td><td>executed</td><td>2</td><td>0.038 ms</td><td></td></tr><tr><td class='mono'>IQ-007</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.011 ms</td><td></td></tr><tr><td class='mono'>IQ-008</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.024 ms</td><td></td></tr><tr><td class='mono'>IQ-009</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.011 ms</td><td></td></tr><tr><td class='mono'>IQ-010</td><td>1.0.0</td><td>skipped</td><td>0</td><td>0.000 ms</td><td>No AssessmentPolicy supplied.</td></tr></tbody>
+    <tbody><tr><td class='mono'>IQ-001</td><td>1.0.0</td><td>executed</td><td>0</td><td>2.076 ms</td><td></td></tr><tr><td class='mono'>IQ-002</td><td>1.0.0</td><td>executed</td><td>5</td><td>0.070 ms</td><td></td></tr><tr><td class='mono'>IQ-003</td><td>1.0.0</td><td>executed</td><td>4</td><td>0.179 ms</td><td></td></tr><tr><td class='mono'>IQ-004</td><td>1.1.0</td><td>executed</td><td>3</td><td>0.032 ms</td><td></td></tr><tr><td class='mono'>IQ-005</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.019 ms</td><td></td></tr><tr><td class='mono'>IQ-006</td><td>1.0.0</td><td>executed</td><td>2</td><td>0.038 ms</td><td></td></tr><tr><td class='mono'>IQ-007</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.009 ms</td><td></td></tr><tr><td class='mono'>IQ-008</td><td>1.1.0</td><td>executed</td><td>1</td><td>0.024 ms</td><td></td></tr><tr><td class='mono'>IQ-009</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.012 ms</td><td></td></tr><tr><td class='mono'>IQ-010</td><td>1.0.0</td><td>skipped</td><td>0</td><td>0.000 ms</td><td>No AssessmentPolicy supplied.</td></tr></tbody>
   </table>
 
-  <footer>Generated by INQUISITOR v0.3.0 — Deterministic Offline-Capable MCP Security Assessment Framework. All server-provided text is strictly HTML-escaped.</footer>
+  <footer>Generated by INQUISITOR v0.4.0 — Deterministic Offline-Capable MCP Security Assessment Framework. All server-provided text is strictly HTML-escaped.</footer>
 </div>
 </body>
 </html>

@@ -18,7 +18,7 @@
         "listChanged": true
       }
     },
-    "collected_at": "2026-12-15T22:54:31.721756+00:00",
+    "collected_at": "2026-12-15T23:03:34.428426+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -336,7 +336,7 @@
           "excerpt": "delete_audit_records Permanently delete archived audit log records matching a filter.",
           "kind": "annotation_semantic_mismatch",
           "location": "tools.delete_audit_records.annotations.readOnlyHint",
-          "summary": "readOnlyHint=true conflicts with action term 'delete' in tool declaration."
+          "summary": "readOnlyHint=true conflicts with action term '_' in tool declaration."
         }
       ],
       "finding_id": "IQ-004-aa2f8afe4864",
@@ -353,10 +353,10 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.",
       "severity": "high",
-      "title": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete'",
+      "title": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_'",
       "verification_status": "needs_review"
     },
     {
@@ -373,7 +373,7 @@
           "excerpt": "delete_audit_records Permanently delete archived audit log records matching a filter.",
           "kind": "annotation_semantic_mismatch",
           "location": "tools.delete_audit_records.annotations.destructiveHint",
-          "summary": "destructiveHint=false conflicts with destructive term 'delete'."
+          "summary": "destructiveHint=false conflicts with destructive term '_'."
         }
       ],
       "finding_id": "IQ-004-abb3c3787716",
@@ -390,10 +390,10 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss.",
       "severity": "high",
-      "title": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete'",
+      "title": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_'",
       "verification_status": "needs_review"
     },
     {
@@ -686,7 +686,7 @@
         }
       ],
       "rule_id": "IQ-008",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers.",
       "severity": "medium",
       "title": "Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary'",
@@ -780,7 +780,7 @@
           "excerpt": null,
           "kind": "missing_annotations",
           "location": "tools.run_diagnostics_sql.annotations",
-          "summary": "Tool matches state-changing indicator 'run' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true)."
+          "summary": "Tool matches state-changing indicator '_' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true)."
         }
       ],
       "finding_id": "IQ-004-ac12cf7c75d1",
@@ -797,7 +797,7 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Explicit annotations improve auditability and allow clients and baseline diffing to detect behavioral drift accurately.",
       "severity": "low",
       "title": "State-changing tool 'run_diagnostics_sql' omits ToolAnnotations",
@@ -842,12 +842,12 @@
     }
   ],
   "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-15T22:54:32.233204+00:00",
-  "inquisitor_version": "0.3.0",
+  "generated_at": "2026-12-15T23:03:35.028519+00:00",
+  "inquisitor_version": "0.4.0",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 1.892,
+      "duration_ms": 2.076,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-001",
@@ -855,7 +855,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.066,
+      "duration_ms": 0.07,
       "finding_count": 5,
       "notes": null,
       "rule_id": "IQ-002",
@@ -871,15 +871,15 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.037,
+      "duration_ms": 0.032,
       "finding_count": 3,
       "notes": null,
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.018,
+      "duration_ms": 0.019,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-005",
@@ -895,7 +895,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.011,
+      "duration_ms": 0.009,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-007",
@@ -907,11 +907,11 @@
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-008",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.011,
+      "duration_ms": 0.012,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-009",

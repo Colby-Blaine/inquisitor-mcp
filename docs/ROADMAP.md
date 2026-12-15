@@ -40,6 +40,16 @@
 
 ---
 
+## Phase IV — Empirical Refinement, TypeScript Analysis, History & CI/CD (Completed)
+
+- [x] **Empirical Rule Refinement & Holdout Evaluation:** Refined `IQ-004 v1.1.0` and `IQ-008 v1.1.0` (verb-vs-noun & title-boundary fixes), added a fresh 20-case independent holdout corpus (`benchmarks/holdout_corpus.json`), and recorded transparent before/after metrics in `docs/EVALUATION.md`.
+- [x] **Assessment History & Trend Visualization:** Added `inquisitor history` (`inquisitor.history/v1`) with zero-JavaScript inline SVG sparklines and chronological drift tracking (`src/inquisitor/reporting/history_reporter.py`, `examples/meridian-history.html`).
+- [x] **TypeScript / JavaScript Static Source Analysis:** Extended `inquisitor audit-source` to inspect `.ts`/`.tsx`/`.js`/`.mjs`/`.cjs` MCP servers strictly offline with comment stripping and `IQ-301`–`IQ-305` coverage (`src/inquisitor/source_audit/ts_js_audit.py`).
+- [x] **Exported JSON Schema Contracts:** Added `inquisitor schemas export` generating Draft 2020-12 JSON Schemas (`schemas/*.schema.json`) for all 12 versioned contracts, verified by automated drift & validation tests.
+- [x] **CI/CD & SARIF Security Gate Workflows:** Added `.github/workflows/ci.yml` (cross-platform Python 3.12/3.13 quality gates) and reusable `.github/workflows/inquisitor-security-gate.yml` (SARIF 2.1.0 upload to GitHub Code Scanning).
+
+---
+
 ## Unresolved Questions Requiring Future Research or Human Input
 
 1. **Public Licensing Confirmation:** Apache-2.0 is provisionally selected in `LICENSE`; confirm preference prior to any public repository release.

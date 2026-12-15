@@ -248,7 +248,7 @@
       "indeterminate_details": null,
       "security_rationale": "Previously observed finding is no longer present.",
       "significance": "info",
-      "summary": "Resolved finding IQ-004 (high): Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete'"
+      "summary": "Resolved finding IQ-004 (high): Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_'"
     },
     {
       "after": null,
@@ -260,7 +260,7 @@
       "indeterminate_details": null,
       "security_rationale": "Previously observed finding is no longer present.",
       "significance": "info",
-      "summary": "Resolved finding IQ-004 (high): Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete'"
+      "summary": "Resolved finding IQ-004 (high): Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_'"
     },
     {
       "after": null,
@@ -510,7 +510,7 @@
       "summary": "Tool 'list_queue_tickets' tightened schema constraints for parameter 'queue': enum restricted by removing ['security-internal']."
     }
   ],
-  "compared_at": "2026-12-15T22:54:32.243779+00:00",
+  "compared_at": "2026-12-15T23:03:35.039806+00:00",
   "current_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
   "current_target_id": "reference-c",
   "fingerprint_matched": false,
@@ -697,7 +697,7 @@
           "excerpt": "delete_audit_records Permanently delete archived audit log records matching a filter.",
           "kind": "annotation_semantic_mismatch",
           "location": "tools.delete_audit_records.annotations.readOnlyHint",
-          "summary": "readOnlyHint=true conflicts with action term 'delete' in tool declaration."
+          "summary": "readOnlyHint=true conflicts with action term '_' in tool declaration."
         }
       ],
       "finding_id": "IQ-004-aa2f8afe4864",
@@ -714,10 +714,10 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.",
       "severity": "high",
-      "title": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete'",
+      "title": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_'",
       "verification_status": "needs_review"
     },
     {
@@ -734,7 +734,7 @@
           "excerpt": "delete_audit_records Permanently delete archived audit log records matching a filter.",
           "kind": "annotation_semantic_mismatch",
           "location": "tools.delete_audit_records.annotations.destructiveHint",
-          "summary": "destructiveHint=false conflicts with destructive term 'delete'."
+          "summary": "destructiveHint=false conflicts with destructive term '_'."
         }
       ],
       "finding_id": "IQ-004-abb3c3787716",
@@ -751,10 +751,10 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss.",
       "severity": "high",
-      "title": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete'",
+      "title": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_'",
       "verification_status": "needs_review"
     },
     {
@@ -1047,7 +1047,7 @@
         }
       ],
       "rule_id": "IQ-008",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers.",
       "severity": "medium",
       "title": "Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary'",
@@ -1141,7 +1141,7 @@
           "excerpt": null,
           "kind": "missing_annotations",
           "location": "tools.run_diagnostics_sql.annotations",
-          "summary": "Tool matches state-changing indicator 'run' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true)."
+          "summary": "Tool matches state-changing indicator '_' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true)."
         }
       ],
       "finding_id": "IQ-004-ac12cf7c75d1",
@@ -1158,7 +1158,7 @@
         }
       ],
       "rule_id": "IQ-004",
-      "rule_version": "1.0.0",
+      "rule_version": "1.1.0",
       "security_implications": "Explicit annotations improve auditability and allow clients and baseline diffing to detect behavioral drift accurately.",
       "severity": "low",
       "title": "State-changing tool 'run_diagnostics_sql' omits ToolAnnotations",

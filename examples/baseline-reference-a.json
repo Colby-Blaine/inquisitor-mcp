@@ -3,7 +3,7 @@
   "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
   "baseline_fingerprint": "54104586178bdadf6565d5d254eec265477a4c601ba415d5fa0649f447c5509b",
   "baseline_id": "meridian-helpdesk-v1.0.0",
-  "created_at": "2026-12-15T22:54:32.230097+00:00",
+  "created_at": "2026-12-15T23:03:35.025259+00:00",
   "evidence": {
     "canonical_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
     "capabilities": {
@@ -21,7 +21,7 @@
         "listChanged": false
       }
     },
-    "collected_at": "2026-12-15T22:54:31.214985+00:00",
+    "collected_at": "2026-12-15T23:03:33.846488+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},

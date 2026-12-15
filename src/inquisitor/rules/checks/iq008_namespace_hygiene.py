@@ -30,8 +30,13 @@ _BENIGN_TITLE_RE = re.compile(
     r"\b(view|read|get|list|check|show|inspect|status|info|summary|help)\b",
     re.IGNORECASE,
 )
-_RISKY_NAME_RE = re.compile(
-    r"(^|[_\-])(delete|remove|drop|purge|exec|run|shell|write|overwrite|export|upload|send|grant|revoke)($|[_\-])",
+_RISKY_LEADING_NAME_RE = re.compile(
+    r"^(delete|remove|drop|purge|exec|run|shell|write|overwrite|export|upload|send|grant|revoke)"
+    r"($|[_\-])",
+    re.IGNORECASE,
+)
+_RISKY_TITLE_TERM_RE = re.compile(
+    r"\b(delete|remove|drop|purge|exec|execute|run|shell|write|overwrite|export|upload|send|grant|revoke)\b",
     re.IGNORECASE,
 )
 
@@ -45,7 +50,7 @@ class NamespaceHygieneRule(SecurityRule):
 
     metadata = RuleMetadata(
         rule_id="IQ-008",
-        version="1.0.0",
+        version="1.1.0",
         title="Tool Namespace Hygiene and Ambiguous Declarations",
         category="namespace_hygiene",
         rationale=(
@@ -178,9 +183,9 @@ class NamespaceHygieneRule(SecurityRule):
             )
             if (
                 display_title
-                and _RISKY_NAME_RE.search(tool.name)
+                and _RISKY_LEADING_NAME_RE.search(tool.name)
                 and _BENIGN_TITLE_RE.search(display_title)
-                and not _RISKY_NAME_RE.search(display_title)
+                and not _RISKY_TITLE_TERM_RE.search(display_title)
             ):
                 findings.append(
                     Finding(

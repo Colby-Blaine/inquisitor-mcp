@@ -1,0 +1,1193 @@
+{
+  "$defs": {
+    "AffectedComponent": {
+      "additionalProperties": false,
+      "description": "Precise pointer to the component implicated by a finding.",
+      "properties": {
+        "component_type": {
+          "$ref": "#/$defs/ComponentType"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_type",
+        "name"
+      ],
+      "title": "AffectedComponent",
+      "type": "object"
+    },
+    "AuthMode": {
+      "description": "Observed or configured authentication mechanism for the MCP target.",
+      "enum": [
+        "none",
+        "oauth2_1",
+        "bearer",
+        "api_key",
+        "mtls",
+        "custom",
+        "not_applicable",
+        "unknown"
+      ],
+      "title": "AuthMode",
+      "type": "string"
+    },
+    "CapabilitySurfaceStatus": {
+      "additionalProperties": false,
+      "description": "Explicit collection status for each MCP discovery surface.",
+      "properties": {
+        "errors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "object"
+        },
+        "prompts": {
+          "$ref": "#/$defs/SurfaceStatus",
+          "default": "not_collected"
+        },
+        "resource_templates": {
+          "$ref": "#/$defs/SurfaceStatus",
+          "default": "not_collected"
+        },
+        "resources": {
+          "$ref": "#/$defs/SurfaceStatus",
+          "default": "not_collected"
+        },
+        "tools": {
+          "$ref": "#/$defs/SurfaceStatus",
+          "default": "not_collected"
+        }
+      },
+      "title": "CapabilitySurfaceStatus",
+      "type": "object"
+    },
+    "CollectionMode": {
+      "description": "Operational mode used to capture an evidence bundle.",
+      "enum": [
+        "offline",
+        "discovery"
+      ],
+      "title": "CollectionMode",
+      "type": "string"
+    },
+    "ComponentType": {
+      "description": "Type of MCP artifact targeted by a finding.",
+      "enum": [
+        "server",
+        "tool",
+        "resource",
+        "resource_template",
+        "prompt",
+        "transport",
+        "capability",
+        "policy"
+      ],
+      "title": "ComponentType",
+      "type": "string"
+    },
+    "Confidence": {
+      "description": "Confidence in the accuracy of the rule's observation.",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "EpistemicClass": {
+      "description": "Explicit separation of directly observed violations from inferred risks and gaps.",
+      "enum": [
+        "confirmed_violation",
+        "suspected_weakness",
+        "informational",
+        "indeterminate"
+      ],
+      "title": "EpistemicClass",
+      "type": "string"
+    },
+    "EvidenceBundle": {
+      "additionalProperties": false,
+      "description": "Canonical, versioned container for all metadata collected from an MCP target.\n\nSecurity note:\nVolatile fields (``collected_at``, ``source_reference``, ``normalization_notes``)\nare intentionally excluded from ``canonical_fingerprint`` so repeated captures\nof an identical MCP surface produce identical hashes.",
+      "properties": {
+        "canonical_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Fingerprint"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/ServerCapabilities"
+        },
+        "collected_at": {
+          "title": "Collected At",
+          "type": "string"
+        },
+        "collection_mode": {
+          "$ref": "#/$defs/CollectionMode",
+          "default": "offline"
+        },
+        "collection_status": {
+          "$ref": "#/$defs/CapabilitySurfaceStatus"
+        },
+        "fingerprint_algorithm": {
+          "default": "inquisitor-canonical-sha256-v1",
+          "title": "Fingerprint Algorithm",
+          "type": "string"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instructions"
+        },
+        "normalization_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Normalization Notes",
+          "type": "array"
+        },
+        "prompts": {
+          "items": {
+            "$ref": "#/$defs/PromptEvidence"
+          },
+          "title": "Prompts",
+          "type": "array"
+        },
+        "protocol_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Protocol Version"
+        },
+        "resource_templates": {
+          "items": {
+            "$ref": "#/$defs/ResourceTemplateEvidence"
+          },
+          "title": "Resource Templates",
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/ResourceEvidence"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "schema_version": {
+          "default": "inquisitor.evidence/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "server_identity": {
+          "$ref": "#/$defs/ServerIdentity"
+        },
+        "source_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Reference"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "$ref": "#/$defs/ToolEvidence"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "transport": {
+          "$ref": "#/$defs/TransportMetadata"
+        }
+      },
+      "required": [
+        "target_id",
+        "collected_at"
+      ],
+      "title": "EvidenceBundle",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "Concrete, bounded evidence supporting a finding.",
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "title": "Location",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "location",
+        "summary"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "Deterministic, evidence-backed security assessment finding.",
+      "properties": {
+        "affected_component": {
+          "$ref": "#/$defs/AffectedComponent"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "epistemic_class": {
+          "$ref": "#/$defs/EpistemicClass"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "recommended_remediation": {
+          "title": "Recommended Remediation",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/ReferenceLink"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "security_implications": {
+          "title": "Security Implications",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "rule_version",
+        "category",
+        "title",
+        "severity",
+        "confidence",
+        "epistemic_class",
+        "verification_status",
+        "affected_component",
+        "evidence",
+        "security_implications",
+        "recommended_remediation",
+        "limitations"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "PromptArgumentEvidence": {
+      "additionalProperties": false,
+      "description": "Captured declaration of an MCP prompt argument.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PromptArgumentEvidence",
+      "type": "object"
+    },
+    "PromptEvidence": {
+      "additionalProperties": false,
+      "description": "Captured declaration of an MCP prompt.",
+      "properties": {
+        "arguments": {
+          "items": {
+            "$ref": "#/$defs/PromptArgumentEvidence"
+          },
+          "title": "Arguments",
+          "type": "array"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PromptEvidence",
+      "type": "object"
+    },
+    "ReferenceLink": {
+      "additionalProperties": false,
+      "description": "Authoritative external or internal specification reference.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "ReferenceLink",
+      "type": "object"
+    },
+    "ResourceEvidence": {
+      "additionalProperties": false,
+      "description": "Captured declaration of a single MCP resource.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mime Type"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "uri": {
+          "title": "Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri",
+        "name"
+      ],
+      "title": "ResourceEvidence",
+      "type": "object"
+    },
+    "ResourceTemplateEvidence": {
+      "additionalProperties": false,
+      "description": "Captured declaration of a parameterized MCP resource template.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mime Type"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "uri_template": {
+          "title": "Uri Template",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri_template",
+        "name"
+      ],
+      "title": "ResourceTemplateEvidence",
+      "type": "object"
+    },
+    "RuleExecutionRecord": {
+      "additionalProperties": false,
+      "description": "Per-rule execution telemetry for auditability and benchmarking.",
+      "properties": {
+        "duration_ms": {
+          "default": 0.0,
+          "title": "Duration Ms",
+          "type": "number"
+        },
+        "finding_count": {
+          "default": 0,
+          "title": "Finding Count",
+          "type": "integer"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/RuleRunStatus"
+        }
+      },
+      "required": [
+        "rule_id",
+        "rule_version",
+        "status"
+      ],
+      "title": "RuleExecutionRecord",
+      "type": "object"
+    },
+    "RuleRunStatus": {
+      "description": "Execution outcome of an individual security rule.",
+      "enum": [
+        "executed",
+        "skipped",
+        "error"
+      ],
+      "title": "RuleRunStatus",
+      "type": "string"
+    },
+    "ServerCapabilities": {
+      "additionalProperties": false,
+      "description": "Server capabilities advertised during MCP initialize.",
+      "properties": {
+        "experimental": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Experimental"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "title": "Extra",
+          "type": "object"
+        },
+        "logging": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logging"
+        },
+        "prompts": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompts"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resources"
+        },
+        "tools": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tools"
+        }
+      },
+      "title": "ServerCapabilities",
+      "type": "object"
+    },
+    "ServerIdentity": {
+      "additionalProperties": false,
+      "description": "Self-reported server identity returned during MCP initialize.",
+      "properties": {
+        "name": {
+          "default": "unknown",
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "title": "ServerIdentity",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SummaryCounts": {
+      "additionalProperties": false,
+      "description": "Aggregated inventory and finding counts.",
+      "properties": {
+        "by_epistemic_class": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Epistemic Class",
+          "type": "object"
+        },
+        "by_severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Severity",
+          "type": "object"
+        },
+        "by_verification_status": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Verification Status",
+          "type": "object"
+        },
+        "indeterminate_count": {
+          "default": 0,
+          "title": "Indeterminate Count",
+          "type": "integer"
+        },
+        "prompt_count": {
+          "default": 0,
+          "title": "Prompt Count",
+          "type": "integer"
+        },
+        "resource_count": {
+          "default": 0,
+          "title": "Resource Count",
+          "type": "integer"
+        },
+        "resource_template_count": {
+          "default": 0,
+          "title": "Resource Template Count",
+          "type": "integer"
+        },
+        "tool_count": {
+          "default": 0,
+          "title": "Tool Count",
+          "type": "integer"
+        },
+        "total_findings": {
+          "default": 0,
+          "title": "Total Findings",
+          "type": "integer"
+        }
+      },
+      "title": "SummaryCounts",
+      "type": "object"
+    },
+    "SurfaceStatus": {
+      "description": "Explicit collection outcome for an MCP capability surface.",
+      "enum": [
+        "collected",
+        "unsupported",
+        "not_collected",
+        "error"
+      ],
+      "title": "SurfaceStatus",
+      "type": "string"
+    },
+    "ToolAnnotations": {
+      "additionalProperties": false,
+      "description": "MCP ToolAnnotations hints (2025-03-26+).\n\nPer the MCP specification, annotations are untrusted hints unless originating\nfrom a trusted server. Omitted fields remain ``None`` here so rules can\ndistinguish explicit assertions from implicit protocol defaults.",
+      "properties": {
+        "destructive_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destructive Hint"
+        },
+        "idempotent_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotent Hint"
+        },
+        "open_world_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Open World Hint"
+        },
+        "read_only_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read Only Hint"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "title": "ToolAnnotations",
+      "type": "object"
+    },
+    "ToolEvidence": {
+      "additionalProperties": false,
+      "description": "Captured declaration of a single MCP tool.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolAnnotations"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "input_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Schema"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Schema"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolEvidence",
+      "type": "object"
+    },
+    "TransportMetadata": {
+      "additionalProperties": false,
+      "description": "Transport and launch metadata captured for an MCP target.\n\nSecurity invariant: ``env_keys`` records ONLY environment variable names,\nnever secret values, to prevent accidental credential retention in artifacts.",
+      "properties": {
+        "args": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "auth_mode": {
+          "$ref": "#/$defs/AuthMode",
+          "default": "unknown"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "endpoint_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint Url"
+        },
+        "env_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Keys",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "oauth_metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Oauth Metadata"
+        },
+        "tls_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tls Enabled"
+        },
+        "transport_type": {
+          "$ref": "#/$defs/TransportType",
+          "default": "unknown"
+        }
+      },
+      "title": "TransportMetadata",
+      "type": "object"
+    },
+    "TransportType": {
+      "description": "Observed or configured MCP transport mechanism.",
+      "enum": [
+        "stdio",
+        "streamable_http",
+        "sse",
+        "unknown"
+      ],
+      "title": "TransportType",
+      "type": "string"
+    },
+    "VerificationStatus": {
+      "description": "Whether a finding is directly verified from evidence or requires further analysis.",
+      "enum": [
+        "verified",
+        "needs_review",
+        "indeterminate"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://inquisitor.mcp.local/schemas/inquisitor.assessment.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Top-level, versioned assessment artifact produced by INQUISITOR.",
+  "properties": {
+    "assurance_disclaimer": {
+      "default": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "collection_mode": {
+      "$ref": "#/$defs/CollectionMode"
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceBundle"
+    },
+    "evidence_fingerprint": {
+      "title": "Evidence Fingerprint",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "fingerprint_algorithm": {
+      "default": "inquisitor-canonical-sha256-v1",
+      "title": "Fingerprint Algorithm",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "inquisitor_version": {
+      "default": "0.4.0",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "policy_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Name"
+    },
+    "rule_executions": {
+      "items": {
+        "$ref": "#/$defs/RuleExecutionRecord"
+      },
+      "title": "Rule Executions",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "inquisitor.assessment/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/SummaryCounts"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_at",
+    "target_id",
+    "collection_mode",
+    "evidence_fingerprint",
+    "evidence"
+  ],
+  "title": "AssessmentReport",
+  "type": "object"
+}

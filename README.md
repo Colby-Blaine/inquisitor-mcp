@@ -69,10 +69,12 @@ inquisitor baseline compare out/baseline-a.json fixtures/snapshots/reference-b.j
 # 7. Render any saved INQUISITOR JSON artifact to HTML, SARIF, or Terminal
 inquisitor report out/assessment-b.json --format html --output out/assessment-b.html
 
-# 8. Phase III: Static Python AST source audit, offline supply-chain audit, policy export & behavioral verification
-inquisitor audit-source --path fixtures/source_samples/facade_server_sample.py
+# 8. Phase III & IV: Python/TS source audit, supply-chain audit, policy export, history, schemas & behavioral verification
+inquisitor audit-source --path fixtures/source_samples/facade_ts_server_sample.ts
 inquisitor audit-deps --path fixtures/supply_chain_samples --advisories fixtures/supply_chain_samples/offline_advisories.json
 inquisitor export-policy --snapshot fixtures/snapshots/reference-b.json --output out/policy-rec-b.json
+inquisitor history --artifacts fixtures/snapshots/reference-a.json fixtures/snapshots/reference-b.json fixtures/snapshots/reference-c.json --format html --output out/history.html
+inquisitor schemas export --output-dir schemas
 inquisitor verify-behavior --target behavioral-probe-sandbox --i-authorize-behavioral-testing
 ```
 

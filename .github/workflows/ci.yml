@@ -1,0 +1,47 @@
+name: INQUISITOR CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install INQUISITOR and dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Lint and Bandit security checks (ruff)
+        run: ruff check src tests fixtures scripts benchmarks
+
+      - name: Strict static type checking (mypy)
+        run: mypy src
+
+      - name: Automated unit, integration, and security tests (pytest)
+        run: pytest -v
+
+      - name: Verify exported JSON Schema contracts are up to date
+        run: |
+          python -c "from pathlib import Path; import tempfile, filecmp; from inquisitor.schemas import export_all_schemas; d = Path(tempfile.mkdtemp()); export_all_schemas(d); repo_s = Path('schemas'); files = sorted(p.name for p in d.glob('*.json')); match, mismatch, errs = filecmp.cmpfiles(repo_s, d, files, shallow=False); assert not mismatch and not errs, f'Schema drift: {mismatch} {errs}'"
+
+      - name: Verify benchmark reproducibility
+        run: python benchmarks/run_benchmark.py

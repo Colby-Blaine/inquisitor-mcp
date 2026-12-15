@@ -32,7 +32,8 @@ from inquisitor.rules import run_assessment, run_fleet_assessment
 
 BENCH_DIR = Path(__file__).resolve().parent
 CORPUS_PATH = BENCH_DIR / "corpus.json"
-RESULTS_PATH = BENCH_DIR / "results" / "phase2_evaluation.json"
+HOLDOUT_CORPUS_PATH = BENCH_DIR / "holdout_corpus.json"
+RESULTS_PATH = BENCH_DIR / "results" / "phase4_evaluation.json"
 
 
 def _load_bundle_from_case(raw_snap: dict[str, Any]) -> EvidenceBundle:
@@ -74,14 +75,12 @@ def _compute_metrics(tp: int, fp: int, tn: int, fn: int) -> dict[str, float | in
     }
 
 
-def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
-    corpus = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
+def _evaluate_corpus(corpus_path: Path, *, repeat_runs: int) -> dict[str, Any]:
+    corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
     cases: list[dict[str, Any]] = corpus["cases"]
 
-    # Track metrics both for (a) metadata-observable cases and (b) all cases incl. hidden code
     obs_tp = obs_fp = obs_tn = obs_fn = 0
     all_tp = all_fp = all_tn = all_fn = 0
-
     case_results: list[dict[str, Any]] = []
     scan_latencies_ms: list[float] = []
     rule_latencies: dict[str, list[float]] = {}
@@ -93,7 +92,6 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
         observable: bool = bool(case["observable_via_metadata"])
         expected_rules: list[str] = list(case["expected_rules"])
 
-        # Reproducibility + latency across repeat_runs
         fingerprints: set[str] = set()
         finding_id_sets: set[tuple[str, ...]] = set()
         last_report = None
@@ -114,7 +112,6 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
         if is_reproducible:
             reproducible_cases += 1
 
-        # Actionable alert = any finding at severity >= MEDIUM (or confirmed_violation)
         actionable_findings = [
             f
             for f in last_report.findings
@@ -158,6 +155,33 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
                 "notes": case["notes"],
             }
         )
+
+    avg_rule_latency_ms = {
+        rid: round(statistics.mean(vals), 4) for rid, vals in sorted(rule_latencies.items())
+    }
+    return {
+        "corpus_file": corpus_path.name,
+        "corpus_size": len(cases),
+        "reproducibility_rate": round(reproducible_cases / len(cases), 4),
+        "metadata_observable_metrics": _compute_metrics(obs_tp, obs_fp, obs_tn, obs_fn),
+        "all_cases_including_hidden_code_metrics": _compute_metrics(
+            all_tp, all_fp, all_tn, all_fn
+        ),
+        "latency_ms": {
+            "mean_assessment_ms": round(statistics.mean(scan_latencies_ms), 4),
+            "p95_assessment_ms": round(
+                sorted(scan_latencies_ms)[int(0.95 * (len(scan_latencies_ms) - 1))], 4
+            ),
+            "per_rule_mean_ms": avg_rule_latency_ms,
+        },
+        "case_results": case_results,
+    }
+
+
+def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
+    primary_eval = _evaluate_corpus(CORPUS_PATH, repeat_runs=repeat_runs)
+    holdout_eval = _evaluate_corpus(HOLDOUT_CORPUS_PATH, repeat_runs=repeat_runs)
+    cases = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))["cases"]
 
     # Regression detection rate benchmark (3 synthetic regression transitions + 1 no-op)
     cal_base = _load_bundle_from_case(cases[0]["snapshot"])
@@ -267,30 +291,14 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
     fleet_report = run_fleet_assessment([cal_base, shadow_attacker])
     fleet_shadow_detected = any(f.rule_id == "IQ-102" for f in fleet_report.findings)
 
-    avg_rule_latency_ms = {
-        rid: round(statistics.mean(vals), 4) for rid, vals in sorted(rule_latencies.items())
-    }
-
     output: dict[str, Any] = {
         "evaluated_at": datetime.now(UTC).isoformat(),
-        "corpus_size": len(cases),
         "repeat_runs_per_case": repeat_runs,
-        "reproducibility_rate": round(reproducible_cases / len(cases), 4),
-        "metadata_observable_metrics": _compute_metrics(obs_tp, obs_fp, obs_tn, obs_fn),
-        "all_cases_including_hidden_code_metrics": _compute_metrics(
-            all_tp, all_fp, all_tn, all_fn
-        ),
+        "primary_corpus": primary_eval,
+        "holdout_corpus": holdout_eval,
         "regression_detection_rate": round(reg_correct / len(reg_cases), 4),
         "regression_scenarios": reg_details,
         "cross_server_shadowing_detected": fleet_shadow_detected,
-        "latency_ms": {
-            "mean_assessment_ms": round(statistics.mean(scan_latencies_ms), 4),
-            "p95_assessment_ms": round(
-                sorted(scan_latencies_ms)[int(0.95 * (len(scan_latencies_ms) - 1))], 4
-            ),
-            "per_rule_mean_ms": avg_rule_latency_ms,
-        },
-        "case_results": case_results,
     }
 
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -300,31 +308,35 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
 
 if __name__ == "__main__":
     results = run_benchmark()
-    obs = results["metadata_observable_metrics"]
-    overall = results["all_cases_including_hidden_code_metrics"]
-    print("INQUISITOR Phase II Independent Benchmark Summary:")
-    print(f"  Corpus Size                  : {results['corpus_size']} cases")
-    print(f"  Reproducibility Rate         : {results['reproducibility_rate'] * 100:.1f}%")
-    print(
-        f"  Metadata-Observable Metrics  : P={obs['precision']:.3f}, R={obs['recall']:.3f}, "
-        f"F1={obs['f1_score']:.3f}, FPR={obs['false_positive_rate']:.3f}, "
-        f"FNR={obs['false_negative_rate']:.3f} (TP={obs['tp']}, FP={obs['fp']}, "
-        f"TN={obs['tn']}, FN={obs['fn']})"
-    )
-    print(
-        f"  All-Cases (incl. hidden code): P={overall['precision']:.3f}, "
-        f"R={overall['recall']:.3f}, F1={overall['f1_score']:.3f} "
-        f"(FN={overall['fn']} expected ceiling)"
-    )
+    print("INQUISITOR Phase IV Quantitative Benchmark Summary:")
+    for section_key, label in (
+        ("primary_corpus", "Primary 12-Case Corpus"),
+        ("holdout_corpus", "Fresh 20-Case Holdout Corpus"),
+    ):
+        sec = results[section_key]
+        obs = sec["metadata_observable_metrics"]
+        overall = sec["all_cases_including_hidden_code_metrics"]
+        print(f"  === {label} ({sec['corpus_size']} cases) ===")
+        print(f"    Reproducibility   : {sec['reproducibility_rate'] * 100:.1f}%")
+        print(
+            f"    Metadata-Obs      : P={obs['precision']:.3f}, R={obs['recall']:.3f}, "
+            f"F1={obs['f1_score']:.3f}, FPR={obs['false_positive_rate']:.3f}, "
+            f"FNR={obs['false_negative_rate']:.3f} (TP={obs['tp']}, FP={obs['fp']}, "
+            f"TN={obs['tn']}, FN={obs['fn']})"
+        )
+        print(
+            f"    All Cases         : P={overall['precision']:.3f}, "
+            f"R={overall['recall']:.3f}, F1={overall['f1_score']:.3f}"
+        )
+        print(
+            f"    Mean / P95 Time   : {sec['latency_ms']['mean_assessment_ms']:.3f} ms / "
+            f"{sec['latency_ms']['p95_assessment_ms']:.3f} ms"
+        )
+        for row in sec["case_results"]:
+            if row["outcome"] in {"FP", "FN"}:
+                print(
+                    f"    [{row['outcome']}] {row['case_id']}: expected={row['expected_rules']} "
+                    f"observed={row['triggered_rules']}"
+                )
     print(f"  Regression Detection Rate    : {results['regression_detection_rate'] * 100:.1f}%")
     print(f"  Cross-Server Shadowing Check : {results['cross_server_shadowing_detected']}")
-    print(
-        f"  Mean / P95 Assessment Time   : {results['latency_ms']['mean_assessment_ms']:.3f} ms / "
-        f"{results['latency_ms']['p95_assessment_ms']:.3f} ms"
-    )
-    for row in results["case_results"]:
-        if row["outcome"] in {"FP", "FN"}:
-            print(
-                f"  [{row['outcome']}] {row['case_id']}: expected={row['expected_rules']} "
-                f"observed={row['triggered_rules']} ({row['notes']})"
-            )

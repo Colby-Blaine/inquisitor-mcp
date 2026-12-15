@@ -131,7 +131,7 @@
             }
           ],
           "message": {
-            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete' Rationale: Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation."
+            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_' Rationale: Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation."
           },
           "partialFingerprints": {
             "inquisitorChangeId/v1": "CHG-05457c9838"
@@ -164,7 +164,7 @@
             }
           ],
           "message": {
-            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete' Rationale: Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss."
+            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_' Rationale: Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss."
           },
           "partialFingerprints": {
             "inquisitorChangeId/v1": "CHG-1b3128ec92"
@@ -1096,8 +1096,8 @@
               }
             }
           ],
-          "semanticVersion": "0.3.0",
-          "version": "0.3.0"
+          "semanticVersion": "0.4.0",
+          "version": "0.4.0"
         }
       }
     }

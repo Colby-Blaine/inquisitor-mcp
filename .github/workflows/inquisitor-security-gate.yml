@@ -1,0 +1,126 @@
+name: INQUISITOR MCP Security Gate
+
+on:
+  workflow_call:
+    inputs:
+      snapshot_path:
+        description: Path to current MCP snapshot JSON
+        required: true
+        type: string
+      baseline_path:
+        description: Optional approved baseline JSON for regression gating
+        required: false
+        type: string
+        default: ""
+      source_path:
+        description: Optional MCP server source path (.py/.ts/.js) for static audit
+        required: false
+        type: string
+        default: ""
+      fail_on:
+        description: Severity threshold returning exit code 1
+        required: false
+        type: string
+        default: "high"
+  workflow_dispatch:
+    inputs:
+      snapshot_path:
+        description: Path to MCP snapshot JSON
+        required: true
+        type: string
+        default: "fixtures/snapshots/reference-c.json"
+      baseline_path:
+        description: Optional approved baseline JSON
+        required: false
+        type: string
+        default: ""
+      source_path:
+        description: Optional source path for static audit
+        required: false
+        type: string
+        default: ""
+      fail_on:
+        description: Severity threshold
+        required: false
+        type: string
+        default: "high"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  mcp-security-assessment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install INQUISITOR
+        run: python -m pip install .
+
+      - name: Run deterministic MCP metadata assessment (SARIF 2.1.0)
+        id: scan
+        continue-on-error: true
+        run: |
+          mkdir -p inquisitor-out
+          inquisitor scan \
+            --snapshot "${{ inputs.snapshot_path }}" \
+            --format sarif \
+            --output inquisitor-out/mcp-assessment.sarif.json \
+            --fail-on "${{ inputs.fail_on }}"
+
+      - name: Upload MCP assessment SARIF to GitHub Code Scanning
+        if: always() && hashFiles('inquisitor-out/mcp-assessment.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: inquisitor-out/mcp-assessment.sarif.json
+          category: inquisitor-mcp-metadata
+
+      - name: Run baseline regression gate (when baseline provided)
+        if: inputs.baseline_path != ''
+        id: regression
+        continue-on-error: true
+        run: |
+          inquisitor baseline compare \
+            "${{ inputs.baseline_path }}" \
+            "${{ inputs.snapshot_path }}" \
+            --format sarif \
+            --output inquisitor-out/mcp-regression.sarif.json
+
+      - name: Upload regression SARIF to GitHub Code Scanning
+        if: always() && hashFiles('inquisitor-out/mcp-regression.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: inquisitor-out/mcp-regression.sarif.json
+          category: inquisitor-mcp-regression
+
+      - name: Run static source audit (when source_path provided)
+        if: inputs.source_path != ''
+        id: source_audit
+        continue-on-error: true
+        run: |
+          inquisitor audit-source \
+            --path "${{ inputs.source_path }}" \
+            --snapshot "${{ inputs.snapshot_path }}" \
+            --format sarif \
+            --output inquisitor-out/mcp-source.sarif.json \
+            --fail-on "${{ inputs.fail_on }}"
+
+      - name: Upload source audit SARIF to GitHub Code Scanning
+        if: always() && hashFiles('inquisitor-out/mcp-source.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: inquisitor-out/mcp-source.sarif.json
+          category: inquisitor-mcp-source
+
+      - name: Enforce security gate outcome
+        if: steps.scan.outcome == 'failure' || steps.regression.outcome == 'failure' || steps.source_audit.outcome == 'failure'
+        run: |
+          echo "INQUISITOR security gate failed threshold or regression policy."
+          exit 1

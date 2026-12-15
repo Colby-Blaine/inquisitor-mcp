@@ -1,7 +1,7 @@
 {
   "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-15T22:54:32.249768+00:00",
-  "inquisitor_version": "0.3.0",
+  "generated_at": "2026-12-15T23:03:35.049976+00:00",
+  "inquisitor_version": "0.4.0",
   "schema_version": "inquisitor.policy_recommendation/v1",
   "server_controls": {
     "denied_resource_uris": [

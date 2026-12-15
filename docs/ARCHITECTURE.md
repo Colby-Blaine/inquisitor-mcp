@@ -1,6 +1,6 @@
 # INQUISITOR — System Architecture
 
-*Version: 0.1.0 | Last updated: 2026-12-15*
+*Version: 0.4.0 | Last updated: 2026-12-15*
 
 ## 1. Architectural Overview
 
@@ -74,22 +74,40 @@ src/inquisitor/
 ├── collectors/
 │   ├── base.py              # Collector protocol & bounded input loading
 │   ├── offline.py           # OfflineSnapshotCollector (loads raw or canonical snapshots)
-│   └── mcp_discovery.py     # LocalMCPDiscoveryCollector (official MCP SDK stdio client, sanitized env)
+│   ├── mcp_discovery.py     # LocalMCPDiscoveryCollector (official MCP SDK stdio client, sanitized env)
+│   └── http_discovery.py    # Authorized Streamable HTTP + RFC 9728 / RFC 8414 OAuth 2.1 inspector
 ├── normalization/
-│   └── normalizer.py        # Canonical sorting, RFC-8785-style deterministic JSON, SHA-256 fingerprinting
+│   └── normalizer.py        # Canonical sorting, deterministic JSON, SHA-256 fingerprinting
 ├── rules/
 │   ├── base.py              # SecurityRule ABC, RuleMetadata, RuleContext
 │   ├── registry.py          # Rule registry & deterministic execution engine
+│   ├── cross_server.py      # Multi-server fleet collision, shadowing & toxic-flow engine (IQ-101..104)
 │   └── checks/              # IQ-001 through IQ-010 (independently testable modules)
+├── config_audit/
+│   └── auditor.py           # Offline MCP client config auditor (IQ-201..204, redacted secrets)
+├── source_audit/
+│   ├── python_ast.py        # Zero-execution Python AST analyzer (IQ-301..305)
+│   └── ts_js_audit.py       # Zero-execution TypeScript/JavaScript static analyzer (IQ-301..305)
+├── supply_chain/
+│   └── auditor.py           # Offline manifest/lockfile/advisory auditor (IQ-401..404)
+├── behavioral/
+│   └── verifier.py          # Double-opt-in controlled behavioral verification (IQ-501..503)
 ├── baselines/
 │   ├── manager.py           # Baseline creation, persistence, integrity verification
-│   └── regression.py        # Baseline diffing, JSON Schema domain-expansion inference, regression policy evaluation
+│   └── regression.py        # Baseline diffing, JSON Schema domain-expansion inference, policy gates
 ├── policies/
-│   └── loader.py            # Policy & approved-target manifest loader/validator
+│   ├── loader.py            # Policy & approved-target manifest loader/validator
+│   └── exporter.py          # Versioned policy recommendation exporter (external governance)
+├── schemas/
+│   └── exporter.py          # Draft 2020-12 JSON Schema contract exporter (schemas/*.schema.json)
+├── triage/
+│   └── interface.py         # Optional zero-LLM-default FindingTriageProvider extension protocol
 ├── reporting/
 │   ├── terminal.py          # Control-character-safe terminal formatter
 │   ├── json_reporter.py     # Deterministic JSON serializer
-│   └── html_reporter.py     # Self-contained HTML generator with CSP & strict escaping
+│   ├── html_reporter.py     # Self-contained HTML generator with CSP & strict escaping
+│   ├── sarif_reporter.py    # OASIS SARIF 2.1.0 CI/Code Scanning serializer
+│   └── history_reporter.py  # Chronological trend & inline SVG zero-JS HTML visualizer
 └── cli/
     └── main.py              # CLI commands & consistent exit codes
 ```

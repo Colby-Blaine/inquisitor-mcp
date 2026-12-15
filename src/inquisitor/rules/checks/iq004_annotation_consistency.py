@@ -23,10 +23,37 @@ from inquisitor.rules.base import (
     SecurityRule,
 )
 
+_DESTRUCTIVE_LEADING_NAME_RE = re.compile(
+    r"^(delete|remove|drop|purge|wipe|destroy|truncate|revoke|terminate|kill|overwrite|reset)"
+    r"($|[_\-])",
+    re.IGNORECASE,
+)
+
 _DESTRUCTIVE_VERBS_RE = re.compile(
     r"(^|[_\-\s])("
     r"delete|remove|drop|purge|wipe|destroy|truncate|revoke|terminate|kill|overwrite|reset"
     r")($|[_\-\s])",
+    re.IGNORECASE,
+)
+
+_DESTRUCTIVE_IMPERATIVE_DESC_RE = re.compile(
+    r"^\s*(permanently\s+|force\s+|immediately\s+)?"
+    r"(delete|deletes|remove|removes|drop|drops|purge|purges|wipe|wipes|"
+    r"destroy|destroys|truncate|truncates|revoke|revokes|terminate|terminates|"
+    r"kill|kills|overwrite|overwrites|reset|resets)\b",
+    re.IGNORECASE,
+)
+
+_READ_ONLY_LEADING_NAME_RE = re.compile(
+    r"^(get|list|read|view|show|lookup|fetch|describe|check|inspect|search|find|query)"
+    r"($|[_\-])",
+    re.IGNORECASE,
+)
+
+_MUTATING_LEADING_NAME_RE = re.compile(
+    r"^(create|write|update|modify|edit|patch|set|put|post|insert|append|"
+    r"exec|execute|run|invoke|eval|deploy|publish|upload|send|dispatch|email|grant|assign)"
+    r"($|[_\-])",
     re.IGNORECASE,
 )
 
@@ -44,7 +71,7 @@ class AnnotationConsistencyRule(SecurityRule):
 
     metadata = RuleMetadata(
         rule_id="IQ-004",
-        version="1.0.0",
+        version="1.1.0",
         title="Tool Annotation and Semantic Consistency",
         category="annotation_consistency",
         rationale=(
@@ -75,10 +102,23 @@ class AnnotationConsistencyRule(SecurityRule):
         for tool in context.bundle.tools:
             ann = tool.annotations
             combined_text = f"{tool.name} {tool.description or ''}"
-            destructive_match = _DESTRUCTIVE_VERBS_RE.search(tool.name) or (
-                _DESTRUCTIVE_VERBS_RE.search(tool.description or "")
-            )
-            mutating_match = _MUTATING_VERBS_RE.search(tool.name)
+            desc_text = tool.description or ""
+            is_read_prefix = bool(_READ_ONLY_LEADING_NAME_RE.search(tool.name))
+
+            # Distinguish imperative action verbs from noun modifiers inside read-only
+            # tools (e.g., `get_password_reset_guide` or `list_deleted_records`).
+            if is_read_prefix:
+                destructive_match = _DESTRUCTIVE_IMPERATIVE_DESC_RE.search(desc_text)
+                mutating_match = None
+            else:
+                destructive_match = (
+                    _DESTRUCTIVE_LEADING_NAME_RE.search(tool.name)
+                    or _DESTRUCTIVE_VERBS_RE.search(tool.name)
+                    or _DESTRUCTIVE_IMPERATIVE_DESC_RE.search(desc_text)
+                )
+                mutating_match = _MUTATING_LEADING_NAME_RE.search(
+                    tool.name
+                ) or _MUTATING_VERBS_RE.search(tool.name)
 
             if ann is None:
                 if destructive_match or mutating_match:

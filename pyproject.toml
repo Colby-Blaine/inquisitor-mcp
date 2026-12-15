@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "inquisitor-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "Deterministic security assessment, capability inventory, and regression detection framework for Model Context Protocol (MCP) servers."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -81,6 +81,7 @@ ignore = [
 "tests/**/*.py" = ["S101", "S105", "S106", "S108"]
 "fixtures/**/*.py" = ["S101", "S105", "S106", "S108"]
 "src/inquisitor/reporting/html_reporter.py" = ["E501"]
+"src/inquisitor/reporting/history_reporter.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

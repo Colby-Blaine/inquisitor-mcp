@@ -1,0 +1,379 @@
+{
+  "$defs": {
+    "AffectedComponent": {
+      "additionalProperties": false,
+      "description": "Precise pointer to the component implicated by a finding.",
+      "properties": {
+        "component_type": {
+          "$ref": "#/$defs/ComponentType"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_type",
+        "name"
+      ],
+      "title": "AffectedComponent",
+      "type": "object"
+    },
+    "ComponentType": {
+      "description": "Type of MCP artifact targeted by a finding.",
+      "enum": [
+        "server",
+        "tool",
+        "resource",
+        "resource_template",
+        "prompt",
+        "transport",
+        "capability",
+        "policy"
+      ],
+      "title": "ComponentType",
+      "type": "string"
+    },
+    "Confidence": {
+      "description": "Confidence in the accuracy of the rule's observation.",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "EpistemicClass": {
+      "description": "Explicit separation of directly observed violations from inferred risks and gaps.",
+      "enum": [
+        "confirmed_violation",
+        "suspected_weakness",
+        "informational",
+        "indeterminate"
+      ],
+      "title": "EpistemicClass",
+      "type": "string"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "Concrete, bounded evidence supporting a finding.",
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "title": "Location",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "location",
+        "summary"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "Deterministic, evidence-backed security assessment finding.",
+      "properties": {
+        "affected_component": {
+          "$ref": "#/$defs/AffectedComponent"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "epistemic_class": {
+          "$ref": "#/$defs/EpistemicClass"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "recommended_remediation": {
+          "title": "Recommended Remediation",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/ReferenceLink"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "security_implications": {
+          "title": "Security Implications",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "rule_version",
+        "category",
+        "title",
+        "severity",
+        "confidence",
+        "epistemic_class",
+        "verification_status",
+        "affected_component",
+        "evidence",
+        "security_implications",
+        "recommended_remediation",
+        "limitations"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "ReferenceLink": {
+      "additionalProperties": false,
+      "description": "Authoritative external or internal specification reference.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "ReferenceLink",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SourceAuditSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate metrics for static AST source analysis.",
+      "properties": {
+        "by_severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Severity",
+          "type": "object"
+        },
+        "files_scanned": {
+          "default": 0,
+          "title": "Files Scanned",
+          "type": "integer"
+        },
+        "indeterminate_count": {
+          "default": 0,
+          "title": "Indeterminate Count",
+          "type": "integer"
+        },
+        "parse_errors": {
+          "default": 0,
+          "title": "Parse Errors",
+          "type": "integer"
+        },
+        "tool_handlers_detected": {
+          "default": 0,
+          "title": "Tool Handlers Detected",
+          "type": "integer"
+        },
+        "total_findings": {
+          "default": 0,
+          "title": "Total Findings",
+          "type": "integer"
+        }
+      },
+      "title": "SourceAuditSummary",
+      "type": "object"
+    },
+    "SourceFileSummary": {
+      "additionalProperties": false,
+      "description": "Per-file static inspection summary.",
+      "properties": {
+        "detected_tool_handlers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Detected Tool Handlers",
+          "type": "array"
+        },
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "function_count": {
+          "default": 0,
+          "title": "Function Count",
+          "type": "integer"
+        },
+        "parse_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parse Error"
+        }
+      },
+      "required": [
+        "file_path"
+      ],
+      "title": "SourceFileSummary",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "description": "Whether a finding is directly verified from evidence or requires further analysis.",
+      "enum": [
+        "verified",
+        "needs_review",
+        "indeterminate"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://inquisitor.mcp.local/schemas/inquisitor.source_audit.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned artifact emitted by INQUISITOR's Python AST source analyzer.",
+  "properties": {
+    "assurance_disclaimer": {
+      "default": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "correlated_snapshot_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlated Snapshot Id"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/SourceFileSummary"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "inquisitor_version": {
+      "default": "0.4.0",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "inquisitor.source_audit/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/SourceAuditSummary"
+    },
+    "target_path": {
+      "title": "Target Path",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_at",
+    "target_path"
+  ],
+  "title": "SourceAuditReport",
+  "type": "object"
+}
