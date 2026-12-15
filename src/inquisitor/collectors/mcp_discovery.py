@@ -84,6 +84,10 @@ def _resolve_command_and_args(
     target: ApprovedTarget, base_dir: Path
 ) -> tuple[str, list[str], Path | None]:
     """Resolve safe placeholders (e.g., ``{python}``) and working directory."""
+    if not target.command:
+        raise CollectorError(
+            f"Approved stdio target '{target.target_id}' is missing 'command'."
+        )
     command = sys.executable if target.command == "{python}" else target.command
     resolved_args = [sys.executable if arg == "{python}" else arg for arg in target.args]
     cwd_path: Path | None = None
@@ -343,5 +347,9 @@ async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> Evide
 
 
 def discover_approved_target(target: ApprovedTarget, *, base_dir: Path) -> EvidenceBundle:
-    """Synchronously execute read-only MCP discovery for an approved local target."""
+    """Synchronously execute read-only MCP discovery for an approved target (stdio or HTTP)."""
+    if target.transport_type == TransportType.STREAMABLE_HTTP:
+        from inquisitor.collectors.http_discovery import discover_approved_http_target
+
+        return discover_approved_http_target(target)
     return asyncio.run(_discover_stdio_async(target, base_dir))

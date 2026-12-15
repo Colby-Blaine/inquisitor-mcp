@@ -46,24 +46,27 @@ Verify installation:
 ## CLI Quickstart
 
 ```powershell
-# 1. Inspect built-in deterministic security rules
+# 1. Inspect built-in deterministic security rules (IQ-001..010, IQ-101..104, IQ-201..204)
 inquisitor rules list
-inquisitor rules describe IQ-003
+inquisitor rules describe IQ-102
 
-# 2. Assess an offline MCP snapshot (zero code execution, zero network)
-inquisitor scan --snapshot fixtures/snapshots/reference-a.json
+# 2. Assess an offline MCP snapshot (Terminal, JSON, HTML, or SARIF 2.1.0)
+inquisitor scan --snapshot fixtures/snapshots/reference-b.json --format sarif --output out/reference-b.sarif.json
 
-# 3. Run read-only discovery against an explicitly approved local reference server
+# 3. Audit an MCP client config file strictly offline (zero server execution, redacted secrets)
+inquisitor audit-config --config fixtures/configurations/sample_insecure_claude_config.json --format html --output out/config-audit.html
+
+# 4. Analyze a multi-server MCP fleet for collisions, cross-server shadowing, and toxic flows
+inquisitor scan-fleet --snapshots fixtures/snapshots/reference-a.json fixtures/snapshots/reference-b.json
+
+# 5. Run read-only discovery against an explicitly approved local or Streamable HTTP target
 inquisitor discover --target reference-a --output out/reference-a.json
 
-# 4. Create an approved, canonically fingerprinted security baseline
+# 6. Create an approved baseline and detect regressions (exits 1 on policy fail)
 inquisitor baseline create --snapshot fixtures/snapshots/reference-a.json --output out/baseline-a.json --approved-by security-review
-
-# 5. Detect security regressions against a modified server version (exits 1 on policy fail)
 inquisitor baseline compare out/baseline-a.json fixtures/snapshots/reference-b.json --policy fixtures/configurations/enterprise_regression_policy.json --format html --output out/regression-a-to-b.html
 
-# 6. Render an existing JSON assessment or comparison artifact into self-contained HTML
-inquisitor scan --snapshot fixtures/snapshots/reference-b.json --format json --output out/assessment-b.json
+# 7. Render any saved INQUISITOR JSON artifact to HTML, SARIF, or Terminal
 inquisitor report out/assessment-b.json --format html --output out/assessment-b.html
 ```
 
@@ -129,7 +132,8 @@ Generated representative reports are stored in `examples/`:
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Threat Model](docs/THREAT_MODEL.md)
-- [Security Rule Catalog (`IQ-001`–`IQ-010`)](docs/RULE_CATALOG.md)
+- [Security Rule Catalog (`IQ-001`–`IQ-204`)](docs/RULE_CATALOG.md)
+- [Quantitative Evaluation Report](docs/EVALUATION.md)
 - [Research & Prior Art](docs/RESEARCH.md)
 - [Architectural Decisions (ADRs)](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)

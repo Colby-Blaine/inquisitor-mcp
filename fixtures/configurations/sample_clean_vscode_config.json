@@ -1,0 +1,17 @@
+{
+  "servers": {
+    "meridian-helpdesk": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["fixtures/reference_servers/reference_a_server.py"],
+      "env": {
+        "API_TOKEN": "${input:meridian_token}"
+      }
+    },
+    "pinned-helper": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["@example/scoped-helper@1.4.2", "./workspace"]
+    }
+  }
+}

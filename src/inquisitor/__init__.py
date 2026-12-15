@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 EVIDENCE_SCHEMA_VERSION = "inquisitor.evidence/v1"
 BASELINE_SCHEMA_VERSION = "inquisitor.baseline/v1"
 ASSESSMENT_SCHEMA_VERSION = "inquisitor.assessment/v1"
 COMPARISON_SCHEMA_VERSION = "inquisitor.comparison/v1"
+CONFIG_AUDIT_SCHEMA_VERSION = "inquisitor.config_audit/v1"
+FLEET_ASSESSMENT_SCHEMA_VERSION = "inquisitor.fleet/v1"
 TARGET_MANIFEST_SCHEMA_VERSION = "inquisitor.targets/v1"
 FINGERPRINT_ALGORITHM = "inquisitor-canonical-sha256-v1"
 
@@ -23,8 +25,10 @@ __all__ = [
     "ASSURANCE_DISCLAIMER",
     "BASELINE_SCHEMA_VERSION",
     "COMPARISON_SCHEMA_VERSION",
+    "CONFIG_AUDIT_SCHEMA_VERSION",
     "EVIDENCE_SCHEMA_VERSION",
     "FINGERPRINT_ALGORITHM",
+    "FLEET_ASSESSMENT_SCHEMA_VERSION",
     "TARGET_MANIFEST_SCHEMA_VERSION",
     "__version__",
 ]

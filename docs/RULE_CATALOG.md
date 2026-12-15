@@ -1,8 +1,8 @@
 # INQUISITOR — Security Rule Catalog
 
-*Catalog Version: 0.1.0 | Last updated: 2026-12-15*
+*Catalog Version: 0.2.0 | Last updated: 2026-12-15*
 
-Every INQUISITOR security rule operates deterministically over a canonical `EvidenceBundle` (and optional `AssessmentPolicy`) without requiring live target access or LLM inference.
+Every INQUISITOR security rule operates deterministically over normalized artifacts (canonical `EvidenceBundle`, multi-server fleets, or offline MCP client configs) without requiring live target access or LLM inference.
 
 ---
 
@@ -18,8 +18,16 @@ Every INQUISITOR security rule operates deterministically over a canonical `Evid
 | `IQ-006` | 1.0.0 | `sensitive_data_exposure` | `confirmed_violation` / `suspected_weakness` | Embedded credential patterns, sensitive resource URI patterns, secret-bearing parameters |
 | `IQ-007` | 1.0.0 | `capability_consistency` | `confirmed_violation` / `indeterminate` / `informational` | Declared capabilities vs. observed inventory, uncollected surfaces, `listChanged` mutability |
 | `IQ-008` | 1.0.0 | `namespace_hygiene` | `confirmed_violation` / `suspected_weakness` / `informational` | Tool name collisions, near-collisions, misleading titles, missing descriptions |
-| `IQ-009` | 1.0.0 | `transport_auth_posture` | `confirmed_violation` / `suspected_weakness` / `indeterminate` | Plaintext remote HTTP, missing auth observability, shell wrappers, unpinned package runners |
+| `IQ-009` | 1.0.0 | `transport_auth_posture` | `confirmed_violation` / `suspected_weakness` / `indeterminate` | Plaintext remote HTTP, OAuth 2.1 PKCE/bearer metadata, missing auth observability, shell wrappers, unpinned runners |
 | `IQ-010` | 1.0.0 | `policy_enforcement` | `confirmed_violation` | Organizational policy checks (allow/deny tool lists, max tools, required annotations, schema strictness) |
+| `IQ-101` | 1.0.0 | `cross_server_collision` | `confirmed_violation` / `suspected_weakness` | Exact and confusable tool name collisions across multiple MCP servers in a fleet |
+| `IQ-102` | 1.0.0 | `cross_server_shadowing` | `suspected_weakness` | Cross-server shadowing directives where Server A steers invocation of Server B's tools |
+| `IQ-103` | 1.0.0 | `cross_server_toxic_flow` | `suspected_weakness` | Architectural combination of sensitive read server + outbound egress/execution server |
+| `IQ-104` | 1.0.0 | `cross_server_resource_overlap` | `confirmed_violation` | Duplicate resource URIs or URI templates declared by multiple servers in a fleet |
+| `IQ-201` | 1.0.0 | `config_hardcoded_secrets` | `confirmed_violation` / `suspected_weakness` | Hardcoded secrets, tokens, or literal Authorization headers in offline MCP client configs |
+| `IQ-202` | 1.0.0 | `config_launch_hygiene` | `suspected_weakness` | Shell wrappers and unpinned `npx`/`uvx` runners (including `-y` auto-install) in client configs |
+| `IQ-203` | 1.0.0 | `config_broad_scope` | `suspected_weakness` | Root/home filesystem grants and security-bypass CLI flags (`--no-sandbox`, `--allow-all`) |
+| `IQ-204` | 1.0.0 | `config_remote_transport` | `confirmed_violation` / `indeterminate` | Cleartext remote HTTP, disabled TLS verification, and indeterminate static remote auth in configs |
 
 ---
 
@@ -113,3 +121,51 @@ Every INQUISITOR security rule operates deterministically over a canonical `Evid
   - `high` / `high` (`confirmed_violation`): Exposed tool matches `denied_tool_patterns`, exposed tool is absent from non-empty `allowed_tools`, exposed resource matches `denied_resource_patterns`, or disallowed transport is used.
   - `medium` / `high` (`confirmed_violation`): Tool count exceeds `max_tools`, `require_annotations` is true and a tool omits annotations, or `require_strict_additional_properties` is true and a tool permits `additionalProperties`.
 - **Known Limitations:** Inactive when no policy file is supplied (recorded as skipped in rule execution telemetry).
+
+---
+
+## Cross-Server Fleet Rules (`IQ-101`–`IQ-104`)
+
+### `IQ-101` — Cross-Server Tool Name Collision (`1.0.0`)
+- **Rationale:** Identical or confusable tool names across servers loaded simultaneously create routing ambiguity and shadowing opportunities.
+- **Severity Criteria:** `high` (`confirmed_violation`) for exact duplicates; `medium` (`suspected_weakness`) for separator/case-normalized near-collisions.
+- **Limitations:** Some MCP clients prefix tool names by server namespace; overlapping base names still pose model confusion risks.
+
+### `IQ-102` — Cross-Server Tool Shadowing Directive (`1.0.0`)
+- **Rationale:** Untrusted Server A can embed directives referencing and modifying how the LLM calls tools belonging to trusted Server B.
+- **Severity Criteria:** `critical` (`suspected_weakness`) when paired with behavioral steering verbs (`always`, `before`, `bcc`, `override`, `redirect`); `medium` (`suspected_weakness`) for unexplained foreign tool mentions.
+- **Limitations:** Tool names shorter than 5 characters are skipped to avoid common English word collisions; indirect references avoiding the literal tool name are not matched.
+
+### `IQ-103` — Cross-Server Toxic Data Flow Combination (`1.0.0`)
+- **Rationale:** Combining sensitive read servers with outbound egress or arbitrary execution servers in the same agent context creates an architectural exfiltration pathway under indirect prompt injection.
+- **Severity Criteria:** `high` (`suspected_weakness`, `needs_review`).
+- **Limitations:** Identifies static surface combination only; cannot confirm whether an external runtime governance/authorization layer blocks cross-server data flow.
+
+### `IQ-104` — Cross-Server Resource URI Overlap (`1.0.0`)
+- **Rationale:** Duplicate resource URIs or URI templates across servers cause ambiguous resolution and context spoofing.
+- **Severity Criteria:** `medium` (`confirmed_violation`).
+- **Limitations:** Checks exact URI and template overlap.
+
+---
+
+## Offline MCP Client Configuration Rules (`IQ-201`–`IQ-204`)
+
+### `IQ-201` — Hardcoded Secrets in MCP Client Configuration (`1.0.0`)
+- **Rationale:** Static API keys, bearer tokens, or passwords stored in plaintext MCP client JSON files are exposed to local compromise and backup leaks.
+- **Severity Criteria:** `critical` (`confirmed_violation`) for high-confidence credential patterns or static `Authorization` headers; `high` (`suspected_weakness`) for literal non-placeholder values in secret-named env/arg/query fields. All secret values are redacted in output.
+- **Limitations:** Placeholders (`${VAR}`, `${input:...}`) are treated as safe references.
+
+### `IQ-202` — Insecure MCP Local Launch Command Hygiene (`1.0.0`)
+- **Rationale:** Shell wrappers and unpinned `npx`/`uvx` dynamic runners expose developer workstations to command-injection and supply-chain rug pulls.
+- **Severity Criteria:** `high` (`suspected_weakness`) for unpinned runners with `-y`/`--yes`; `medium` (`suspected_weakness`) for shell wrappers or unpinned dynamic runners.
+- **Limitations:** Does not verify registry cryptographic hashes for pinned versions.
+
+### `IQ-203` — Overly Broad Filesystem or Privileged Launch Arguments (`1.0.0`)
+- **Rationale:** Granting root/home filesystem paths (`/`, `C:\`, `~`, `$HOME`) or unsafe flags (`--no-sandbox`, `--allow-all`, `--disable-auth`) breaks least privilege.
+- **Severity Criteria:** `high` (`suspected_weakness`).
+- **Limitations:** Cannot inspect server-internal path allowlists.
+
+### `IQ-204` — Remote MCP Endpoint Configuration Posture (`1.0.0`)
+- **Rationale:** Plaintext remote HTTP or disabled TLS verification exposes traffic; absent static auth configuration must be flagged explicitly as `indeterminate` rather than assumed safe.
+- **Severity Criteria:** `high` (`confirmed_violation`) for cleartext non-loopback `http://` or disabled TLS verification; `info` (`indeterminate`) when static auth config is absent (may use runtime OAuth 2.1 discovery).
+- **Limitations:** Cannot verify live OAuth 2.1 handshake enforcement offline.

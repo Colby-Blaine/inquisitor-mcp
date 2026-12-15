@@ -78,6 +78,7 @@ class TransportMetadata(BaseModel):
     env_keys: list[str] = Field(default_factory=list)
     auth_mode: AuthMode = AuthMode.UNKNOWN
     tls_enabled: bool | None = None
+    oauth_metadata: dict[str, Any] | None = None
     notes: list[str] = Field(default_factory=list)
 
 

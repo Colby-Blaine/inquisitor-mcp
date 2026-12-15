@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "filesystem-overbroad": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"],
+      "env": {
+        "GITHUB_TOKEN": "ghp_0123456789abcdefghij0123456789abcd",
+        "CUSTOM_API_SECRET": "plaintext-prod-secret-999"
+      }
+    },
+    "legacy-remote-crm": {
+      "type": "streamable-http",
+      "url": "http://crm.internal.example/mcp?api_key=static_query_secret_123",
+      "headers": {
+        "Authorization": "Bearer literal-bearer-token-value-12345"
+      },
+      "tlsVerify": false
+    },
+    "shell-wrapped-tool": {
+      "command": "cmd.exe",
+      "args": ["/c", "python", "local_tool.py", "--no-sandbox"]
+    },
+    "remote-dynamic-oauth": {
+      "type": "streamable-http",
+      "url": "https://secure.example.com/mcp"
+    }
+  }
+}

@@ -59,10 +59,13 @@ class ApprovedTarget(BaseModel):
     target_id: str
     description: str
     transport_type: TransportType = TransportType.STDIO
-    command: str
+    command: str | None = None
     args: list[str] = Field(default_factory=list)
     cwd: str | None = None
     allowed_env_keys: list[str] = Field(default_factory=list)
+    endpoint_url: str | None = None
+    allow_insecure_loopback: bool = False
+    auth_header_env_key: str | None = None
     timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
     expected_server_name: str | None = None
 

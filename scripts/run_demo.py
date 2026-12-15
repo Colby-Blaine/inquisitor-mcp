@@ -19,10 +19,14 @@ from inquisitor.baselines import (
     save_baseline,
 )
 from inquisitor.collectors import discover_approved_target, load_offline_snapshot
+from inquisitor.config_audit import audit_mcp_config
 from inquisitor.policies import load_regression_policy, resolve_approved_target
 from inquisitor.reporting import (
     render_assessment_html,
+    render_assessment_sarif,
     render_comparison_html,
+    render_comparison_sarif,
+    render_config_audit_html,
     render_json,
 )
 from inquisitor.rules import run_assessment
@@ -99,6 +103,20 @@ def run_demo() -> None:
     report_indet = run_assessment(bundle_indet)
     (EXAMPLES_DIR / "assessment-partial-indeterminate.html").write_text(
         render_assessment_html(report_indet), encoding="utf-8"
+    )
+
+    # 6. Phase II artifacts: SARIF 2.1.0 outputs & offline MCP config audit report
+    (EXAMPLES_DIR / "assessment-reference-b.sarif.json").write_text(
+        render_assessment_sarif(report_b), encoding="utf-8"
+    )
+    (EXAMPLES_DIR / "regression-a-to-b.sarif.json").write_text(
+        render_comparison_sarif(comp_ab), encoding="utf-8"
+    )
+    cfg_report = audit_mcp_config(
+        REPO_ROOT / "fixtures" / "configurations" / "sample_insecure_claude_config.json"
+    )
+    (EXAMPLES_DIR / "config-audit-sample.html").write_text(
+        render_config_audit_html(cfg_report), encoding="utf-8"
     )
 
     print("INQUISITOR Meridian Helpdesk Demonstration Complete:")

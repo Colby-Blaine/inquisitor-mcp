@@ -240,6 +240,100 @@ class TransportAuthPostureRule(SecurityRule):
                     )
                 )
 
+            # 2b. OAuth 2.1 metadata posture checks (RFC 9728 / RFC 8414) when captured
+            oauth_meta = transport.oauth_metadata
+            if isinstance(oauth_meta, dict):
+                if oauth_meta.get("rfc8414_discovered") and not oauth_meta.get(
+                    "pkce_s256_supported"
+                ):
+                    findings.append(
+                        Finding(
+                            finding_id=build_finding_id(
+                                meta.rule_id,
+                                ComponentType.TRANSPORT,
+                                transport.endpoint_url or "remote",
+                                "oauth_missing_pkce_s256",
+                            ),
+                            rule_id=meta.rule_id,
+                            rule_version=meta.version,
+                            category=meta.category,
+                            title="OAuth 2.1 authorization server metadata omits PKCE S256 support",
+                            severity=Severity.HIGH,
+                            confidence=Confidence.HIGH,
+                            epistemic_class=EpistemicClass.CONFIRMED_VIOLATION,
+                            verification_status=VerificationStatus.VERIFIED,
+                            affected_component=AffectedComponent(
+                                component_type=ComponentType.TRANSPORT,
+                                name=transport.endpoint_url or "remote",
+                                field="transport.oauth_metadata.pkce_methods_supported",
+                            ),
+                            evidence=[
+                                EvidenceItem(
+                                    kind="oauth_pkce_s256_missing",
+                                    location="transport.oauth_metadata",
+                                    summary=(
+                                        "RFC 8414 metadata did not advertise 'S256' in "
+                                        "code_challenge_methods_supported."
+                                    ),
+                                )
+                            ],
+                            security_implications=(
+                                "MCP's OAuth 2.1 profile mandates PKCE S256 to prevent "
+                                "authorization code interception attacks."
+                            ),
+                            recommended_remediation=(
+                                "Enable PKCE with S256 in the OAuth 2.1 authorization server."
+                            ),
+                            references=meta.references,
+                            limitations=meta.limitations,
+                        )
+                    )
+
+                bearer_methods = oauth_meta.get("bearer_methods_supported")
+                if isinstance(bearer_methods, list) and "query" in bearer_methods:
+                    findings.append(
+                        Finding(
+                            finding_id=build_finding_id(
+                                meta.rule_id,
+                                ComponentType.TRANSPORT,
+                                transport.endpoint_url or "remote",
+                                "oauth_query_bearer_token",
+                            ),
+                            rule_id=meta.rule_id,
+                            rule_version=meta.version,
+                            category=meta.category,
+                            title="OAuth metadata allows bearer tokens in URL query parameters",
+                            severity=Severity.MEDIUM,
+                            confidence=Confidence.HIGH,
+                            epistemic_class=EpistemicClass.CONFIRMED_VIOLATION,
+                            verification_status=VerificationStatus.VERIFIED,
+                            affected_component=AffectedComponent(
+                                component_type=ComponentType.TRANSPORT,
+                                name=transport.endpoint_url or "remote",
+                                field="transport.oauth_metadata.bearer_methods_supported",
+                            ),
+                            evidence=[
+                                EvidenceItem(
+                                    kind="oauth_query_bearer",
+                                    location="transport.oauth_metadata.bearer_methods_supported",
+                                    summary=(
+                                        "RFC 9728 metadata lists 'query' in "
+                                        "bearer_methods_supported."
+                                    ),
+                                )
+                            ],
+                            security_implications=(
+                                "Passing bearer tokens in URLs leaks credentials via HTTP "
+                                "access logs, proxies, and browser history."
+                            ),
+                            recommended_remediation=(
+                                "Restrict bearer_methods_supported strictly to ['header']."
+                            ),
+                            references=meta.references,
+                            limitations=meta.limitations,
+                        )
+                    )
+
         # 3. Local stdio launch hygiene checks
         if transport.transport_type == TransportType.STDIO:
             cmd_base = PurePath(transport.command).name.lower() if transport.command else ""

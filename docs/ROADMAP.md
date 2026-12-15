@@ -20,13 +20,13 @@
 
 ---
 
-## Phase II — Ecosystem Integration & Deeper Static Analysis (Deferred)
+## Phase II — Ecosystem Integration & Deeper Static Analysis (Completed)
 
-- [ ] **SARIF 2.1.0 Reporting:** Integrate INQUISITOR findings natively into GitHub Code Scanning and CI pipelines.
-- [ ] **MCP Deployment Configuration Auditing:** Read-only offline parser for Claude Desktop, Cursor, VS Code, and enterprise gateway MCP configuration files (without auto-launching servers).
-- [ ] **Cross-Server Capability & Shadowing Analysis:** Evaluate multi-server configurations for cross-server tool name collisions, shadowing directives, and combined exfiltration paths.
-- [ ] **Streamable HTTP / Remote Discovery (Authorized):** Support read-only discovery against explicitly approved HTTPS endpoints with OAuth 2.1 metadata (`RFC 8414` / `RFC 9728`) inspection.
-- [ ] **Independent Evaluation Benchmark Suite:** Curated, separate benchmark corpus (`benchmarks/`) measuring precision, recall, F1, false-positive rate, and execution latency independently of development fixtures.
+- [x] **SARIF 2.1.0 Reporting:** Native SARIF 2.1.0 output (`--format sarif`) for assessments, baseline regressions, offline config audits, and fleet scans (`src/inquisitor/reporting/sarif_reporter.py`).
+- [x] **MCP Deployment Configuration Auditing:** Strictly offline, read-only auditor (`inquisitor audit-config`, rules `IQ-201`–`IQ-204`) for Claude Desktop, Cursor, Windsurf, and VS Code MCP JSON configs with automatic secret redaction.
+- [x] **Cross-Server Capability & Shadowing Analysis:** Multi-server offline fleet analyzer (`inquisitor scan-fleet`, rules `IQ-101`–`IQ-104`) detecting tool collisions, cross-server shadowing directives, toxic data-flow combinations, and resource URI overlaps.
+- [x] **Streamable HTTP / Remote Discovery (Authorized):** Read-only discovery against explicitly approved HTTPS (or explicitly opted-in loopback test) Streamable HTTP targets with `follow_redirects=False` and RFC 9728 / RFC 8414 OAuth 2.1 metadata inspection (`src/inquisitor/collectors/http_discovery.py`).
+- [x] **Independent Evaluation Benchmark Suite:** Disjoint 12-case corpus (`benchmarks/corpus.json`), reproducible runner (`benchmarks/run_benchmark.py`), and transparent empirical error analysis (`docs/EVALUATION.md`).
 
 ---
 

@@ -22,6 +22,8 @@ from pydantic import ValidationError
 from inquisitor import (
     ASSESSMENT_SCHEMA_VERSION,
     COMPARISON_SCHEMA_VERSION,
+    CONFIG_AUDIT_SCHEMA_VERSION,
+    FLEET_ASSESSMENT_SCHEMA_VERSION,
     __version__,
 )
 from inquisitor.baselines import (
@@ -37,8 +39,9 @@ from inquisitor.collectors import (
     discover_approved_target,
     load_offline_snapshot,
 )
+from inquisitor.config_audit import CONFIG_AUDIT_RULES, ConfigAuditReport, audit_mcp_config
 from inquisitor.models.baseline import BaselineComparison
-from inquisitor.models.finding import Severity
+from inquisitor.models.finding import Finding, Severity
 from inquisitor.models.policy import AssessmentPolicy, RegressionPolicy
 from inquisitor.models.report import AssessmentReport
 from inquisitor.policies import (
@@ -49,15 +52,29 @@ from inquisitor.policies import (
 )
 from inquisitor.reporting import (
     render_assessment_html,
+    render_assessment_sarif,
     render_assessment_terminal,
     render_baseline_terminal,
     render_comparison_html,
+    render_comparison_sarif,
     render_comparison_terminal,
+    render_config_audit_html,
+    render_config_audit_terminal,
+    render_findings_sarif,
+    render_fleet_html,
+    render_fleet_terminal,
     render_json,
     render_rule_describe_terminal,
     render_rules_list_terminal,
 )
-from inquisitor.rules import get_rule_by_id, list_rule_metadata, run_assessment
+from inquisitor.rules import (
+    CROSS_SERVER_RULES,
+    FleetAssessmentReport,
+    get_rule_metadata_by_id,
+    list_rule_metadata,
+    run_assessment,
+    run_fleet_assessment,
+)
 
 EXIT_OK = 0
 EXIT_THRESHOLD_OR_POLICY_FAIL = 1
@@ -65,6 +82,7 @@ EXIT_INVALID_INPUT = 2
 EXIT_EXECUTION_ERROR = 3
 
 DEFAULT_APPROVED_TARGETS_MANIFEST = Path("fixtures/configurations/approved_targets.json")
+_REPORT_FORMATS = ("terminal", "json", "html", "sarif")
 
 
 def _write_or_print(content: str, output_path: Path | None) -> None:
@@ -75,10 +93,10 @@ def _write_or_print(content: str, output_path: Path | None) -> None:
         sys.stdout.write(content)
 
 
-def _exceeds_severity_threshold(report: AssessmentReport, threshold: Severity | None) -> bool:
+def _exceeds_severity_threshold(findings: list[Finding], threshold: Severity | None) -> bool:
     if threshold is None:
         return False
-    return any(f.severity.rank >= threshold.rank for f in report.findings)
+    return any(f.severity.rank >= threshold.rank for f in findings)
 
 
 def _render_assessment(report: AssessmentReport, fmt: str) -> str:
@@ -86,6 +104,8 @@ def _render_assessment(report: AssessmentReport, fmt: str) -> str:
         return render_json(report)
     if fmt == "html":
         return render_assessment_html(report)
+    if fmt == "sarif":
+        return render_assessment_sarif(report)
     return render_assessment_terminal(report)
 
 
@@ -94,7 +114,47 @@ def _render_comparison(comparison: BaselineComparison, fmt: str) -> str:
         return render_json(comparison)
     if fmt == "html":
         return render_comparison_html(comparison)
+    if fmt == "sarif":
+        return render_comparison_sarif(comparison)
     return render_comparison_terminal(comparison)
+
+
+def _render_config_audit(report: ConfigAuditReport, fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    if fmt == "html":
+        return render_config_audit_html(report)
+    if fmt == "sarif":
+        return render_findings_sarif(
+            report.findings,
+            artifact_uri=report.config_path,
+            rules_metadata=list(CONFIG_AUDIT_RULES),
+            run_properties={
+                "schema_version": report.schema_version,
+                "detected_format": report.detected_format,
+                "server_count": report.summary.server_count,
+            },
+        )
+    return render_config_audit_terminal(report)
+
+
+def _render_fleet(report: FleetAssessmentReport, fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    if fmt == "html":
+        return render_fleet_html(report)
+    if fmt == "sarif":
+        return render_findings_sarif(
+            report.findings,
+            artifact_uri="mcp-fleet-inventory.json",
+            rules_metadata=list(CROSS_SERVER_RULES),
+            run_properties={
+                "schema_version": report.schema_version,
+                "server_count": report.summary.server_count,
+                "servers": [s.target_id for s in report.servers],
+            },
+        )
+    return render_fleet_terminal(report)
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
@@ -116,7 +176,9 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         else (policy.fail_on_severity if policy is not None else None)
     )
     return (
-        EXIT_THRESHOLD_OR_POLICY_FAIL if _exceeds_severity_threshold(report, threshold) else EXIT_OK
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
     )
 
 
@@ -138,7 +200,7 @@ def _cmd_discover(args: argparse.Namespace) -> int:
         )
         return (
             EXIT_THRESHOLD_OR_POLICY_FAIL
-            if _exceeds_severity_threshold(report, threshold)
+            if _exceeds_severity_threshold(report.findings, threshold)
             else EXIT_OK
         )
 
@@ -151,6 +213,44 @@ def _cmd_discover(args: argparse.Namespace) -> int:
             f"(fingerprint: {bundle.canonical_fingerprint}) -> {output_path}\n"
         )
     return EXIT_OK
+
+
+def _cmd_audit_config(args: argparse.Namespace) -> int:
+    report = audit_mcp_config(Path(args.config))
+    rendered = _render_config_audit(report, args.format)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    threshold = Severity(args.fail_on) if args.fail_on else None
+    return (
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
+    )
+
+
+def _cmd_scan_fleet(args: argparse.Namespace) -> int:
+    snapshot_paths: list[Path] = [Path(p) for p in (args.snapshots or [])]
+    if args.snapshot_dir:
+        sdir = Path(args.snapshot_dir)
+        if not sdir.exists() or not sdir.is_dir():
+            raise InvalidSnapshotError(f"Snapshot directory not found: {sdir}")
+        snapshot_paths.extend(sorted(sdir.glob("*.json")))
+
+    if len(snapshot_paths) < 2:
+        raise InvalidSnapshotError(
+            "Fleet assessment requires at least 2 snapshot files (--snapshots or --snapshot-dir)."
+        )
+
+    bundles = [load_offline_snapshot(p) for p in snapshot_paths]
+    report = run_fleet_assessment(bundles)
+    rendered = _render_fleet(report, args.format)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+
+    threshold = Severity(args.fail_on) if args.fail_on else None
+    return (
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
+    )
 
 
 def _cmd_baseline_create(args: argparse.Namespace) -> int:
@@ -221,17 +321,26 @@ def _cmd_report(args: argparse.Namespace) -> int:
             comparison = BaselineComparison.model_validate(raw)
             _write_or_print(_render_comparison(comparison, args.format), output_path)
             return EXIT_OK
+        if schema_version == CONFIG_AUDIT_SCHEMA_VERSION:
+            cfg_report = ConfigAuditReport.model_validate(raw)
+            _write_or_print(_render_config_audit(cfg_report, args.format), output_path)
+            return EXIT_OK
+        if schema_version == FLEET_ASSESSMENT_SCHEMA_VERSION:
+            fleet_report = FleetAssessmentReport.model_validate(raw)
+            _write_or_print(_render_fleet(fleet_report, args.format), output_path)
+            return EXIT_OK
     except ValidationError as exc:
         raise InvalidSnapshotError(f"Artifact validation failed: {exc}") from exc
 
     raise InvalidSnapshotError(
-        f"Unsupported artifact schema_version {schema_version!r}; expected "
-        f"{ASSESSMENT_SCHEMA_VERSION!r} or {COMPARISON_SCHEMA_VERSION!r}."
+        f"Unsupported artifact schema_version {schema_version!r}; expected one of "
+        f"{ASSESSMENT_SCHEMA_VERSION!r}, {COMPARISON_SCHEMA_VERSION!r}, "
+        f"{CONFIG_AUDIT_SCHEMA_VERSION!r}, or {FLEET_ASSESSMENT_SCHEMA_VERSION!r}."
     )
 
 
 def _cmd_rules_list(args: argparse.Namespace) -> int:
-    rules = list_rule_metadata()
+    rules = list_rule_metadata(include_extended=True)
     if args.format == "json":
         sys.stdout.write(render_json({"rules": [r.model_dump(mode="json") for r in rules]}))
     else:
@@ -240,14 +349,14 @@ def _cmd_rules_list(args: argparse.Namespace) -> int:
 
 
 def _cmd_rules_describe(args: argparse.Namespace) -> int:
-    rule = get_rule_by_id(args.rule_id)
-    if rule is None:
+    meta = get_rule_metadata_by_id(args.rule_id)
+    if meta is None:
         sys.stderr.write(f"Error: Unknown rule ID '{args.rule_id}'.\n")
         return EXIT_INVALID_INPUT
     if args.format == "json":
-        sys.stdout.write(render_json(rule.metadata))
+        sys.stdout.write(render_json(meta))
     else:
-        sys.stdout.write(render_rule_describe_terminal(rule.metadata))
+        sys.stdout.write(render_rule_describe_terminal(meta))
     return EXIT_OK
 
 
@@ -267,7 +376,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--policy", help="Optional AssessmentPolicy JSON file for IQ-010")
     p_scan.add_argument(
         "--format",
-        choices=("terminal", "json", "html"),
+        choices=_REPORT_FORMATS,
         default="terminal",
         help="Output report format (default: terminal)",
     )
@@ -283,7 +392,7 @@ def build_parser() -> argparse.ArgumentParser:
     # discover
     p_disc = subparsers.add_parser(
         "discover",
-        help="Perform read-only MCP discovery against an explicitly approved local target",
+        help="Perform read-only MCP discovery against an explicitly approved target",
     )
     p_disc.add_argument("--target", required=True, help="Approved target ID from manifest")
     p_disc.add_argument(
@@ -299,7 +408,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_disc.add_argument("--policy", help="Optional AssessmentPolicy JSON (with --scan)")
     p_disc.add_argument(
         "--format",
-        choices=("terminal", "json", "html"),
+        choices=_REPORT_FORMATS,
         default="terminal",
         help="Report format when --scan is enabled (default: terminal)",
     )
@@ -309,6 +418,47 @@ def build_parser() -> argparse.ArgumentParser:
         help="Fail threshold when --scan is enabled",
     )
     p_disc.set_defaults(handler=_cmd_discover)
+
+    # audit-config
+    p_cfg = subparsers.add_parser(
+        "audit-config",
+        help="Audit an MCP client configuration file strictly offline (zero execution)",
+    )
+    p_cfg.add_argument("--config", required=True, help="Path to MCP client JSON configuration")
+    p_cfg.add_argument(
+        "--format",
+        choices=_REPORT_FORMATS,
+        default="terminal",
+        help="Output report format (default: terminal)",
+    )
+    p_cfg.add_argument("--output", help="Write audit report to file")
+    p_cfg.add_argument(
+        "--fail-on",
+        choices=("critical", "high", "medium", "low", "info"),
+        help="Return exit code 1 if any finding is at or above this severity",
+    )
+    p_cfg.set_defaults(handler=_cmd_audit_config)
+
+    # scan-fleet
+    p_fleet = subparsers.add_parser(
+        "scan-fleet",
+        help="Analyze 2+ snapshots offline for cross-server collisions, shadowing, and toxic flows",
+    )
+    p_fleet.add_argument("--snapshots", nargs="+", help="Paths to 2+ MCP snapshot JSON files")
+    p_fleet.add_argument("--snapshot-dir", help="Directory containing snapshot *.json files")
+    p_fleet.add_argument(
+        "--format",
+        choices=_REPORT_FORMATS,
+        default="terminal",
+        help="Output report format (default: terminal)",
+    )
+    p_fleet.add_argument("--output", help="Write fleet report to file")
+    p_fleet.add_argument(
+        "--fail-on",
+        choices=("critical", "high", "medium", "low", "info"),
+        help="Return exit code 1 if any finding is at or above this severity",
+    )
+    p_fleet.set_defaults(handler=_cmd_scan_fleet)
 
     # baseline
     p_base = subparsers.add_parser("baseline", help="Create or compare security baselines")
@@ -338,7 +488,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bcomp.add_argument("--assessment-policy", help="Optional AssessmentPolicy JSON for IQ-010")
     p_bcomp.add_argument(
         "--format",
-        choices=("terminal", "json", "html"),
+        choices=_REPORT_FORMATS,
         default="terminal",
         help="Comparison output format (default: terminal)",
     )
@@ -347,12 +497,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     # report
     p_rep = subparsers.add_parser(
-        "report", help="Render an existing assessment or comparison JSON artifact"
+        "report", help="Render an existing assessment, comparison, config, or fleet JSON artifact"
     )
-    p_rep.add_argument("artifact", help="Path to assessment or comparison JSON file")
+    p_rep.add_argument("artifact", help="Path to saved INQUISITOR JSON artifact")
     p_rep.add_argument(
         "--format",
-        choices=("terminal", "json", "html"),
+        choices=_REPORT_FORMATS,
         default="html",
         help="Target output format (default: html)",
     )
@@ -368,7 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rlist.set_defaults(handler=_cmd_rules_list)
 
     p_rdesc = rules_sub.add_parser("describe", help="Show detailed documentation for a rule")
-    p_rdesc.add_argument("rule_id", help="Rule identifier (e.g. IQ-001)")
+    p_rdesc.add_argument("rule_id", help="Rule identifier (e.g. IQ-001, IQ-102, IQ-201)")
     p_rdesc.add_argument("--format", choices=("terminal", "json"), default="terminal")
     p_rdesc.set_defaults(handler=_cmd_rules_describe)
 

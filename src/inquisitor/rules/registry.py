@@ -6,6 +6,7 @@ import time
 from collections import Counter
 from datetime import UTC, datetime
 
+from inquisitor.config_audit import CONFIG_AUDIT_RULES
 from inquisitor.models.evidence import EvidenceBundle
 from inquisitor.models.finding import EpistemicClass, Finding, Severity, VerificationStatus
 from inquisitor.models.policy import AssessmentPolicy
@@ -29,6 +30,7 @@ from inquisitor.rules.checks import (
     ToolSchemaConformanceRule,
     TransportAuthPostureRule,
 )
+from inquisitor.rules.cross_server import CROSS_SERVER_RULES
 
 
 def default_rules() -> list[SecurityRule]:
@@ -47,13 +49,25 @@ def default_rules() -> list[SecurityRule]:
     ]
 
 
-def list_rule_metadata() -> list[RuleMetadata]:
-    """Return catalog metadata for all built-in rules."""
-    return [rule.metadata for rule in default_rules()]
+def list_rule_metadata(*, include_extended: bool = True) -> list[RuleMetadata]:
+    """Return catalog metadata for single-server (and optionally fleet/config) rules."""
+    base = [rule.metadata for rule in default_rules()]
+    if include_extended:
+        return [*base, *CROSS_SERVER_RULES, *CONFIG_AUDIT_RULES]
+    return base
+
+
+def get_rule_metadata_by_id(rule_id: str) -> RuleMetadata | None:
+    """Look up catalog metadata for any built-in rule (IQ-001..IQ-010, IQ-101+, IQ-201+)."""
+    target = rule_id.strip().upper()
+    for meta in list_rule_metadata(include_extended=True):
+        if meta.rule_id.upper() == target:
+            return meta
+    return None
 
 
 def get_rule_by_id(rule_id: str) -> SecurityRule | None:
-    """Look up a built-in rule by case-insensitive rule ID (e.g., ``IQ-001``)."""
+    """Look up a single-server rule by case-insensitive rule ID (e.g., ``IQ-001``)."""
     target = rule_id.strip().upper()
     for rule in default_rules():
         if rule.metadata.rule_id.upper() == target:

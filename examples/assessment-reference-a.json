@@ -18,7 +18,7 @@
         "listChanged": false
       }
     },
-    "collected_at": "2026-12-15T22:26:51.509789+00:00",
+    "collected_at": "2026-12-15T22:38:32.586534+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -143,6 +143,7 @@
         "Collected via controlled local stdio discovery without invoking tools/call.",
         "Subprocess execution does not constitute OS-level sandbox isolation."
       ],
+      "oauth_metadata": null,
       "tls_enabled": null,
       "transport_type": "stdio"
     }
@@ -150,12 +151,12 @@
   "evidence_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
   "findings": [],
   "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-15T22:26:52.704335+00:00",
-  "inquisitor_version": "0.1.0",
+  "generated_at": "2026-12-15T22:38:33.693672+00:00",
+  "inquisitor_version": "0.2.0",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 1.979,
+      "duration_ms": 1.62,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-001",
@@ -163,7 +164,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.02,
+      "duration_ms": 0.012,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-002",
@@ -171,7 +172,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.167,
+      "duration_ms": 0.106,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-003",
@@ -179,7 +180,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.015,
+      "duration_ms": 0.012,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-004",
@@ -187,7 +188,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.014,
+      "duration_ms": 0.011,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-005",
@@ -195,7 +196,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.02,
+      "duration_ms": 0.017,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-006",
@@ -203,7 +204,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.007,
+      "duration_ms": 0.006,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-007",
@@ -211,7 +212,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.054,
+      "duration_ms": 0.058,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-008",
@@ -219,7 +220,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.025,
+      "duration_ms": 0.026,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-009",

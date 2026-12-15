@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
+  <title>INQUISITOR Config Audit — sample_insecure_claude_config.json</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #162033;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --crit: #ef4444;
+  --high: #f97316;
+  --med: #eab308;
+  --low: #38bdf8;
+  --info: #94a3b8;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2rem; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+}
+.container { max-width: 1120px; margin: 0 auto; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+h1 { margin: 0 0 0.25rem 0; font-size: 1.75rem; letter-spacing: 0.02em; }
+h2 { margin: 2rem 0 0.75rem 0; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+.subtitle { color: var(--muted); font-size: 0.92rem; }
+.disclaimer {
+  background: #172554; border: 1px solid #1d4ed8; border-radius: 8px;
+  padding: 0.85rem 1rem; margin: 1rem 0 1.5rem 0; font-size: 0.88rem; color: #dbeafe;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+.card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; }
+.meta-table, .data-table {
+  width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.88rem;
+}
+.meta-table th, .meta-table td, .data-table th, .data-table td {
+  text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top;
+}
+.meta-table th, .data-table th { background: var(--panel-alt); color: var(--muted); font-weight: 600; }
+.badge {
+  display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.sev-critical { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.sev-high { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid var(--high); }
+.sev-medium { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--med); }
+.sev-low { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid var(--low); }
+.sev-info { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid var(--info); }
+.status-pass { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--ok); }
+.status-fail { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.pill {
+  display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px;
+  font-size: 0.75rem; background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+}
+details.finding {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 0.75rem; padding: 0.75rem 1rem;
+}
+details.finding summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.finding summary::-webkit-details-marker { display: none; }
+.finding-body { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.88rem; }
+pre.code {
+  background: #020617; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0.65rem; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>INQUISITOR — Offline MCP Configuration Audit</h1>
+    <div class="subtitle">Config: <span class="mono">sample_insecure_claude_config.json</span>
+      &nbsp;|&nbsp; Format: <span class="mono">claude_cursor_mcpServers</span>
+      &nbsp;|&nbsp; Generated: 2026-12-15T22:38:33.711285+00:00</div>
+  </header>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="grid">
+    <div class="card"><div class="label">Servers</div><div class="value">4</div></div>
+    <div class="card"><div class="label">Critical</div><div class="value">2</div></div>
+    <div class="card"><div class="label">High</div><div class="value">7</div></div>
+    <div class="card"><div class="label">Medium</div><div class="value">1</div></div>
+    <div class="card"><div class="label">Indeterminate</div><div class="value">1</div></div>
+  </div>
+  <h2>Configured Servers (4)</h2>
+  <table class="data-table">
+    <thead><tr><th>Server Name</th><th>Transport</th><th>Status</th><th>Command / Endpoint</th><th>Env Keys (Values Redacted)</th></tr></thead>
+    <tbody><tr><td class='mono'>filesystem-overbroad</td><td class='mono'>stdio</td><td>active</td><td class='mono'>npx</td><td class='mono'>CUSTOM_API_SECRET, GITHUB_TOKEN</td></tr><tr><td class='mono'>legacy-remote-crm</td><td class='mono'>streamable_http</td><td>active</td><td class='mono'>http://crm.internal.example/mcp?[QUERY_REDACTED]</td><td class='mono'>(none)</td></tr><tr><td class='mono'>remote-dynamic-oauth</td><td class='mono'>streamable_http</td><td>active</td><td class='mono'>https://secure.example.com/mcp</td><td class='mono'>(none)</td></tr><tr><td class='mono'>shell-wrapped-tool</td><td class='mono'>stdio</td><td>active</td><td class='mono'>cmd.exe</td><td class='mono'>(none)</td></tr></tbody>
+  </table>
+  <h2>Configuration Findings (11)</h2>
+  
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-critical">critical</span>
+    <span class="pill">IQ-201</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Hardcoded credential (github_pat) in MCP config for &#x27;filesystem-overbroad&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-04bdf9dcd440</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:filesystem-overbroad (env.GITHUB_TOKEN)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.filesystem-overbroad.env.GITHUB_TOKEN]</span> Matched high-confidence secret pattern &#x27;github_pat&#x27; in &#x27;GITHUB_TOKEN&#x27; (value redacted).</li></ul>
+    <p><strong>Security Implications:</strong> Plaintext secrets in local MCP client configs can be harvested by compromised packages, dotfile sync, or prompt-injected filesystem reads.</p>
+    <p><strong>Recommended Remediation:</strong> Revoke/rotate the exposed secret and reference an ephemeral credential vault or environment placeholder instead of storing literals in JSON.</p>
+    <p><strong>Known Limitations:</strong> Placeholders like ${ENV_VAR} or ${input:token} are treated as references rather than literal secrets; custom non-standard token formats in non-secret-named keys may not be detected.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-critical">critical</span>
+    <span class="pill">IQ-201</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Hardcoded Authorization header in MCP config for &#x27;legacy-remote-crm&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-a89bb223886e</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:legacy-remote-crm (headers.Authorization)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.legacy-remote-crm.headers.Authorization]</span> Static Authorization header token present in config (value redacted).</li></ul>
+    <p><strong>Security Implications:</strong> Static bearer tokens in config files allow full impersonation if the config file is exposed.</p>
+    <p><strong>Recommended Remediation:</strong> Use OAuth 2.1 dynamic authentication or secret-store placeholders (${input:...}) instead of static tokens.</p>
+    <p><strong>Known Limitations:</strong> Placeholders like ${ENV_VAR} or ${input:token} are treated as references rather than literal secrets; custom non-standard token formats in non-secret-named keys may not be detected.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-201</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Static literal value assigned to secret field &#x27;CUSTOM_API_SECRET&#x27; for &#x27;filesystem-overbroad&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-a6ea61308657</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> medium
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:filesystem-overbroad (env.CUSTOM_API_SECRET)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.filesystem-overbroad.env.CUSTOM_API_SECRET]</span> Field &#x27;CUSTOM_API_SECRET&#x27; holds a static non-placeholder literal (25 chars, redacted).</li></ul>
+    <p><strong>Security Implications:</strong> Long-lived static credentials stored in client configs violate least privilege and increase credential theft blast radius.</p>
+    <p><strong>Recommended Remediation:</strong> Replace static literals with OS secret store prompts (${input:...}) or brokered short-lived OAuth tokens.</p>
+    <p><strong>Known Limitations:</strong> Placeholders like ${ENV_VAR} or ${input:token} are treated as references rather than literal secrets; custom non-standard token formats in non-secret-named keys may not be detected.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-201</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Static literal value assigned to secret field &#x27;api_key&#x27; for &#x27;legacy-remote-crm&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-9afea2cf6ec7</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> medium
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:legacy-remote-crm (url)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.legacy-remote-crm.url.query.api_key]</span> Field &#x27;api_key&#x27; holds a static non-placeholder literal (23 chars, redacted).</li></ul>
+    <p><strong>Security Implications:</strong> Long-lived static credentials stored in client configs violate least privilege and increase credential theft blast radius.</p>
+    <p><strong>Recommended Remediation:</strong> Replace static literals with OS secret store prompts (${input:...}) or brokered short-lived OAuth tokens.</p>
+    <p><strong>Known Limitations:</strong> Placeholders like ${ENV_VAR} or ${input:token} are treated as references rather than literal secrets; custom non-standard token formats in non-secret-named keys may not be detected.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-202</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;MCP server &#x27;filesystem-overbroad&#x27; runs unpinned package runner &#x27;npx&#x27; with auto-install (-y)
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-202-32274798dfae</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:filesystem-overbroad (args)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.filesystem-overbroad.args]</span> Dynamic runner &#x27;npx&#x27; executes without a pinned package version and auto-confirms downloads (-y).</li></ul>
+    <p><strong>Security Implications:</strong> Unpinned dynamic runners fetch unvetted upstream releases on startup, creating a direct supply-chain and rug-pull vector.</p>
+    <p><strong>Recommended Remediation:</strong> Pin an exact audited version (e.g., pkg@1.2.3) or run from a lockfile-controlled local environment.</p>
+    <p><strong>Known Limitations:</strong> Does not verify cryptographic hashes or package registry provenance of pinned package versions.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-203</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;MCP server &#x27;filesystem-overbroad&#x27; is granted overly broad path &#x27;/&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-203-8bbaff7fb435</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:filesystem-overbroad (args[2])</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.filesystem-overbroad.args[2]]</span> Argument &#x27;/&#x27; exposes root, drive root, or full user home directory.</li></ul>
+    <p><strong>Security Implications:</strong> Granting filesystem root or user home access enables prompt injections to read SSH keys, browser profiles, and credentials.</p>
+    <p><strong>Recommended Remediation:</strong> Restrict filesystem server arguments to a dedicated, minimal project or workspace directory.</p>
+    <p><strong>Known Limitations:</strong> Arg inspection relies on standard CLI path/flag patterns; server-internal chroots or allowlists cannot be observed from client config alone.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-203</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;MCP server &#x27;shell-wrapped-tool&#x27; passes security-bypass flag &#x27;--no-sandbox&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-203-095257c55572</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:shell-wrapped-tool (args[3])</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.shell-wrapped-tool.args[3]]</span> Launch arguments include unsafe flag &#x27;--no-sandbox&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Security-bypass flags disable sandboxing, TLS verification, or authorization checks.</p>
+    <p><strong>Recommended Remediation:</strong> Remove &#x27;--no-sandbox&#x27; from server launch arguments.</p>
+    <p><strong>Known Limitations:</strong> Arg inspection relies on standard CLI path/flag patterns; server-internal chroots or allowlists cannot be observed from client config alone.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-204</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Remote MCP server &#x27;legacy-remote-crm&#x27; configured with cleartext HTTP
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-346aef4b81c3</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:legacy-remote-crm (url)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.legacy-remote-crm.url]</span> Non-loopback endpoint &#x27;http://crm.internal.example/mcp?[QUERY_REDACTED]&#x27; uses unencrypted http://.</li></ul>
+    <p><strong>Security Implications:</strong> Unencrypted HTTP exposes tool arguments, outputs, and bearer tokens to network interception.</p>
+    <p><strong>Recommended Remediation:</strong> Switch the remote MCP server URL to https://.</p>
+    <p><strong>Known Limitations:</strong> Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">IQ-204</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Remote MCP server &#x27;legacy-remote-crm&#x27; disables TLS verification
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-aadb3fc2c910</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:legacy-remote-crm (tlsVerify)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.legacy-remote-crm]</span> Configuration explicitly disables TLS verification.</li></ul>
+    <p><strong>Security Implications:</strong> Disabling TLS verification allows trivial MITM attacks.</p>
+    <p><strong>Recommended Remediation:</strong> Enable strict TLS certificate verification.</p>
+    <p><strong>Known Limitations:</strong> Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-medium">medium</span>
+    <span class="pill">IQ-202</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;MCP server &#x27;shell-wrapped-tool&#x27; launches via shell wrapper &#x27;cmd.exe&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-202-a827455f95c0</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:shell-wrapped-tool (command)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.shell-wrapped-tool.command]</span> Command invokes shell interpreter &#x27;cmd.exe&#x27;.</li></ul>
+    <p><strong>Security Implications:</strong> Shell wrappers increase command-injection and quoting risks.</p>
+    <p><strong>Recommended Remediation:</strong> Invoke the target server binary directly without a shell wrapper.</p>
+    <p><strong>Known Limitations:</strong> Does not verify cryptographic hashes or package registry provenance of pinned package versions.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-info">info</span>
+    <span class="pill">IQ-204</span>
+    <span class="pill">indeterminate</span>
+    <span class="pill">indeterminate</span>
+    &nbsp;Authentication posture for remote server &#x27;remote-dynamic-oauth&#x27; is indeterminate from static config
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-da8b1d175cc2</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:remote-dynamic-oauth (headers)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.remote-dynamic-oauth]</span> No static auth header or OAuth block declared; client may rely on dynamic OAuth 2.1 discovery or endpoint may be open.</li></ul>
+    <p><strong>Security Implications:</strong> Without authorized endpoint inspection, authentication enforcement cannot be confirmed.</p>
+    <p><strong>Recommended Remediation:</strong> Verify OAuth 2.1 Protected Resource Metadata (RFC 9728) via authorized discovery or deployment documentation.</p>
+    <p><strong>Known Limitations:</strong> Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+  <footer>Generated by INQUISITOR v0.2.0 — Offline MCP Configuration Auditor. All untrusted config strings are strictly HTML-escaped and secret values redacted.</footer>
+</div>
+</body>
+</html>

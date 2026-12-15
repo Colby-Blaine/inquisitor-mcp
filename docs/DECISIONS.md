@@ -56,6 +56,20 @@ This document records significant technical and security decisions made during t
 ## ADR-008: Versioned Data Contracts for External Governance Interoperability
 - **Date:** 2026-12-15
 - **Status:** Accepted
-- **Decision:** Version all serialized JSON artifacts (`inquisitor.evidence/v1`, `inquisitor.baseline/v1`, `inquisitor.assessment/v1`, `inquisitor.comparison/v1`) and keep zero code or runtime coupling to external authorization engines.
+- **Decision:** Version all serialized JSON artifacts (`inquisitor.evidence/v1`, `inquisitor.baseline/v1`, `inquisitor.assessment/v1`, `inquisitor.comparison/v1`, `inquisitor.config_audit/v1`, `inquisitor.fleet/v1`) and keep zero code or runtime coupling to external authorization engines.
 - **Rationale:** Satisfies strict project independence while enabling future downstream policy export or runtime authorization integration cleanly via stable JSON contracts.
 - **Reversibility:** Foundational invariant.
+
+## ADR-009: HTTPS-Only Approved Streamable HTTP Discovery with Disabled Redirects
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Require `https://` for all remote Streamable HTTP approved targets, disable HTTP redirects (`follow_redirects=False`), permit cleartext `http://` only when BOTH `allow_insecure_loopback=true` AND hostname is strictly loopback (`127.0.0.1`, `localhost`, `::1`), and keep OAuth metadata inspection strictly read-only (`GET /.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`).
+- **Rationale:** Prevents SSRF redirect pivoting to internal metadata services, prevents credential leakage over plaintext networks, and enables deterministic offline-capable local loopback integration testing without external network calls.
+- **Reversibility:** High.
+
+## ADR-010: Strict Secret Redaction in Offline MCP Client Config Audits
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Never persist or echo literal secret values from `env`, `headers`, `args`, or URL query parameters in `ConfigAuditReport` JSON, Terminal, HTML, or SARIF outputs; record only key names and redacted summaries.
+- **Rationale:** Prevents security audit artifacts themselves from becoming secondary credential leaks when uploaded to CI systems or shared with teams.
+- **Reversibility:** Foundational security invariant.

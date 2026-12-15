@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import re
 
+from inquisitor.config_audit import ConfigAuditReport
 from inquisitor.models.baseline import BaselineComparison, SecurityBaseline
 from inquisitor.models.report import AssessmentReport
 from inquisitor.rules.base import RuleMetadata
+from inquisitor.rules.cross_server import FleetAssessmentReport
 
 # Strip ANSI CSI and OSC escape sequences as well as raw C0/C1 control characters
 _ANSI_ESCAPE_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
@@ -206,4 +208,103 @@ def render_rule_describe_terminal(rule: RuleMetadata) -> str:
         *[f"  - {ref.title}: {ref.url}" for ref in rule.references],
         "=" * 78,
     ]
+    return "\n".join(lines) + "\n"
+
+
+def render_config_audit_terminal(report: ConfigAuditReport) -> str:
+    """Format an offline MCP client configuration audit report for safe terminal output."""
+    s = report.summary
+    lines = [
+        "=" * 78,
+        "INQUISITOR — OFFLINE MCP CONFIGURATION AUDIT REPORT",
+        "=" * 78,
+        f"Config File    : {sanitize_terminal_text(report.config_path)}",
+        f"Detected Format: {sanitize_terminal_text(report.detected_format)}",
+        f"Servers        : {s.server_count} total "
+        f"({s.active_server_count} active, {s.disabled_server_count} disabled)",
+        "-" * 78,
+        (
+            "Findings       : "
+            f"CRITICAL={s.by_severity.get('critical', 0)}  "
+            f"HIGH={s.by_severity.get('high', 0)}  "
+            f"MEDIUM={s.by_severity.get('medium', 0)}  "
+            f"LOW={s.by_severity.get('low', 0)}  "
+            f"INFO={s.by_severity.get('info', 0)}  "
+            f"(Total: {s.total_findings}, Indeterminate: {s.indeterminate_count})"
+        ),
+        "-" * 78,
+    ]
+    if not report.findings:
+        lines.append("No configuration findings reported.")
+    else:
+        for idx, f in enumerate(report.findings, start=1):
+            lines.append(
+                f"[{idx}] {f.severity.value.upper():<8} | {f.rule_id} | "
+                f"{f.epistemic_class.value} ({f.verification_status.value})"
+            )
+            lines.append(f"    Title      : {sanitize_terminal_text(f.title)}")
+            for item in f.evidence:
+                lines.append(
+                    f"    Evidence   : [{sanitize_terminal_text(item.location)}] "
+                    f"{sanitize_terminal_text(item.summary)}"
+                )
+            lines.append(f"    Remediation: {sanitize_terminal_text(f.recommended_remediation)}")
+            lines.append("")
+    lines.append("-" * 78)
+    lines.append(f"Note: {report.assurance_disclaimer}")
+    lines.append("=" * 78)
+    return "\n".join(lines) + "\n"
+
+
+def render_fleet_terminal(report: FleetAssessmentReport) -> str:
+    """Format a cross-server fleet assessment report for safe terminal output."""
+    s = report.summary
+    lines = [
+        "=" * 78,
+        "INQUISITOR — CROSS-SERVER FLEET SECURITY REPORT",
+        "=" * 78,
+        f"Servers        : {s.server_count} server(s) | "
+        f"{s.total_tools} total tool(s) | {s.total_resources} total resource(s)",
+    ]
+    for srv in report.servers:
+        lines.append(
+            f"  - {sanitize_terminal_text(srv.target_id)} "
+            f"({sanitize_terminal_text(srv.server_name)}@"
+            f"{sanitize_terminal_text(srv.server_version or 'unspecified')}) "
+            f"[{srv.tool_count} tools, {srv.resource_count} resources]"
+        )
+    lines.extend(
+        [
+            "-" * 78,
+            (
+                "Findings       : "
+                f"CRITICAL={s.by_severity.get('critical', 0)}  "
+                f"HIGH={s.by_severity.get('high', 0)}  "
+                f"MEDIUM={s.by_severity.get('medium', 0)}  "
+                f"LOW={s.by_severity.get('low', 0)}  "
+                f"INFO={s.by_severity.get('info', 0)}  "
+                f"(Total: {s.total_findings})"
+            ),
+            "-" * 78,
+        ]
+    )
+    if not report.findings:
+        lines.append("No cross-server collisions, shadowing, or toxic flows detected.")
+    else:
+        for idx, f in enumerate(report.findings, start=1):
+            lines.append(
+                f"[{idx}] {f.severity.value.upper():<8} | {f.rule_id} | "
+                f"{f.epistemic_class.value} ({f.verification_status.value})"
+            )
+            lines.append(f"    Title      : {sanitize_terminal_text(f.title)}")
+            for item in f.evidence:
+                lines.append(
+                    f"    Evidence   : [{sanitize_terminal_text(item.location)}] "
+                    f"{sanitize_terminal_text(item.summary)}"
+                )
+            lines.append(f"    Remediation: {sanitize_terminal_text(f.recommended_remediation)}")
+            lines.append("")
+    lines.append("-" * 78)
+    lines.append(f"Note: {report.assurance_disclaimer}")
+    lines.append("=" * 78)
     return "\n".join(lines) + "\n"

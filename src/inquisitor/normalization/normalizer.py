@@ -114,6 +114,20 @@ def build_fingerprint_payload(bundle: EvidenceBundle) -> dict[str, Any]:
     hash. Includes ``transport`` security posture fields (excluding volatile notes)
     and ``collection_status`` because uncollected surfaces alter assurance scope.
     """
+    transport_payload: dict[str, Any] = {
+        "transport_type": bundle.transport.transport_type.value,
+        "endpoint_url": bundle.transport.endpoint_url,
+        "command": bundle.transport.command,
+        "args": bundle.transport.args,
+        "env_keys": sorted(set(bundle.transport.env_keys)),
+        "auth_mode": bundle.transport.auth_mode.value,
+        "tls_enabled": bundle.transport.tls_enabled,
+    }
+    if bundle.transport.oauth_metadata is not None:
+        transport_payload["oauth_metadata"] = _canonicalize_json_value(
+            bundle.transport.oauth_metadata
+        )
+
     return {
         "schema_version": bundle.schema_version,
         "protocol_version": bundle.protocol_version,
@@ -121,15 +135,7 @@ def build_fingerprint_payload(bundle: EvidenceBundle) -> dict[str, Any]:
         "instructions": bundle.instructions,
         "capabilities": bundle.capabilities.model_dump(mode="json"),
         "collection_status": bundle.collection_status.model_dump(mode="json"),
-        "transport": {
-            "transport_type": bundle.transport.transport_type.value,
-            "endpoint_url": bundle.transport.endpoint_url,
-            "command": bundle.transport.command,
-            "args": bundle.transport.args,
-            "env_keys": sorted(set(bundle.transport.env_keys)),
-            "auth_mode": bundle.transport.auth_mode.value,
-            "tls_enabled": bundle.transport.tls_enabled,
-        },
+        "transport": transport_payload,
         "tools": [tool.model_dump(mode="json") for tool in bundle.tools],
         "resources": [res.model_dump(mode="json") for res in bundle.resources],
         "resource_templates": [tpl.model_dump(mode="json") for tpl in bundle.resource_templates],

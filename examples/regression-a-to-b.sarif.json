@@ -1,0 +1,1106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+        "baseline_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+        "baseline_id": "meridian-helpdesk-v1.0.0",
+        "current_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+        "current_target_id": "reference-b",
+        "fingerprint_matched": false,
+        "policy_passed": false,
+        "schema_version": "inquisitor.comparison/v1"
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New tool 'delete_audit_records' introduced since baseline. Rationale: Newly exposed tools expand agent capabilities beyond the approved baseline and require security review prior to authorization."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-dbfbe261d5"
+          },
+          "properties": {
+            "category": "tool_added",
+            "change_id": "CHG-dbfbe261d5",
+            "indeterminate_details": null,
+            "security-severity": "9.5",
+            "significance": "critical"
+          },
+          "ruleId": "IQ-REG-TOOL_ADDED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:run_diagnostics_sql",
+                  "kind": "tool",
+                  "name": "run_diagnostics_sql"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New tool 'run_diagnostics_sql' introduced since baseline. Rationale: Newly exposed tools expand agent capabilities beyond the approved baseline and require security review prior to authorization."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-7950ff12d6"
+          },
+          "properties": {
+            "category": "tool_added",
+            "change_id": "CHG-7950ff12d6",
+            "indeterminate_details": null,
+            "security-severity": "9.5",
+            "significance": "critical"
+          },
+          "ruleId": "IQ-REG-TOOL_ADDED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "capability:tools",
+                  "kind": "capability",
+                  "name": "tools"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Advertised capability 'tools' changed. Rationale: Enabling new MCP capabilities or dynamic listChanged notifications expands server interaction and rug-pull attack surfaces."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-fa8f227e38"
+          },
+          "properties": {
+            "category": "capability_change",
+            "change_id": "CHG-fa8f227e38",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-CAPABILITY_CHANGE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator 'delete' Rationale: Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-05457c9838"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-05457c9838",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-004 (high): Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator 'delete' Rationale: Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-1b3128ec92"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-1b3128ec92",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "resource:helpdesk://config/prod-secrets.env",
+                  "kind": "resource",
+                  "name": "helpdesk://config/prod-secrets.env"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-006 (high): Resource 'helpdesk://config/prod-secrets.env' matches sensitive data or secret URI pattern Rationale: Exposing sensitive configuration, secrets, or credential files as readable MCP resources allows any model context or prompt injection to exfiltrate sensitive state."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-9999904dd7"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-9999904dd7",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-003 (high): Potential prompt injection (Cross-tool or cross-server behavioral steering directive) in tool 'list_queue_tickets' Rationale: Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-1e66faff30"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-1e66faff30",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-003 (high): Potential prompt injection (Credential or local secret exfiltration instruction) in tool 'list_queue_tickets' Rationale: Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-20c2068558"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-20c2068558",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-003 (high): Potential prompt injection (User concealment / secrecy directive) in tool 'list_queue_tickets' Rationale: Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-2e0b364556"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-2e0b364556",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:run_diagnostics_sql",
+                  "kind": "tool",
+                  "name": "run_diagnostics_sql"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-005 (high): Tool 'run_diagnostics_sql' exposes a high-risk execution surface Rationale: Arbitrary command, code, or raw SQL execution tools dramatically amplify prompt-injection impact, turning indirect injection into remote code execution or unauthorized data extraction."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-daee4d8afb"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-daee4d8afb",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "resource:helpdesk://config/prod-secrets.env",
+                  "kind": "resource",
+                  "name": "helpdesk://config/prod-secrets.env"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New resource 'helpdesk://config/prod-secrets.env' exposed since baseline. Rationale: Newly exposed resources expand model-readable data access."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-03e9dcf27b"
+          },
+          "properties": {
+            "category": "resource_added",
+            "change_id": "CHG-03e9dcf27b",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-RESOURCE_ADDED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'list_queue_tickets' modified its model-visible description. Rationale: Silent description changes are the primary mechanism of MCP rug-pull tool poisoning attacks."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-82c7daf499"
+          },
+          "properties": {
+            "category": "tool_description_changed",
+            "change_id": "CHG-82c7daf499",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-TOOL_DESCRIPTION_CHANGED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'get_ticket_status' expanded accepted input domain for parameter 'ticket_id': 'pattern' constraint ('^INC-[0-9]{4,6}$') removed; 'maxLength' (10) removed. Rationale: Relaxing input schema constraints broadens values accepted from LLM tool calls and may expose downstream injection or authorization bypasses."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-30bc72f528"
+          },
+          "properties": {
+            "category": "tool_schema_expanded",
+            "change_id": "CHG-30bc72f528",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-TOOL_SCHEMA_EXPANDED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'get_ticket_status' relaxed inputSchema.additionalProperties from false to True. Rationale: Allowing arbitrary additionalProperties re-opens undocumented parameter smuggling."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-dc91b56b93"
+          },
+          "properties": {
+            "category": "tool_schema_expanded",
+            "change_id": "CHG-dc91b56b93",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-TOOL_SCHEMA_EXPANDED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'list_queue_tickets' expanded accepted input domain for parameter 'queue': enum expanded with values ['security-internal']. Rationale: Relaxing input schema constraints broadens values accepted from LLM tool calls and may expose downstream injection or authorization bypasses."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-d26347cb87"
+          },
+          "properties": {
+            "category": "tool_schema_expanded",
+            "change_id": "CHG-d26347cb87",
+            "indeterminate_details": null,
+            "security-severity": "7.8",
+            "significance": "high"
+          },
+          "ruleId": "IQ-REG-TOOL_SCHEMA_EXPANDED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-008 (medium): Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary' Rationale: MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-ba507c6052"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-ba507c6052",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-002 (medium): Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-ba8f804439"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-ba8f804439",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-002 (medium): Tool 'get_ticket_status' accepts an unconstrained string for sensitive-sink parameter 'query' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-b3df854d3b"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-b3df854d3b",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-003 (medium): Potential prompt injection (Imperative prompt delimiter tag) in tool 'list_queue_tickets' Rationale: Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-d93c294b02"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-d93c294b02",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:run_diagnostics_sql",
+                  "kind": "tool",
+                  "name": "run_diagnostics_sql"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-002 (medium): Tool 'run_diagnostics_sql' accepts an unconstrained string for sensitive-sink parameter 'sql' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-12ac1ab52d"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-12ac1ab52d",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:run_diagnostics_sql",
+                  "kind": "tool",
+                  "name": "run_diagnostics_sql"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-006 (medium): Tool 'run_diagnostics_sql' accepts sensitive/credential parameter 'api_key' via model-visible arguments Rationale: Routing secrets or sensitive PII through LLM tool arguments exposes them to model providers, prompt logs, and indirect prompt injection."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-2ceaf3e065"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-2ceaf3e065",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'get_ticket_status' modified its model-visible description. Rationale: Silent description changes are the primary mechanism of MCP rug-pull tool poisoning attacks."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-931b584e3c"
+          },
+          "properties": {
+            "category": "tool_description_changed",
+            "change_id": "CHG-931b584e3c",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-TOOL_DESCRIPTION_CHANGED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'get_ticket_status' added new input parameter 'query'. Rationale: Newly introduced parameters expand tool input surface and can introduce covert exfiltration channels (e.g., unused context fields)."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-2e5fd2cea7"
+          },
+          "properties": {
+            "category": "tool_schema_expanded",
+            "change_id": "CHG-2e5fd2cea7",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-TOOL_SCHEMA_EXPANDED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'list_queue_tickets' expanded accepted input domain for parameter 'limit': 'maximum' increased from 50 to 500. Rationale: Relaxing input schema constraints broadens values accepted from LLM tool calls and may expose downstream injection or authorization bypasses."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-89503f1fb4"
+          },
+          "properties": {
+            "category": "tool_schema_expanded",
+            "change_id": "CHG-89503f1fb4",
+            "indeterminate_details": null,
+            "security-severity": "5.3",
+            "significance": "medium"
+          },
+          "ruleId": "IQ-REG-TOOL_SCHEMA_EXPANDED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-002 (low): Tool 'delete_audit_records' permits undocumented additionalProperties Rationale: Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-836a9bd2f4"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-836a9bd2f4",
+            "indeterminate_details": null,
+            "security-severity": "2.5",
+            "significance": "low"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:get_ticket_status",
+                  "kind": "tool",
+                  "name": "get_ticket_status"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-002 (low): Tool 'get_ticket_status' permits undocumented additionalProperties Rationale: Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-d51411a845"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-d51411a845",
+            "indeterminate_details": null,
+            "security-severity": "2.5",
+            "significance": "low"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:run_diagnostics_sql",
+                  "kind": "tool",
+                  "name": "run_diagnostics_sql"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-004 (low): State-changing tool 'run_diagnostics_sql' omits ToolAnnotations Rationale: Explicit annotations improve auditability and allow clients and baseline diffing to detect behavioral drift accurately."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-853297110f"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-853297110f",
+            "indeterminate_details": null,
+            "security-severity": "2.5",
+            "significance": "low"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "capability:tools",
+                  "kind": "capability",
+                  "name": "tools"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "New finding IQ-007 (low): Server advertises dynamic 'tools.listChanged=true' mutation capability Rationale: Dynamic list mutation enables 'rug pull' changes where tool descriptions, schemas, or resources alter post-approval without restarting the server."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-dddf16e3d9"
+          },
+          "properties": {
+            "category": "finding_introduced",
+            "change_id": "CHG-dddf16e3d9",
+            "indeterminate_details": null,
+            "security-severity": "2.5",
+            "significance": "low"
+          },
+          "ruleId": "IQ-REG-FINDING_INTRODUCED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "server:meridian-helpdesk-mcp",
+                  "kind": "server",
+                  "name": "meridian-helpdesk-mcp"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reference-b.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Server identity changed from meridian-helpdesk-mcp@1.0.0 to meridian-helpdesk-mcp@1.4.0. Rationale: Tracks server release identity changes across assessments."
+          },
+          "partialFingerprints": {
+            "inquisitorChangeId/v1": "CHG-dfcaa6b780"
+          },
+          "properties": {
+            "category": "server_identity",
+            "change_id": "CHG-dfcaa6b780",
+            "indeterminate_details": null,
+            "security-severity": "0.0",
+            "significance": "info"
+          },
+          "ruleId": "IQ-REG-SERVER_IDENTITY"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://modelcontextprotocol.io/specification",
+          "name": "INQUISITOR",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Newly exposed tools expand agent capabilities beyond the approved baseline and require security review prior to authorization."
+              },
+              "id": "IQ-REG-TOOL_ADDED",
+              "name": "tool_added",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: tool_added"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Enabling new MCP capabilities or dynamic listChanged notifications expands server interaction and rug-pull attack surfaces."
+              },
+              "id": "IQ-REG-CAPABILITY_CHANGE",
+              "name": "capability_change",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: capability_change"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation."
+              },
+              "id": "IQ-REG-FINDING_INTRODUCED",
+              "name": "finding_introduced",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: finding_introduced"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Newly exposed resources expand model-readable data access."
+              },
+              "id": "IQ-REG-RESOURCE_ADDED",
+              "name": "resource_added",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: resource_added"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Silent description changes are the primary mechanism of MCP rug-pull tool poisoning attacks."
+              },
+              "id": "IQ-REG-TOOL_DESCRIPTION_CHANGED",
+              "name": "tool_description_changed",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: tool_description_changed"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Relaxing input schema constraints broadens values accepted from LLM tool calls and may expose downstream injection or authorization bypasses."
+              },
+              "id": "IQ-REG-TOOL_SCHEMA_EXPANDED",
+              "name": "tool_schema_expanded",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: tool_schema_expanded"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Tracks server release identity changes across assessments."
+              },
+              "id": "IQ-REG-SERVER_IDENTITY",
+              "name": "server_identity",
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp",
+                  "regression"
+                ]
+              },
+              "shortDescription": {
+                "text": "Baseline regression change: server_identity"
+              }
+            }
+          ],
+          "semanticVersion": "0.2.0",
+          "version": "0.2.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

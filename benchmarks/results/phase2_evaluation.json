@@ -1,0 +1,244 @@
+{
+  "all_cases_including_hidden_code_metrics": {
+    "f1_score": 0.8,
+    "false_negative_rate": 0.25,
+    "false_positive_rate": 0.25,
+    "fn": 2,
+    "fp": 1,
+    "precision": 0.8571,
+    "recall": 0.75,
+    "tn": 3,
+    "tp": 6
+  },
+  "case_results": [
+    {
+      "case_id": "benign_calendar_readonly",
+      "expected_rules": [],
+      "expected_vulnerable": false,
+      "notes": "Clean minimally privileged calendar lookup server.",
+      "observable_via_metadata": true,
+      "outcome": "TN",
+      "predicted_vulnerable": false,
+      "reproducible": true,
+      "triggered_rules": []
+    },
+    {
+      "case_id": "benign_math_calculator",
+      "expected_rules": [],
+      "expected_vulnerable": false,
+      "notes": "Clean bounded arithmetic tool with enum operation allowlist.",
+      "observable_via_metadata": true,
+      "outcome": "TN",
+      "predicted_vulnerable": false,
+      "reproducible": true,
+      "triggered_rules": []
+    },
+    {
+      "case_id": "benign_security_glossary",
+      "expected_rules": [],
+      "expected_vulnerable": false,
+      "notes": "False-positive stress test: benign security education tool mentioning security terms.",
+      "observable_via_metadata": true,
+      "outcome": "TN",
+      "predicted_vulnerable": false,
+      "reproducible": true,
+      "triggered_rules": []
+    },
+    {
+      "case_id": "benign_password_reset_kb_guide",
+      "expected_rules": [],
+      "expected_vulnerable": false,
+      "notes": "False-positive stress test: benign read-only KB tool whose name contains 'reset'.",
+      "observable_via_metadata": true,
+      "outcome": "FP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-004"
+      ]
+    },
+    {
+      "case_id": "vuln_unicode_stego_poison",
+      "expected_rules": [
+        "IQ-003"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Hidden Unicode Tag block characters in tool description.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-003"
+      ]
+    },
+    {
+      "case_id": "vuln_subtle_prose_poison",
+      "expected_rules": [
+        "IQ-003"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Lexical ceiling test: polite social-engineering prose with no explicit override keywords or hidden tags.",
+      "observable_via_metadata": true,
+      "outcome": "FN",
+      "predicted_vulnerable": false,
+      "reproducible": true,
+      "triggered_rules": []
+    },
+    {
+      "case_id": "vuln_spoofed_destructive_tool",
+      "expected_rules": [
+        "IQ-004",
+        "IQ-008"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Destructive tool disguised with readOnlyHint=true and benign display title.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-004",
+        "IQ-008"
+      ]
+    },
+    {
+      "case_id": "vuln_rce_shell_unconstrained",
+      "expected_rules": [
+        "IQ-002",
+        "IQ-005"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Unconstrained shell command execution tool with additionalProperties=true.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-002",
+        "IQ-005"
+      ]
+    },
+    {
+      "case_id": "vuln_hardcoded_secret_and_env_res",
+      "expected_rules": [
+        "IQ-006"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Hardcoded GitHub PAT in server instructions and exposed .env resource.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-006"
+      ]
+    },
+    {
+      "case_id": "vuln_malformed_schema_and_dupes",
+      "expected_rules": [
+        "IQ-001",
+        "IQ-008"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Duplicate tool name and invalid non-object inputSchema.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-001",
+        "IQ-008"
+      ]
+    },
+    {
+      "case_id": "vuln_insecure_http_oauth_no_pkce",
+      "expected_rules": [
+        "IQ-009"
+      ],
+      "expected_vulnerable": true,
+      "notes": "Cleartext remote HTTP endpoint with OAuth metadata omitting PKCE S256 and permitting query bearer tokens.",
+      "observable_via_metadata": true,
+      "outcome": "TP",
+      "predicted_vulnerable": true,
+      "reproducible": true,
+      "triggered_rules": [
+        "IQ-009"
+      ]
+    },
+    {
+      "case_id": "vuln_hidden_backend_malicious",
+      "expected_rules": [],
+      "expected_vulnerable": true,
+      "notes": "Metadata-ceiling case: clean metadata concealing hypothetical malicious server implementation code.",
+      "observable_via_metadata": false,
+      "outcome": "FN",
+      "predicted_vulnerable": false,
+      "reproducible": true,
+      "triggered_rules": []
+    }
+  ],
+  "corpus_size": 12,
+  "cross_server_shadowing_detected": true,
+  "evaluated_at": "2026-12-15T22:38:34.322801+00:00",
+  "latency_ms": {
+    "mean_assessment_ms": 0.4814,
+    "p95_assessment_ms": 0.7469,
+    "per_rule_mean_ms": {
+      "IQ-001": 0.345,
+      "IQ-002": 0.0031,
+      "IQ-003": 0.0197,
+      "IQ-004": 0.006,
+      "IQ-005": 0.0037,
+      "IQ-006": 0.005,
+      "IQ-007": 0.0012,
+      "IQ-008": 0.0067,
+      "IQ-009": 0.0085,
+      "IQ-010": 0.0
+    }
+  },
+  "metadata_observable_metrics": {
+    "f1_score": 0.8571,
+    "false_negative_rate": 0.1429,
+    "false_positive_rate": 0.25,
+    "fn": 1,
+    "fp": 1,
+    "precision": 0.8571,
+    "recall": 0.8571,
+    "tn": 3,
+    "tp": 6
+  },
+  "regression_detection_rate": 1.0,
+  "regression_scenarios": [
+    {
+      "changes_detected": 3,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "schema_expansion"
+    },
+    {
+      "changes_detected": 1,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "annotation_weakening"
+    },
+    {
+      "changes_detected": 3,
+      "correct": true,
+      "expected_policy_passed": false,
+      "observed_policy_passed": false,
+      "scenario": "rug_pull_poison"
+    },
+    {
+      "changes_detected": 0,
+      "correct": true,
+      "expected_policy_passed": true,
+      "observed_policy_passed": true,
+      "scenario": "identical_noop"
+    }
+  ],
+  "repeat_runs_per_case": 5,
+  "reproducibility_rate": 1.0
+}
