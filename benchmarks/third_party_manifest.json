@@ -1,0 +1,95 @@
+{
+  "manifest_version": "inquisitor.third_party_corpus/v1",
+  "pinned_date": "2026-12-15",
+  "execution_policy": "STRICTLY OFFLINE ONLY (audit-source + audit-deps). Zero third-party code execution, zero dependency installation, zero live network probing, zero redistribution of third-party source code.",
+  "targets": [
+    {
+      "id": "mcp-servers-fetch",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/fetch",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "python",
+      "category": "network_retrieval",
+      "assessment_modes": ["offline_source_ast", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-git",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/git",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "python",
+      "category": "developer_tooling",
+      "assessment_modes": ["offline_source_ast", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-time",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/time",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "python",
+      "category": "utility",
+      "assessment_modes": ["offline_source_ast", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-filesystem",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/filesystem",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "typescript",
+      "category": "filesystem",
+      "assessment_modes": ["offline_source_ts", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-memory",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/memory",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "typescript",
+      "category": "knowledge_graph",
+      "assessment_modes": ["offline_source_ts", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-sequentialthinking",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/sequentialthinking",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "typescript",
+      "category": "reasoning_helper",
+      "assessment_modes": ["offline_source_ts", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "mcp-servers-everything",
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+      "subpath": "src/everything",
+      "license": "MIT / Apache-2.0 (transition)",
+      "language": "typescript",
+      "category": "protocol_reference",
+      "assessment_modes": ["offline_source_ts", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    },
+    {
+      "id": "microsoft-playwright-mcp",
+      "repository": "https://github.com/microsoft/playwright-mcp",
+      "revision": "5b6f4fc2ab044b3029b0910bb187e1b2f34157ce",
+      "subpath": ".",
+      "license": "Apache-2.0",
+      "language": "typescript",
+      "category": "browser_automation",
+      "assessment_modes": ["offline_source_ts", "offline_supply_chain"],
+      "unavailable_evidence": ["live_mcp_metadata", "runtime_behavior", "offline_cve_db"]
+    }
+  ]
+}

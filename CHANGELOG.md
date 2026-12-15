@@ -2,6 +2,14 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0-dev] — 2026-12-15 (Phase VII Calibration, Tag `research-phase-vii-calibration`)
+
+### Added
+- **Frozen Final Held-Out Controlled Corpus (`benchmarks/final_holdout_corpus.json`):** 24-case frozen corpus (`be5dd4a52e13...`) covering clean tools, hard negatives, bounded admin/comms tools, metadata-observable vulnerabilities, and 2 explicit indeterminate-coverage cases (`Precision=1.000 [0.741, 1.000]`, `Recall=0.917 [0.646, 0.985]`, `FPR=0.000`, `2/2` indeterminate detection, zero post-run rule tuning).
+- **Pinned Third-Party Open-Source Corpus Manifest (`benchmarks/third_party_manifest.json`):** 8 pinned public MCP servers (`modelcontextprotocol/servers` @ `172e0d52...`, `microsoft/playwright-mcp` @ `5b6f4fc2...`) audited strictly offline (`audit-source` + `audit-deps`), surfacing real-world monorepo lockfile and indirect TS handler discovery gaps.
+- **Empirical Calibration Runner (`benchmarks/run_phase7_calibration.py`):** Computes exact counts/denominators, 95% Wilson score CIs, rule-level scores, latency, `tracemalloc` peak memory, reproducibility, and emits `benchmarks/results/phase7_calibration.json` + `benchmarks/adjudication_queue.json` (84 items).
+- **Adjudication & Comparative Documentation:** Added `docs/ADJUDICATION.md`, `docs/COMPARATIVE_EVALUATION.md`, and expanded `docs/EVALUATION.md` with strict 4-population separation and structured error analysis.
+
 ## [0.5.0-dev] — 2026-12-15 (Phase VI Fortification, Tag `research-phase-vi-fortification`)
 
 ### Added

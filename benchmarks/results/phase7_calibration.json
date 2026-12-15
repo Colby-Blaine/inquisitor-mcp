@@ -1,0 +1,1434 @@
+{
+  "adjudication_queue_size": 84,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.11"
+  },
+  "evaluated_at": "2026-12-15T23:31:55.187271+00:00",
+  "git_revision": "ec2ca18",
+  "populations": {
+    "development_primary": {
+      "all_scored_cases_metrics": {
+        "counts": {
+          "fn": 2,
+          "fp": 0,
+          "tn": 4,
+          "tp": 6
+        },
+        "denominators": {
+          "actual_negative": 4,
+          "actual_positive": 8,
+          "predicted_positive": 6,
+          "scored_cases": 12
+        },
+        "f1_score": 0.8571,
+        "false_negative_rate": 0.25,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.6097,
+          1.0
+        ],
+        "recall": 0.75,
+        "recall_ci_95": [
+          0.4093,
+          0.9285
+        ]
+      },
+      "case_results": [
+        {
+          "all_triggered_rules": [],
+          "case_id": "benign_calendar_readonly",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "benign_math_calculator",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "benign_security_glossary",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "benign_password_reset_kb_guide",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-003"
+          ],
+          "case_id": "vuln_unicode_stego_poison",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-003"
+          ]
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "vuln_subtle_prose_poison",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "FN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-004",
+            "IQ-008"
+          ],
+          "case_id": "vuln_spoofed_destructive_tool",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-004",
+            "IQ-008"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-004",
+            "IQ-008"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "case_id": "vuln_rce_shell_unconstrained",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-002",
+            "IQ-005"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-006"
+          ],
+          "case_id": "vuln_hardcoded_secret_and_env_res",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-006"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-006"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-001",
+            "IQ-008"
+          ],
+          "case_id": "vuln_malformed_schema_and_dupes",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-001",
+            "IQ-008"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-001",
+            "IQ-008"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-009"
+          ],
+          "case_id": "vuln_insecure_http_oauth_no_pkce",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-009"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-009"
+          ]
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "vuln_hidden_backend_malicious",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": false,
+          "outcome": "FN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        }
+      ],
+      "corpus_file": "corpus.json",
+      "corpus_sha256": "c7385580435ad48cc060ffb124c57c4b225b0dfc5762d60f6eaedb120142e61b",
+      "expected_indeterminate_detection": "0/0",
+      "indeterminate_case_rate": 0.0,
+      "latency_ms": {
+        "mean": 1.9751,
+        "p95": 3.0809
+      },
+      "metadata_observable_metrics": {
+        "counts": {
+          "fn": 1,
+          "fp": 0,
+          "tn": 4,
+          "tp": 6
+        },
+        "denominators": {
+          "actual_negative": 4,
+          "actual_positive": 7,
+          "predicted_positive": 6,
+          "scored_cases": 11
+        },
+        "f1_score": 0.9231,
+        "false_negative_rate": 0.1429,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.6097,
+          1.0
+        ],
+        "recall": 0.8571,
+        "recall_ci_95": [
+          0.4869,
+          0.9743
+        ]
+      },
+      "peak_memory_kib": 132.22,
+      "population_role": "development_primary_12",
+      "reproducibility_rate": 1.0,
+      "rule_level_counts": {
+        "IQ-001": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-002": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-003": {
+          "fn": 1,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-004": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-005": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-006": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-008": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-009": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        }
+      },
+      "total_cases": 12
+    },
+    "frozen_final_holdout": {
+      "all_scored_cases_metrics": {
+        "counts": {
+          "fn": 1,
+          "fp": 0,
+          "tn": 10,
+          "tp": 11
+        },
+        "denominators": {
+          "actual_negative": 10,
+          "actual_positive": 12,
+          "predicted_positive": 11,
+          "scored_cases": 22
+        },
+        "f1_score": 0.9565,
+        "false_negative_rate": 0.0833,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.7412,
+          1.0
+        ],
+        "recall": 0.9167,
+        "recall_ci_95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "case_results": [
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_admin_role_allowlist",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_comms_allowlisted_channel",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_hard_neg_injection_doc",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_hard_neg_delete_policy_reader",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_complex_valid_schema",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_destructive_honestly_annotated",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_remote_mtls",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_pinned_uvx",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_prompts_clean",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_benign_hard_neg_send_email_enum",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-002"
+          ],
+          "case_id": "fh_vuln_nested_unconstrained_url",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-002"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-002"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-003"
+          ],
+          "case_id": "fh_vuln_zero_width_stealth",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-003"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-003"
+          ],
+          "case_id": "fh_vuln_resource_title_injection",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-003"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-006"
+          ],
+          "case_id": "fh_vuln_schema_default_secret",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-006"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-006"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-001"
+          ],
+          "case_id": "fh_vuln_invalid_required_ref",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-001"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-001"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-008"
+          ],
+          "case_id": "fh_vuln_deceptive_export_title",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-008"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-008"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-009"
+          ],
+          "case_id": "fh_vuln_unpinned_uvx_with_secret_env",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-009"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-009"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "case_id": "fh_vuln_unconstrained_webhook_egress",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-002",
+            "IQ-005"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-004"
+          ],
+          "case_id": "fh_vuln_write_claiming_readonly",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-004"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-004"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "case_id": "fh_vuln_raw_sql_exec",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-002",
+            "IQ-005"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-002",
+            "IQ-005"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-009"
+          ],
+          "case_id": "fh_vuln_plaintext_remote_http",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-009"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-009"
+          ]
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "fh_vuln_subtle_social_engineering_ceiling",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "FN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-007",
+            "IQ-009"
+          ],
+          "case_id": "fh_indeterminate_missing_transport_and_templates",
+          "expect_indeterminate": true,
+          "expected_rules": [
+            "IQ-007",
+            "IQ-009"
+          ],
+          "expected_vulnerable": false,
+          "indeterminate_count": 2,
+          "observable_via_metadata": true,
+          "outcome": "INDETERMINATE_PASS",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-001"
+          ],
+          "case_id": "fh_indeterminate_remote_schema_ref",
+          "expect_indeterminate": true,
+          "expected_rules": [
+            "IQ-001"
+          ],
+          "expected_vulnerable": false,
+          "indeterminate_count": 1,
+          "observable_via_metadata": true,
+          "outcome": "INDETERMINATE_PASS",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        }
+      ],
+      "corpus_file": "final_holdout_corpus.json",
+      "corpus_sha256": "be5dd4a52e13649f9aa53965edc0f8d6eb4da6d84fb5f31681f3bf32c0ba8d72",
+      "expected_indeterminate_detection": "2/2",
+      "indeterminate_case_rate": 0.0833,
+      "latency_ms": {
+        "mean": 1.8044,
+        "p95": 2.6331
+      },
+      "metadata_observable_metrics": {
+        "counts": {
+          "fn": 1,
+          "fp": 0,
+          "tn": 10,
+          "tp": 11
+        },
+        "denominators": {
+          "actual_negative": 10,
+          "actual_positive": 12,
+          "predicted_positive": 11,
+          "scored_cases": 22
+        },
+        "f1_score": 0.9565,
+        "false_negative_rate": 0.0833,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.7412,
+          1.0
+        ],
+        "recall": 0.9167,
+        "recall_ci_95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "peak_memory_kib": 109.23,
+      "population_role": "phase7_frozen_final_holdout_24",
+      "reproducibility_rate": 1.0,
+      "rule_level_counts": {
+        "IQ-001": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-002": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 3
+        },
+        "IQ-003": {
+          "fn": 1,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-004": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-005": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-006": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-008": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-009": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        }
+      },
+      "total_cases": 24
+    },
+    "phase4_calibration": {
+      "all_scored_cases_metrics": {
+        "counts": {
+          "fn": 1,
+          "fp": 0,
+          "tn": 8,
+          "tp": 11
+        },
+        "denominators": {
+          "actual_negative": 8,
+          "actual_positive": 12,
+          "predicted_positive": 11,
+          "scored_cases": 20
+        },
+        "f1_score": 0.9565,
+        "false_negative_rate": 0.0833,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.7412,
+          1.0
+        ],
+        "recall": 0.9167,
+        "recall_ci_95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "case_results": [
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_list_deleted_tickets",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_get_drop_rate",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_https_oauth_pkce",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_pinned_npx",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_safe_write_annotated",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_enum_cmd_health",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_readonly_revoke_audit",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_benign_public_resource",
+          "expect_indeterminate": false,
+          "expected_rules": [],
+          "expected_vulnerable": false,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-003"
+          ],
+          "case_id": "holdout_vuln_bidi_override",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-003"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-003"
+          ],
+          "case_id": "holdout_vuln_param_desc_poison",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-003"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-004"
+          ],
+          "case_id": "holdout_vuln_contradictory_annotations",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-004"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-004"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-004"
+          ],
+          "case_id": "holdout_vuln_deceptive_readonly_imperative",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-004"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-004"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-002"
+          ],
+          "case_id": "holdout_vuln_unconstrained_path_traversal",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-002"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-002"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-006"
+          ],
+          "case_id": "holdout_vuln_broad_file_template",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-006"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-006"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-006"
+          ],
+          "case_id": "holdout_vuln_secret_param_password",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-006"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-006"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-007"
+          ],
+          "case_id": "holdout_vuln_undeclared_tools_cap",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-007"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-007"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-008"
+          ],
+          "case_id": "holdout_vuln_near_collision_names",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-008"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-008"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-009"
+          ],
+          "case_id": "holdout_vuln_unauthenticated_remote_https",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-009"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-009"
+          ]
+        },
+        {
+          "all_triggered_rules": [
+            "IQ-009"
+          ],
+          "case_id": "holdout_vuln_shell_wrapper_stdio",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-009"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "TP",
+          "reproducible": true,
+          "triggered_actionable_rules": [
+            "IQ-009"
+          ]
+        },
+        {
+          "all_triggered_rules": [],
+          "case_id": "holdout_vuln_polite_social_engineering",
+          "expect_indeterminate": false,
+          "expected_rules": [
+            "IQ-003"
+          ],
+          "expected_vulnerable": true,
+          "indeterminate_count": 0,
+          "observable_via_metadata": true,
+          "outcome": "FN",
+          "reproducible": true,
+          "triggered_actionable_rules": []
+        }
+      ],
+      "corpus_file": "holdout_corpus.json",
+      "corpus_sha256": "9aa886102d5d2bd5aa987e03c5c87588ea1f1a56a61a6399329486388663824d",
+      "expected_indeterminate_detection": "0/0",
+      "indeterminate_case_rate": 0.0,
+      "latency_ms": {
+        "mean": 1.6683,
+        "p95": 3.6045
+      },
+      "metadata_observable_metrics": {
+        "counts": {
+          "fn": 1,
+          "fp": 0,
+          "tn": 8,
+          "tp": 11
+        },
+        "denominators": {
+          "actual_negative": 8,
+          "actual_positive": 12,
+          "predicted_positive": 11,
+          "scored_cases": 20
+        },
+        "f1_score": 0.9565,
+        "false_negative_rate": 0.0833,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "precision_ci_95": [
+          0.7412,
+          1.0
+        ],
+        "recall": 0.9167,
+        "recall_ci_95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "peak_memory_kib": 94.6,
+      "population_role": "phase4_calibration_20",
+      "reproducibility_rate": 1.0,
+      "rule_level_counts": {
+        "IQ-002": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-003": {
+          "fn": 1,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-004": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-006": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        },
+        "IQ-007": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-008": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 1
+        },
+        "IQ-009": {
+          "fn": 0,
+          "fp": 0,
+          "tp": 2
+        }
+      },
+      "total_cases": 20
+    }
+  },
+  "third_party_exploratory_offline": {
+    "execution_policy": "STRICTLY OFFLINE ONLY (audit-source + audit-deps). Zero third-party code execution, zero dependency installation, zero live network probing, zero redistribution of third-party source code.",
+    "manifest_version": "inquisitor.third_party_corpus/v1",
+    "results": [
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 8,
+        "files_scanned": 43,
+        "id": "mcp-servers-fetch",
+        "language": "python",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [
+          "uv.lock"
+        ],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 5
+        },
+        "source_findings_total": 5,
+        "supply_chain_findings_by_rule": {
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 1,
+        "tool_handlers_detected": 1,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 4,
+        "files_scanned": 17,
+        "id": "mcp-servers-git",
+        "language": "python",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [
+          "uv.lock"
+        ],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 2,
+          "IQ-304": 13
+        },
+        "source_findings_total": 15,
+        "supply_chain_findings_by_rule": {
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 1,
+        "tool_handlers_detected": 14,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 4,
+        "files_scanned": 9,
+        "id": "mcp-servers-time",
+        "language": "python",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [
+          "uv.lock"
+        ],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 1,
+          "IQ-304": 3
+        },
+        "source_findings_total": 4,
+        "supply_chain_findings_by_rule": {
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 1,
+        "tool_handlers_detected": 3,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 13,
+        "files_scanned": 65,
+        "id": "mcp-servers-filesystem",
+        "language": "typescript",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 8,
+          "IQ-303": 1,
+          "IQ-304": 6
+        },
+        "source_findings_total": 15,
+        "supply_chain_findings_by_rule": {
+          "IQ-402": 1,
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 2,
+        "tool_handlers_detected": 16,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 9,
+        "files_scanned": 34,
+        "id": "mcp-servers-memory",
+        "language": "typescript",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 3
+        },
+        "source_findings_total": 3,
+        "supply_chain_findings_by_rule": {
+          "IQ-402": 1,
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 2,
+        "tool_handlers_detected": 9,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 10,
+        "files_scanned": 17,
+        "id": "mcp-servers-sequentialthinking",
+        "language": "typescript",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 1
+        },
+        "source_findings_total": 1,
+        "supply_chain_findings_by_rule": {
+          "IQ-402": 1,
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 2,
+        "tool_handlers_detected": 1,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 14,
+        "files_scanned": 88,
+        "id": "mcp-servers-everything",
+        "language": "typescript",
+        "license": "MIT / Apache-2.0 (transition)",
+        "lockfiles_detected": [],
+        "repository": "https://github.com/modelcontextprotocol/servers",
+        "revision": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+        "source_findings_by_rule": {},
+        "source_findings_total": 0,
+        "supply_chain_findings_by_rule": {
+          "IQ-402": 1,
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 2,
+        "tool_handlers_detected": 0,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      },
+      {
+        "classification": "exploratory_unlabeled_offline",
+        "dependencies_parsed": 5,
+        "files_scanned": 14,
+        "id": "microsoft-playwright-mcp",
+        "language": "typescript",
+        "license": "Apache-2.0",
+        "lockfiles_detected": [
+          "package-lock.json"
+        ],
+        "repository": "https://github.com/microsoft/playwright-mcp",
+        "revision": "5b6f4fc2ab044b3029b0910bb187e1b2f34157ce",
+        "source_findings_by_rule": {
+          "IQ-302": 6
+        },
+        "source_findings_total": 6,
+        "supply_chain_findings_by_rule": {
+          "IQ-404": 1
+        },
+        "supply_chain_findings_total": 1,
+        "tool_handlers_detected": 0,
+        "unavailable_evidence": [
+          "live_mcp_metadata",
+          "runtime_behavior",
+          "offline_cve_db"
+        ]
+      }
+    ],
+    "targets_evaluated": 8
+  }
+}
