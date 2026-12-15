@@ -489,3 +489,57 @@ def render_fleet_html(report: FleetAssessmentReport) -> str:
 </body>
 </html>
 """
+
+
+def render_findings_html(
+    *,
+    title: str,
+    subtitle: str,
+    metadata_rows: list[tuple[str, str]],
+    findings: list[Finding],
+    by_severity: dict[str, int],
+    disclaimer: str,
+    footer_note: str,
+) -> str:
+    """Generic self-contained, strictly escaped HTML renderer for Phase III reports."""
+    meta_html = "".join(
+        f"<tr><th>{_esc(k)}</th><td class='mono'>{_esc(v)}</td></tr>"
+        for k, v in metadata_rows
+    )
+    findings_html = (
+        "".join(_render_finding_card(f) for f in findings)
+        if findings
+        else "<p>No findings were raised by the active deterministic rules.</p>"
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{_CSP_HEADER}">
+  <title>{_esc(title)}</title>
+  <style>{_CSS}</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>{_esc(title)}</h1>
+    <div class="subtitle">{_esc(subtitle)}</div>
+  </header>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> {_esc(disclaimer)}</div>
+  <div class="grid">
+    <div class="card"><div class="label">Critical</div><div class="value">{by_severity.get('critical', 0)}</div></div>
+    <div class="card"><div class="label">High</div><div class="value">{by_severity.get('high', 0)}</div></div>
+    <div class="card"><div class="label">Medium</div><div class="value">{by_severity.get('medium', 0)}</div></div>
+    <div class="card"><div class="label">Low</div><div class="value">{by_severity.get('low', 0)}</div></div>
+    <div class="card"><div class="label">Info</div><div class="value">{by_severity.get('info', 0)}</div></div>
+  </div>
+  <h2>Audit Metadata</h2>
+  <table class="meta-table">{meta_html}</table>
+  <h2>Findings ({len(findings)})</h2>
+  {findings_html}
+  <footer>{_esc(footer_note)}</footer>
+</div>
+</body>
+</html>
+"""

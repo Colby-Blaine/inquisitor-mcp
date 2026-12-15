@@ -11,6 +11,7 @@ import re
 
 from inquisitor.config_audit import ConfigAuditReport
 from inquisitor.models.baseline import BaselineComparison, SecurityBaseline
+from inquisitor.models.finding import Finding
 from inquisitor.models.report import AssessmentReport
 from inquisitor.rules.base import RuleMetadata
 from inquisitor.rules.cross_server import FleetAssessmentReport
@@ -306,5 +307,54 @@ def render_fleet_terminal(report: FleetAssessmentReport) -> str:
             lines.append("")
     lines.append("-" * 78)
     lines.append(f"Note: {report.assurance_disclaimer}")
+    lines.append("=" * 78)
+    return "\n".join(lines) + "\n"
+
+
+def render_findings_terminal(
+    *,
+    banner: str,
+    metadata_rows: list[tuple[str, str]],
+    findings: list[Finding],
+    by_severity: dict[str, int],
+    disclaimer: str,
+) -> str:
+    """Generic ANSI-safe terminal renderer for Phase III audit reports."""
+    lines = ["=" * 78, banner, "=" * 78]
+    for label, val in metadata_rows:
+        lines.append(f"{label:<15}: {sanitize_terminal_text(val)}")
+    lines.extend(
+        [
+            "-" * 78,
+            (
+                "Findings       : "
+                f"CRITICAL={by_severity.get('critical', 0)}  "
+                f"HIGH={by_severity.get('high', 0)}  "
+                f"MEDIUM={by_severity.get('medium', 0)}  "
+                f"LOW={by_severity.get('low', 0)}  "
+                f"INFO={by_severity.get('info', 0)}  "
+                f"(Total: {len(findings)})"
+            ),
+            "-" * 78,
+        ]
+    )
+    if not findings:
+        lines.append("No findings reported.")
+    else:
+        for idx, f in enumerate(findings, start=1):
+            lines.append(
+                f"[{idx}] {f.severity.value.upper():<8} | {f.rule_id} | "
+                f"{f.epistemic_class.value} ({f.verification_status.value})"
+            )
+            lines.append(f"    Title      : {sanitize_terminal_text(f.title)}")
+            for item in f.evidence:
+                lines.append(
+                    f"    Evidence   : [{sanitize_terminal_text(item.location)}] "
+                    f"{sanitize_terminal_text(item.summary)}"
+                )
+            lines.append(f"    Remediation: {sanitize_terminal_text(f.recommended_remediation)}")
+            lines.append("")
+    lines.append("-" * 78)
+    lines.append(f"Note: {disclaimer}")
     lines.append("=" * 78)
     return "\n".join(lines) + "\n"

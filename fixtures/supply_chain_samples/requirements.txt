@@ -1,0 +1,4 @@
+--extra-index-url http://packages.untrusted.example/simple
+mcp==1.0.0
+pydantic>=2.0
+custom-mcp-plugin @ git+https://github.com/example/unpinned-mcp-plugin.git@main

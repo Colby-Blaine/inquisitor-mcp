@@ -1,0 +1,13 @@
+{
+  "advisories": [
+    {
+      "id": "SYNTH-CVE-2026-0001",
+      "ecosystem": "pypi",
+      "package": "mcp",
+      "affected_versions": ["1.0.0"],
+      "severity": "high",
+      "summary": "Synthetic test advisory for outdated MCP SDK 1.0.0.",
+      "remediation": "Upgrade mcp to >=1.2.0."
+    }
+  ]
+}

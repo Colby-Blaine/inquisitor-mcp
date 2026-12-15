@@ -6,7 +6,6 @@ import time
 from collections import Counter
 from datetime import UTC, datetime
 
-from inquisitor.config_audit import CONFIG_AUDIT_RULES
 from inquisitor.models.evidence import EvidenceBundle
 from inquisitor.models.finding import EpistemicClass, Finding, Severity, VerificationStatus
 from inquisitor.models.policy import AssessmentPolicy
@@ -30,7 +29,6 @@ from inquisitor.rules.checks import (
     ToolSchemaConformanceRule,
     TransportAuthPostureRule,
 )
-from inquisitor.rules.cross_server import CROSS_SERVER_RULES
 
 
 def default_rules() -> list[SecurityRule]:
@@ -50,10 +48,23 @@ def default_rules() -> list[SecurityRule]:
 
 
 def list_rule_metadata(*, include_extended: bool = True) -> list[RuleMetadata]:
-    """Return catalog metadata for single-server (and optionally fleet/config) rules."""
+    """Return catalog metadata for single-server (and optionally extended) rules."""
     base = [rule.metadata for rule in default_rules()]
     if include_extended:
-        return [*base, *CROSS_SERVER_RULES, *CONFIG_AUDIT_RULES]
+        from inquisitor.behavioral import BEHAVIORAL_RULES
+        from inquisitor.config_audit import CONFIG_AUDIT_RULES
+        from inquisitor.rules.cross_server import CROSS_SERVER_RULES
+        from inquisitor.source_audit import SOURCE_AUDIT_RULES
+        from inquisitor.supply_chain import SUPPLY_CHAIN_RULES
+
+        return [
+            *base,
+            *CROSS_SERVER_RULES,
+            *CONFIG_AUDIT_RULES,
+            *SOURCE_AUDIT_RULES,
+            *SUPPLY_CHAIN_RULES,
+            *BEHAVIORAL_RULES,
+        ]
     return base
 
 

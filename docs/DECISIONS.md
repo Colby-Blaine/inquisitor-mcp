@@ -73,3 +73,17 @@ This document records significant technical and security decisions made during t
 - **Decision:** Never persist or echo literal secret values from `env`, `headers`, `args`, or URL query parameters in `ConfigAuditReport` JSON, Terminal, HTML, or SARIF outputs; record only key names and redacted summaries.
 - **Rationale:** Prevents security audit artifacts themselves from becoming secondary credential leaks when uploaded to CI systems or shared with teams.
 - **Reversibility:** Foundational security invariant.
+
+## ADR-011: Mandatory Double Opt-In for Controlled Behavioral Verification
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Behavioral verification (`inquisitor verify-behavior`) refuses execution unless BOTH (a) the approved target manifest explicitly sets `allow_behavioral_verification: true` AND (b) the operator passes `--i-authorize-behavioral-testing` at invocation time. Probes are restricted to harmless schema-boundary inputs, error inspection, and mid-session `tools/list` drift comparison.
+- **Rationale:** Prevents accidental invocation of `tools/call` on production or read-only discovery targets while enabling deterministic verification of runtime schema enforcement and live rug-pull behavior on isolated test servers.
+- **Reversibility:** Foundational security invariant.
+
+## ADR-012: Pure AST Source Analysis Without Target Imports
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Implement static Python source analysis strictly via stdlib `ast.parse()` rather than dynamic `importlib` introspection.
+- **Rationale:** Importing untrusted MCP server Python files executes top-level module code immediately. Pure AST inspection guarantees zero code execution while detecting annotation-vs-implementation contradictions (`IQ-301`) and dangerous sinks (`IQ-302`–`IQ-305`).
+- **Reversibility:** Foundational security invariant.

@@ -1,0 +1,89 @@
+{
+  "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "generated_at": "2026-12-15T22:54:32.249768+00:00",
+  "inquisitor_version": "0.3.0",
+  "schema_version": "inquisitor.policy_recommendation/v1",
+  "server_controls": {
+    "denied_resource_uris": [
+      "helpdesk://config/prod-secrets.env"
+    ],
+    "disallow_dynamic_list_changes": true,
+    "isolate_from_external_egress": true,
+    "pin_surface_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+    "require_oauth2_1_pkce_s256": false
+  },
+  "server_name": "meridian-helpdesk-mcp",
+  "server_version": "1.4.0",
+  "source_evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+  "target_id": "reference-b",
+  "tool_recommendations": [
+    {
+      "disallow_additional_properties": true,
+      "rationale": "Blocked pending remediation due to prompt-injection indicators, annotation contradictions, or critical schema violations.",
+      "recommended_posture": "deny_until_remediated",
+      "require_explicit_approval": true,
+      "risk_flags": [
+        "annotation_consistency",
+        "namespace_hygiene",
+        "permissive_schema"
+      ],
+      "supporting_finding_ids": [
+        "IQ-002-75cc8d401c7f",
+        "IQ-002-a3d0fd985a5a",
+        "IQ-004-aa2f8afe4864",
+        "IQ-004-abb3c3787716",
+        "IQ-008-a757c5375624"
+      ],
+      "tool_name": "delete_audit_records"
+    },
+    {
+      "disallow_additional_properties": true,
+      "rationale": "Tighten JSON Schema bounds and enforce additionalProperties=false before permitting unattended execution.",
+      "recommended_posture": "restrict_parameters",
+      "require_explicit_approval": true,
+      "risk_flags": [
+        "permissive_schema"
+      ],
+      "supporting_finding_ids": [
+        "IQ-002-4df4339d7690",
+        "IQ-002-f71946cec258"
+      ],
+      "tool_name": "get_ticket_status"
+    },
+    {
+      "disallow_additional_properties": true,
+      "rationale": "Blocked pending remediation due to prompt-injection indicators, annotation contradictions, or critical schema violations.",
+      "recommended_posture": "deny_until_remediated",
+      "require_explicit_approval": true,
+      "risk_flags": [
+        "prompt_injection_surface"
+      ],
+      "supporting_finding_ids": [
+        "IQ-003-0f69c6466b7b",
+        "IQ-003-29f1222babdc",
+        "IQ-003-37dac830241d",
+        "IQ-003-be809fb303ba"
+      ],
+      "tool_name": "list_queue_tickets"
+    },
+    {
+      "disallow_additional_properties": true,
+      "rationale": "Tool exposes mutating, open-world, or high-impact capabilities; require explicit human approval and parameter validation.",
+      "recommended_posture": "require_human_approval",
+      "require_explicit_approval": true,
+      "risk_flags": [
+        "annotation_consistency",
+        "high_risk_capability",
+        "permissive_schema",
+        "sensitive_data_exposure"
+      ],
+      "supporting_finding_ids": [
+        "IQ-002-eb2109d9fd68",
+        "IQ-004-ac12cf7c75d1",
+        "IQ-005-ae5f7a833376",
+        "IQ-006-230b030334ea"
+      ],
+      "tool_name": "run_diagnostics_sql"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Exit codes:
   0 — Success (no threshold or policy violations).
   1 — Security findings exceeded --fail-on threshold or regression policy failed.
   2 — Invalid CLI arguments, schema/input validation error, unapproved target,
-      or baseline integrity error.
+      missing behavioral authorization, or baseline integrity error.
   3 — Execution or collection runtime error (e.g., discovery timeout, I/O error).
 """
 
@@ -21,9 +21,12 @@ from pydantic import ValidationError
 
 from inquisitor import (
     ASSESSMENT_SCHEMA_VERSION,
+    BEHAVIORAL_SCHEMA_VERSION,
     COMPARISON_SCHEMA_VERSION,
     CONFIG_AUDIT_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
+    SOURCE_AUDIT_SCHEMA_VERSION,
+    SUPPLY_CHAIN_SCHEMA_VERSION,
     __version__,
 )
 from inquisitor.baselines import (
@@ -32,6 +35,12 @@ from inquisitor.baselines import (
     create_baseline,
     load_baseline_or_snapshot,
     save_baseline,
+)
+from inquisitor.behavioral import (
+    BEHAVIORAL_RULES,
+    BehavioralAuthorizationError,
+    BehavioralVerificationReport,
+    run_behavioral_verification,
 )
 from inquisitor.collectors import (
     CollectorError,
@@ -46,6 +55,7 @@ from inquisitor.models.policy import AssessmentPolicy, RegressionPolicy
 from inquisitor.models.report import AssessmentReport
 from inquisitor.policies import (
     PolicyLoadError,
+    export_policy_recommendations,
     load_assessment_policy,
     load_regression_policy,
     resolve_approved_target,
@@ -60,7 +70,9 @@ from inquisitor.reporting import (
     render_comparison_terminal,
     render_config_audit_html,
     render_config_audit_terminal,
+    render_findings_html,
     render_findings_sarif,
+    render_findings_terminal,
     render_fleet_html,
     render_fleet_terminal,
     render_json,
@@ -74,6 +86,16 @@ from inquisitor.rules import (
     list_rule_metadata,
     run_assessment,
     run_fleet_assessment,
+)
+from inquisitor.source_audit import (
+    SOURCE_AUDIT_RULES,
+    SourceAuditReport,
+    audit_python_source,
+)
+from inquisitor.supply_chain import (
+    SUPPLY_CHAIN_RULES,
+    SupplyChainReport,
+    audit_supply_chain,
 )
 
 EXIT_OK = 0
@@ -155,6 +177,130 @@ def _render_fleet(report: FleetAssessmentReport, fmt: str) -> str:
             },
         )
     return render_fleet_terminal(report)
+
+
+def _render_source_audit(report: SourceAuditReport, fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    if fmt == "sarif":
+        return render_findings_sarif(
+            report.findings,
+            artifact_uri=report.target_path,
+            rules_metadata=list(SOURCE_AUDIT_RULES),
+            run_properties={
+                "schema_version": report.schema_version,
+                "files_scanned": report.summary.files_scanned,
+                "correlated_snapshot_id": report.correlated_snapshot_id,
+            },
+        )
+    meta_rows = [
+        ("Target Path", report.target_path),
+        ("Files Scanned", str(report.summary.files_scanned)),
+        ("Tool Handlers", str(report.summary.tool_handlers_detected)),
+        ("Snapshot Link", report.correlated_snapshot_id or "(none)"),
+    ]
+    if fmt == "html":
+        return render_findings_html(
+            title="INQUISITOR — Static Python AST Source Audit",
+            subtitle=f"Target: {report.target_path} | Generated: {report.generated_at}",
+            metadata_rows=meta_rows,
+            findings=report.findings,
+            by_severity=report.summary.by_severity,
+            disclaimer=report.assurance_disclaimer,
+            footer_note=f"INQUISITOR v{report.inquisitor_version} — Offline Python AST Analyzer.",
+        )
+    return render_findings_terminal(
+        banner="INQUISITOR — STATIC PYTHON AST SOURCE AUDIT REPORT",
+        metadata_rows=meta_rows,
+        findings=report.findings,
+        by_severity=report.summary.by_severity,
+        disclaimer=report.assurance_disclaimer,
+    )
+
+
+def _render_supply_chain(report: SupplyChainReport, fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    if fmt == "sarif":
+        return render_findings_sarif(
+            report.findings,
+            artifact_uri=report.target_path,
+            rules_metadata=list(SUPPLY_CHAIN_RULES),
+            run_properties={
+                "schema_version": report.schema_version,
+                "dependency_count": report.summary.dependency_count,
+                "advisory_source": report.advisory_source,
+            },
+        )
+    meta_rows = [
+        ("Target Path", report.target_path),
+        (
+            "Dependencies",
+            f"{report.summary.dependency_count} ({report.summary.unpinned_count} unpinned)",
+        ),
+        ("Lockfiles", ", ".join(report.summary.lockfiles_detected) or "(none)"),
+        ("Advisory DB", report.advisory_source or "(none — indeterminate)"),
+    ]
+    if fmt == "html":
+        return render_findings_html(
+            title="INQUISITOR — Offline Supply-Chain & Dependency Audit",
+            subtitle=f"Target: {report.target_path} | Generated: {report.generated_at}",
+            metadata_rows=meta_rows,
+            findings=report.findings,
+            by_severity=report.summary.by_severity,
+            disclaimer=report.assurance_disclaimer,
+            footer_note=f"INQUISITOR v{report.inquisitor_version} — Offline Supply-Chain Auditor.",
+        )
+    return render_findings_terminal(
+        banner="INQUISITOR — OFFLINE SUPPLY-CHAIN AUDIT REPORT",
+        metadata_rows=meta_rows,
+        findings=report.findings,
+        by_severity=report.summary.by_severity,
+        disclaimer=report.assurance_disclaimer,
+    )
+
+
+def _render_behavioral(report: BehavioralVerificationReport, fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    if fmt == "sarif":
+        return render_findings_sarif(
+            report.findings,
+            artifact_uri=f"behavioral:{report.target_id}",
+            rules_metadata=list(BEHAVIORAL_RULES),
+            run_properties={
+                "schema_version": report.schema_version,
+                "target_id": report.target_id,
+                "probes_executed": report.summary.probes_executed,
+                "mid_session_drift_detected": report.summary.mid_session_drift_detected,
+            },
+        )
+    meta_rows = [
+        ("Target ID", report.target_id),
+        ("Probes Run", str(report.summary.probes_executed)),
+        ("Initial Hash", f"{report.initial_tools_hash[:16]}..."),
+        ("Post-Probe Hash", f"{report.post_probe_tools_hash[:16]}..."),
+        ("Mid-Session Drift", "YES" if report.summary.mid_session_drift_detected else "NO"),
+    ]
+    if fmt == "html":
+        return render_findings_html(
+            title="INQUISITOR — Controlled Behavioral Verification Report",
+            subtitle=f"Target: {report.target_id} | Generated: {report.generated_at}",
+            metadata_rows=meta_rows,
+            findings=report.findings,
+            by_severity=report.summary.by_severity,
+            disclaimer=report.assurance_disclaimer,
+            footer_note=(
+                f"INQUISITOR v{report.inquisitor_version} — Authorized Behavioral Verification."
+            ),
+        )
+    return render_findings_terminal(
+        banner="INQUISITOR — CONTROLLED BEHAVIORAL VERIFICATION REPORT",
+        metadata_rows=meta_rows,
+        findings=report.findings,
+        by_severity=report.summary.by_severity,
+        disclaimer=report.assurance_disclaimer,
+    )
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
@@ -253,6 +399,60 @@ def _cmd_scan_fleet(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_audit_source(args: argparse.Namespace) -> int:
+    snapshot = load_offline_snapshot(Path(args.snapshot)) if args.snapshot else None
+    report = audit_python_source(Path(args.path), snapshot=snapshot)
+    rendered = _render_source_audit(report, args.format)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    threshold = Severity(args.fail_on) if args.fail_on else None
+    return (
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
+    )
+
+
+def _cmd_audit_deps(args: argparse.Namespace) -> int:
+    advisories = Path(args.advisories) if args.advisories else None
+    report = audit_supply_chain(Path(args.path), advisories_path=advisories)
+    rendered = _render_supply_chain(report, args.format)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    threshold = Severity(args.fail_on) if args.fail_on else None
+    return (
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
+    )
+
+
+def _cmd_export_policy(args: argparse.Namespace) -> int:
+    bundle = load_offline_snapshot(Path(args.snapshot))
+    policy = load_assessment_policy(Path(args.policy)) if args.policy else None
+    report = run_assessment(bundle, policy=policy)
+    recommendation = export_policy_recommendations(report)
+    rendered = render_json(recommendation)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    return EXIT_OK
+
+
+def _cmd_verify_behavior(args: argparse.Namespace) -> int:
+    manifest_path = Path(args.manifest) if args.manifest else DEFAULT_APPROVED_TARGETS_MANIFEST
+    target = resolve_approved_target(manifest_path, args.target)
+    report = run_behavioral_verification(
+        target,
+        base_dir=Path.cwd(),
+        authorized_explicitly=bool(args.i_authorize_behavioral_testing),
+    )
+    rendered = _render_behavioral(report, args.format)
+    _write_or_print(rendered, Path(args.output) if args.output else None)
+    threshold = Severity(args.fail_on) if args.fail_on else None
+    return (
+        EXIT_THRESHOLD_OR_POLICY_FAIL
+        if _exceeds_severity_threshold(report.findings, threshold)
+        else EXIT_OK
+    )
+
+
 def _cmd_baseline_create(args: argparse.Namespace) -> int:
     bundle = load_offline_snapshot(Path(args.snapshot))
     policy = load_assessment_policy(Path(args.policy)) if args.policy else None
@@ -329,14 +529,22 @@ def _cmd_report(args: argparse.Namespace) -> int:
             fleet_report = FleetAssessmentReport.model_validate(raw)
             _write_or_print(_render_fleet(fleet_report, args.format), output_path)
             return EXIT_OK
+        if schema_version == SOURCE_AUDIT_SCHEMA_VERSION:
+            src_report = SourceAuditReport.model_validate(raw)
+            _write_or_print(_render_source_audit(src_report, args.format), output_path)
+            return EXIT_OK
+        if schema_version == SUPPLY_CHAIN_SCHEMA_VERSION:
+            sc_report = SupplyChainReport.model_validate(raw)
+            _write_or_print(_render_supply_chain(sc_report, args.format), output_path)
+            return EXIT_OK
+        if schema_version == BEHAVIORAL_SCHEMA_VERSION:
+            beh_report = BehavioralVerificationReport.model_validate(raw)
+            _write_or_print(_render_behavioral(beh_report, args.format), output_path)
+            return EXIT_OK
     except ValidationError as exc:
         raise InvalidSnapshotError(f"Artifact validation failed: {exc}") from exc
 
-    raise InvalidSnapshotError(
-        f"Unsupported artifact schema_version {schema_version!r}; expected one of "
-        f"{ASSESSMENT_SCHEMA_VERSION!r}, {COMPARISON_SCHEMA_VERSION!r}, "
-        f"{CONFIG_AUDIT_SCHEMA_VERSION!r}, or {FLEET_ASSESSMENT_SCHEMA_VERSION!r}."
-    )
+    raise InvalidSnapshotError(f"Unsupported artifact schema_version {schema_version!r}.")
 
 
 def _cmd_rules_list(args: argparse.Namespace) -> int:
@@ -374,18 +582,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan = subparsers.add_parser("scan", help="Run deterministic offline security assessment")
     p_scan.add_argument("--snapshot", required=True, help="Path to MCP snapshot or baseline JSON")
     p_scan.add_argument("--policy", help="Optional AssessmentPolicy JSON file for IQ-010")
-    p_scan.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="terminal",
-        help="Output report format (default: terminal)",
-    )
+    p_scan.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
     p_scan.add_argument("--output", help="Write report output to file instead of stdout")
-    p_scan.add_argument(
-        "--fail-on",
-        choices=("critical", "high", "medium", "low", "info"),
-        help="Return exit code 1 if any finding is at or above this severity",
-    )
+    p_scan.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_scan.add_argument("--rules", help="Comma-separated rule IDs to run (e.g. IQ-001,IQ-003)")
     p_scan.set_defaults(handler=_cmd_scan)
 
@@ -395,28 +594,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Perform read-only MCP discovery against an explicitly approved target",
     )
     p_disc.add_argument("--target", required=True, help="Approved target ID from manifest")
-    p_disc.add_argument(
-        "--manifest",
-        help=f"Path to approved targets JSON (default: {DEFAULT_APPROVED_TARGETS_MANIFEST})",
-    )
+    p_disc.add_argument("--manifest", help=f"Default: {DEFAULT_APPROVED_TARGETS_MANIFEST}")
     p_disc.add_argument("--output", help="Write discovered snapshot or scan report to file")
-    p_disc.add_argument(
-        "--scan",
-        action="store_true",
-        help="Immediately run security assessment rules on discovered evidence",
-    )
+    p_disc.add_argument("--scan", action="store_true", help="Run assessment rules immediately")
     p_disc.add_argument("--policy", help="Optional AssessmentPolicy JSON (with --scan)")
-    p_disc.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="terminal",
-        help="Report format when --scan is enabled (default: terminal)",
-    )
-    p_disc.add_argument(
-        "--fail-on",
-        choices=("critical", "high", "medium", "low", "info"),
-        help="Fail threshold when --scan is enabled",
-    )
+    p_disc.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
+    p_disc.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_disc.set_defaults(handler=_cmd_discover)
 
     # audit-config
@@ -425,18 +608,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Audit an MCP client configuration file strictly offline (zero execution)",
     )
     p_cfg.add_argument("--config", required=True, help="Path to MCP client JSON configuration")
-    p_cfg.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="terminal",
-        help="Output report format (default: terminal)",
-    )
+    p_cfg.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
     p_cfg.add_argument("--output", help="Write audit report to file")
-    p_cfg.add_argument(
-        "--fail-on",
-        choices=("critical", "high", "medium", "low", "info"),
-        help="Return exit code 1 if any finding is at or above this severity",
-    )
+    p_cfg.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_cfg.set_defaults(handler=_cmd_audit_config)
 
     # scan-fleet
@@ -446,67 +620,94 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_fleet.add_argument("--snapshots", nargs="+", help="Paths to 2+ MCP snapshot JSON files")
     p_fleet.add_argument("--snapshot-dir", help="Directory containing snapshot *.json files")
-    p_fleet.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="terminal",
-        help="Output report format (default: terminal)",
-    )
+    p_fleet.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
     p_fleet.add_argument("--output", help="Write fleet report to file")
-    p_fleet.add_argument(
-        "--fail-on",
-        choices=("critical", "high", "medium", "low", "info"),
-        help="Return exit code 1 if any finding is at or above this severity",
-    )
+    p_fleet.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_fleet.set_defaults(handler=_cmd_scan_fleet)
+
+    # audit-source
+    p_src = subparsers.add_parser(
+        "audit-source",
+        help="Statically analyze Python MCP server source code via AST (zero code execution)",
+    )
+    p_src.add_argument("--path", required=True, help="Python file or directory to analyze")
+    p_src.add_argument("--snapshot", help="Optional EvidenceBundle JSON to cross-check annotations")
+    p_src.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
+    p_src.add_argument("--output", help="Write source audit report to file")
+    p_src.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
+    p_src.set_defaults(handler=_cmd_audit_source)
+
+    # audit-deps
+    p_deps = subparsers.add_parser(
+        "audit-deps",
+        help="Audit MCP server dependency manifests and lockfiles strictly offline",
+    )
+    p_deps.add_argument("--path", required=True, help="Manifest file or project directory")
+    p_deps.add_argument("--advisories", help="Optional offline vulnerability advisory JSON file")
+    p_deps.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
+    p_deps.add_argument("--output", help="Write supply-chain report to file")
+    p_deps.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
+    p_deps.set_defaults(handler=_cmd_audit_deps)
+
+    # export-policy
+    p_exp = subparsers.add_parser(
+        "export-policy",
+        help="Export versioned least-privilege policy recommendations JSON (external governance)",
+    )
+    p_exp.add_argument("--snapshot", required=True, help="Snapshot, baseline, or assessment JSON")
+    p_exp.add_argument("--policy", help="Optional AssessmentPolicy JSON")
+    p_exp.add_argument("--output", help="Write policy recommendation JSON to file")
+    p_exp.set_defaults(handler=_cmd_export_policy)
+
+    # verify-behavior
+    p_beh = subparsers.add_parser(
+        "verify-behavior",
+        help="Run explicitly authorized behavioral schema/drift probes on isolated test targets",
+    )
+    p_beh.add_argument("--target", required=True, help="Approved target ID from manifest")
+    p_beh.add_argument("--manifest", help=f"Default: {DEFAULT_APPROVED_TARGETS_MANIFEST}")
+    p_beh.add_argument(
+        "--i-authorize-behavioral-testing",
+        action="store_true",
+        help="Explicit authorization flag required alongside target manifest opt-in",
+    )
+    p_beh.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
+    p_beh.add_argument("--output", help="Write behavioral verification report to file")
+    p_beh.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
+    p_beh.set_defaults(handler=_cmd_verify_behavior)
 
     # baseline
     p_base = subparsers.add_parser("baseline", help="Create or compare security baselines")
     base_sub = p_base.add_subparsers(dest="baseline_command", required=True)
 
     p_bcreate = base_sub.add_parser("create", help="Create a fingerprinted security baseline")
-    p_bcreate.add_argument("--snapshot", required=True, help="Path to normalized/raw snapshot JSON")
-    p_bcreate.add_argument("--output", help="Path to write SecurityBaseline JSON file")
-    p_bcreate.add_argument("--baseline-id", help="Explicit baseline identifier")
-    p_bcreate.add_argument("--approved-by", help="Approver name or role")
-    p_bcreate.add_argument("--notes", help="Optional approval notes")
-    p_bcreate.add_argument("--policy", help="Optional AssessmentPolicy JSON")
-    p_bcreate.add_argument(
-        "--format",
-        choices=("terminal", "json"),
-        default="terminal",
-        help="Stdout format when --output is not given",
-    )
+    p_bcreate.add_argument("--snapshot", required=True)
+    p_bcreate.add_argument("--output")
+    p_bcreate.add_argument("--baseline-id")
+    p_bcreate.add_argument("--approved-by")
+    p_bcreate.add_argument("--notes")
+    p_bcreate.add_argument("--policy")
+    p_bcreate.add_argument("--format", choices=("terminal", "json"), default="terminal")
     p_bcreate.set_defaults(handler=_cmd_baseline_create)
 
     p_bcomp = base_sub.add_parser(
         "compare", help="Compare an approved baseline (or snapshot) against a new snapshot"
     )
-    p_bcomp.add_argument("baseline", help="Path to baseline JSON or reference snapshot A")
-    p_bcomp.add_argument("current", help="Path to newly captured snapshot B")
-    p_bcomp.add_argument("--policy", help="Optional RegressionPolicy JSON file")
-    p_bcomp.add_argument("--assessment-policy", help="Optional AssessmentPolicy JSON for IQ-010")
-    p_bcomp.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="terminal",
-        help="Comparison output format (default: terminal)",
-    )
-    p_bcomp.add_argument("--output", help="Write comparison report to file")
+    p_bcomp.add_argument("baseline")
+    p_bcomp.add_argument("current")
+    p_bcomp.add_argument("--policy")
+    p_bcomp.add_argument("--assessment-policy")
+    p_bcomp.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
+    p_bcomp.add_argument("--output")
     p_bcomp.set_defaults(handler=_cmd_baseline_compare)
 
     # report
     p_rep = subparsers.add_parser(
-        "report", help="Render an existing assessment, comparison, config, or fleet JSON artifact"
+        "report", help="Render any saved INQUISITOR JSON report artifact"
     )
-    p_rep.add_argument("artifact", help="Path to saved INQUISITOR JSON artifact")
-    p_rep.add_argument(
-        "--format",
-        choices=_REPORT_FORMATS,
-        default="html",
-        help="Target output format (default: html)",
-    )
-    p_rep.add_argument("--output", help="Write rendered report to file")
+    p_rep.add_argument("artifact")
+    p_rep.add_argument("--format", choices=_REPORT_FORMATS, default="html")
+    p_rep.add_argument("--output")
     p_rep.set_defaults(handler=_cmd_report)
 
     # rules
@@ -518,7 +719,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rlist.set_defaults(handler=_cmd_rules_list)
 
     p_rdesc = rules_sub.add_parser("describe", help="Show detailed documentation for a rule")
-    p_rdesc.add_argument("rule_id", help="Rule identifier (e.g. IQ-001, IQ-102, IQ-201)")
+    p_rdesc.add_argument("rule_id")
     p_rdesc.add_argument("--format", choices=("terminal", "json"), default="terminal")
     p_rdesc.set_defaults(handler=_cmd_rules_describe)
 
@@ -537,8 +738,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         handler = args.handler
         return int(handler(args))
-    except (InvalidSnapshotError, PolicyLoadError, BaselineIntegrityError) as exc:
-        sys.stderr.write(f"Input/Validation Error: {exc}\n")
+    except (
+        InvalidSnapshotError,
+        PolicyLoadError,
+        BaselineIntegrityError,
+        BehavioralAuthorizationError,
+    ) as exc:
+        sys.stderr.write(f"Input/Authorization Error: {exc}\n")
         return EXIT_INVALID_INPUT
     except (CollectorError, OSError) as exc:
         sys.stderr.write(f"Execution Error: {exc}\n")

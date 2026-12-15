@@ -4,6 +4,7 @@ from inquisitor.reporting.html_reporter import (
     render_assessment_html,
     render_comparison_html,
     render_config_audit_html,
+    render_findings_html,
     render_fleet_html,
 )
 from inquisitor.reporting.json_reporter import render_json
@@ -20,6 +21,7 @@ from inquisitor.reporting.terminal import (
     render_baseline_terminal,
     render_comparison_terminal,
     render_config_audit_terminal,
+    render_findings_terminal,
     render_fleet_terminal,
     render_rule_describe_terminal,
     render_rules_list_terminal,
@@ -39,7 +41,9 @@ __all__ = [
     "render_comparison_terminal",
     "render_config_audit_html",
     "render_config_audit_terminal",
+    "render_findings_html",
     "render_findings_sarif",
+    "render_findings_terminal",
     "render_fleet_html",
     "render_fleet_terminal",
     "render_json",

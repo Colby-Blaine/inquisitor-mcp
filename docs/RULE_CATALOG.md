@@ -1,6 +1,6 @@
 # INQUISITOR — Security Rule Catalog
 
-*Catalog Version: 0.2.0 | Last updated: 2026-12-15*
+*Catalog Version: 0.3.0 | Last updated: 2026-12-15*
 
 Every INQUISITOR security rule operates deterministically over normalized artifacts (canonical `EvidenceBundle`, multi-server fleets, or offline MCP client configs) without requiring live target access or LLM inference.
 
@@ -28,6 +28,18 @@ Every INQUISITOR security rule operates deterministically over normalized artifa
 | `IQ-202` | 1.0.0 | `config_launch_hygiene` | `suspected_weakness` | Shell wrappers and unpinned `npx`/`uvx` runners (including `-y` auto-install) in client configs |
 | `IQ-203` | 1.0.0 | `config_broad_scope` | `suspected_weakness` | Root/home filesystem grants and security-bypass CLI flags (`--no-sandbox`, `--allow-all`) |
 | `IQ-204` | 1.0.0 | `config_remote_transport` | `confirmed_violation` / `indeterminate` | Cleartext remote HTTP, disabled TLS verification, and indeterminate static remote auth in configs |
+| `IQ-301` | 1.0.0 | `source_annotation_mismatch` | `confirmed_violation` / `suspected_weakness` | Declared `readOnlyHint`/`openWorldHint` contradicted by AST side effects or outbound calls |
+| `IQ-302` | 1.0.0 | `source_dangerous_exec` | `confirmed_violation` / `suspected_weakness` | `subprocess(..., shell=True)`, `os.system`, `eval`, `exec`, `pickle.loads`, unsafe `yaml.load` |
+| `IQ-303` | 1.0.0 | `source_sql_injection_pattern` | `suspected_weakness` | Dynamically formatted/concatenated SQL strings passed to `.execute()` |
+| `IQ-304` | 1.0.0 | `source_filesystem_risk` | `suspected_weakness` | Direct reads of sensitive host paths (`~/.ssh`, `.env`, `/etc/passwd`) or bulk `os.environ` dumps |
+| `IQ-305` | 1.0.0 | `source_network_egress` | `confirmed_violation` | Disabled TLS verification (`verify=False`, `ssl._create_unverified_context`) in server source |
+| `IQ-401` | 1.0.0 | `supply_chain_unpinned` | `suspected_weakness` | Unpinned, wildcard, `latest`, or mutable VCS/URL dependencies in manifests |
+| `IQ-402` | 1.0.0 | `supply_chain_integrity` | `suspected_weakness` | Missing `--hash=sha256` pins or companion lockfiles (`uv.lock`, `package-lock.json`, etc.) |
+| `IQ-403` | 1.0.0 | `supply_chain_scripts_and_sources` | `confirmed_violation` / `suspected_weakness` | Plaintext HTTP package index, `--extra-index-url` confusion, risky npm install lifecycle hooks |
+| `IQ-404` | 1.0.0 | `supply_chain_advisory` | `confirmed_violation` / `indeterminate` | Offline CVE advisory matching, or explicit `indeterminate` when no advisory DB is provided |
+| `IQ-501` | 1.0.0 | `behavioral_schema_enforcement` | `confirmed_violation` | Runtime acceptance of out-of-enum, pattern-violating, or extra undocumented tool parameters |
+| `IQ-502` | 1.0.0 | `behavioral_error_disclosure` | `confirmed_violation` | Raw stack traces, absolute host paths, or credentials leaked in tool error responses |
+| `IQ-503` | 1.0.0 | `behavioral_mid_session_drift` | `confirmed_violation` | Live mid-session mutation of `tools/list` definitions detected across behavioral probes (rug pull) |
 
 ---
 
@@ -169,3 +181,32 @@ Every INQUISITOR security rule operates deterministically over normalized artifa
 - **Rationale:** Plaintext remote HTTP or disabled TLS verification exposes traffic; absent static auth configuration must be flagged explicitly as `indeterminate` rather than assumed safe.
 - **Severity Criteria:** `high` (`confirmed_violation`) for cleartext non-loopback `http://` or disabled TLS verification; `info` (`indeterminate`) when static auth config is absent (may use runtime OAuth 2.1 discovery).
 - **Limitations:** Cannot verify live OAuth 2.1 handshake enforcement offline.
+
+---
+
+## Static Python AST Source Analysis Rules (`IQ-301`–`IQ-305`)
+
+- **`IQ-301` (v1.0.0)** — Declared `readOnlyHint`/`openWorldHint` vs. AST implementation side effects (`CRITICAL` / `HIGH`). Cross-references decorators and optional `EvidenceBundle` snapshots without executing code.
+- **`IQ-302` (v1.0.0)** — Dangerous command execution & unsafe deserialization sinks (`subprocess`, `shell=True`, `os.system`, `eval`, `exec`, `pickle.loads`, unsafe `yaml.load`).
+- **`IQ-303` (v1.0.0)** — Dynamic SQL formatting/concatenation passed into `.execute()`/`.executemany()`.
+- **`IQ-304` (v1.0.0)** — Sensitive host credential path literals (`~/.ssh`, `.env`, `/etc/passwd`, `.aws/credentials`) and bulk `os.environ` dumps.
+- **`IQ-305` (v1.0.0)** — Disabled TLS verification (`verify=False` or `ssl._create_unverified_context`).
+
+---
+
+## Offline Supply-Chain & Dependency Rules (`IQ-401`–`IQ-404`)
+
+- **`IQ-401` (v1.0.0)** — Unpinned, wildcard, `latest`, or mutable VCS/URL dependencies across `requirements.txt`, `pyproject.toml`, and `package.json`.
+- **`IQ-402` (v1.0.0)** — Missing `--hash=sha256` integrity pins or companion lockfiles.
+- **`IQ-403` (v1.0.0)** — Plaintext HTTP package index URLs, `--extra-index-url` dependency confusion risk, and npm lifecycle scripts invoking shells/downloaders.
+- **`IQ-404` (v1.0.0)** — Offline CVE advisory matching (`confirmed_violation`) or explicit `indeterminate` when no `--advisories` database is provided.
+
+---
+
+## Opt-In Controlled Behavioral Verification Rules (`IQ-501`–`IQ-503`)
+
+*Requires double opt-in: `allow_behavioral_verification: true` in `approved_targets.json` AND `--i-authorize-behavioral-testing` on the CLI.*
+
+- **`IQ-501` (v1.0.0)** — Runtime JSON Schema enforcement gaps (accepting out-of-enum, pattern-violating, or undocumented extra properties when `additionalProperties: false`).
+- **`IQ-502` (v1.0.0)** — Sensitive internal error disclosure (raw tracebacks, absolute host paths, or secret leaks).
+- **`IQ-503` (v1.0.0)** — Live mid-session `tools/list` definition drift (rug-pull detection across pre- and post-probe enumerations).

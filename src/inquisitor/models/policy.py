@@ -65,6 +65,7 @@ class ApprovedTarget(BaseModel):
     allowed_env_keys: list[str] = Field(default_factory=list)
     endpoint_url: str | None = None
     allow_insecure_loopback: bool = False
+    allow_behavioral_verification: bool = False
     auth_header_env_key: str | None = None
     timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
     expected_server_name: str | None = None

@@ -68,6 +68,12 @@ inquisitor baseline compare out/baseline-a.json fixtures/snapshots/reference-b.j
 
 # 7. Render any saved INQUISITOR JSON artifact to HTML, SARIF, or Terminal
 inquisitor report out/assessment-b.json --format html --output out/assessment-b.html
+
+# 8. Phase III: Static Python AST source audit, offline supply-chain audit, policy export & behavioral verification
+inquisitor audit-source --path fixtures/source_samples/facade_server_sample.py
+inquisitor audit-deps --path fixtures/supply_chain_samples --advisories fixtures/supply_chain_samples/offline_advisories.json
+inquisitor export-policy --snapshot fixtures/snapshots/reference-b.json --output out/policy-rec-b.json
+inquisitor verify-behavior --target behavioral-probe-sandbox --i-authorize-behavioral-testing
 ```
 
 ### Exit Codes
@@ -132,7 +138,7 @@ Generated representative reports are stored in `examples/`:
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Threat Model](docs/THREAT_MODEL.md)
-- [Security Rule Catalog (`IQ-001`–`IQ-204`)](docs/RULE_CATALOG.md)
+- [Security Rule Catalog (`IQ-001`–`IQ-503`)](docs/RULE_CATALOG.md)
 - [Quantitative Evaluation Report](docs/EVALUATION.md)
 - [Research & Prior Art](docs/RESEARCH.md)
 - [Architectural Decisions (ADRs)](docs/DECISIONS.md)

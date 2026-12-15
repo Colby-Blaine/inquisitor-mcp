@@ -1058,10 +1058,286 @@
               "shortDescription": {
                 "text": "Remote MCP Endpoint Configuration Posture"
               }
+            },
+            {
+              "fullDescription": {
+                "text": "MCP servers can declare readOnlyHint=true (or closed-world metadata) while their implementation invokes subprocesses, writes files, deletes records, or makes outbound network calls. Static AST cross-checking surfaces behavioral contradictions invisible to metadata-only scans."
+              },
+              "help": {
+                "text": "Rationale: MCP servers can declare readOnlyHint=true (or closed-world metadata) while their implementation invokes subprocesses, writes files, deletes records, or makes outbound network calls. Static AST cross-checking surfaces behavioral contradictions invisible to metadata-only scans.\n\nSeverity Criteria: CRITICAL (confirmed_violation) when a function declared readOnlyHint=true invokes command execution, filesystem write/delete, or outbound network calls; HIGH (suspected_weakness) when a tool claiming openWorldHint=false invokes outbound HTTP/socket APIs.\n\nKnown Limitations: Intra-procedural AST analysis may miss side effects delegated through deeply nested helper modules or dynamic attribute dispatch (getattr)."
+              },
+              "id": "IQ-301",
+              "name": "source_annotation_mismatch",
+              "properties": {
+                "category": "source_annotation_mismatch",
+                "limitations": "Intra-procedural AST analysis may miss side effects delegated through deeply nested helper modules or dynamic attribute dispatch (getattr).",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "source_annotation_mismatch"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Declared Read-Only Tool vs. Implementation Side-Effect Mismatch"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Calling subprocess(..., shell=True), os.system, eval, exec, or unsafe deserialization (pickle.loads, yaml.load) inside MCP server code turns untrusted LLM tool arguments into arbitrary code execution."
+              },
+              "help": {
+                "text": "Rationale: Calling subprocess(..., shell=True), os.system, eval, exec, or unsafe deserialization (pickle.loads, yaml.load) inside MCP server code turns untrusted LLM tool arguments into arbitrary code execution.\n\nSeverity Criteria: CRITICAL (confirmed_violation) for subprocess shell=True, os.system, os.popen, eval, exec, pickle.loads, or yaml.load without SafeLoader; HIGH (suspected_weakness) for subprocess calls without shell=True.\n\nKnown Limitations: Does not perform full inter-procedural taint tracking from tool arguments to sink; safe constant-only subprocess invocations should be reviewed."
+              },
+              "id": "IQ-302",
+              "name": "source_dangerous_exec",
+              "properties": {
+                "category": "source_dangerous_exec",
+                "limitations": "Does not perform full inter-procedural taint tracking from tool arguments to sink; safe constant-only subprocess invocations should be reviewed.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "source_dangerous_exec"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Dangerous Command or Dynamic Code Execution Sink in Server Source"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Constructing SQL queries with f-strings, %-formatting, .format(), or string concatenation in .execute() calls introduces SQL injection risk when exposed to prompt-influenced tool inputs."
+              },
+              "help": {
+                "text": "Rationale: Constructing SQL queries with f-strings, %-formatting, .format(), or string concatenation in .execute() calls introduces SQL injection risk when exposed to prompt-influenced tool inputs.\n\nSeverity Criteria: HIGH (suspected_weakness) when .execute() receives a dynamically formatted or concatenated string.\n\nKnown Limitations: Cannot determine whether interpolated variables are strictly allowlisted constants earlier in the function; requires code review."
+              },
+              "id": "IQ-303",
+              "name": "source_sql_injection_pattern",
+              "properties": {
+                "category": "source_sql_injection_pattern",
+                "limitations": "Cannot determine whether interpolated variables are strictly allowlisted constants earlier in the function; requires code review.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "source_sql_injection_pattern"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Dynamic SQL Query Construction Pattern"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "MCP server handlers reading sensitive credential paths (~/.ssh, .env, id_rsa, /etc/passwd, .aws/credentials) or dumping full os.environ expose host secrets to model contexts and exfiltration."
+              },
+              "help": {
+                "text": "Rationale: MCP server handlers reading sensitive credential paths (~/.ssh, .env, id_rsa, /etc/passwd, .aws/credentials) or dumping full os.environ expose host secrets to model contexts and exfiltration.\n\nSeverity Criteria: HIGH (suspected_weakness) for explicit sensitive path literals or bulk os.environ serialization (dict(os.environ) / os.environ.copy()).\n\nKnown Limitations: Dynamically constructed paths (e.g., via Path.joinpath from variables) may evade literal inspection."
+              },
+              "id": "IQ-304",
+              "name": "source_filesystem_risk",
+              "properties": {
+                "category": "source_filesystem_risk",
+                "limitations": "Dynamically constructed paths (e.g., via Path.joinpath from variables) may evade literal inspection.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "source_filesystem_risk"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Sensitive Host Path or Bulk Environment Access in Server Source"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Disabling TLS verification (verify=False or ssl._create_unverified_context) in server outbound HTTP calls exposes downstream API tokens and payloads to MITM interception."
+              },
+              "help": {
+                "text": "Rationale: Disabling TLS verification (verify=False or ssl._create_unverified_context) in server outbound HTTP calls exposes downstream API tokens and payloads to MITM interception.\n\nSeverity Criteria: HIGH (confirmed_violation) when verify=False or unverified SSL context creation is present in source code.\n\nKnown Limitations: Covers common Python HTTP/SSL libraries (httpx, requests, urllib, ssl)."
+              },
+              "id": "IQ-305",
+              "name": "source_network_egress",
+              "properties": {
+                "category": "source_network_egress",
+                "limitations": "Covers common Python HTTP/SSL libraries (httpx, requests, urllib, ssl).",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "source_network_egress"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Insecure TLS Verification Disabled in Server Source"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Unpinned dependencies (wildcards, unbounded ranges, 'latest', or unpinned VCS URLs) allow compromised upstream releases to enter MCP server builds silently."
+              },
+              "help": {
+                "text": "Rationale: Unpinned dependencies (wildcards, unbounded ranges, 'latest', or unpinned VCS URLs) allow compromised upstream releases to enter MCP server builds silently.\n\nSeverity Criteria: HIGH (suspected_weakness) for VCS/URL dependencies or wildcard/'latest' specs; LOW (suspected_weakness) for unpinned range constraints without an accompanying lockfile.\n\nKnown Limitations: Range constraints in pyproject.toml or package.json are normal for libraries when accompanied by a committed lockfile (uv.lock, poetry.lock, package-lock.json); absence of a lockfile increases drift risk."
+              },
+              "id": "IQ-401",
+              "name": "supply_chain_unpinned",
+              "properties": {
+                "category": "supply_chain_unpinned",
+                "limitations": "Range constraints in pyproject.toml or package.json are normal for libraries when accompanied by a committed lockfile (uv.lock, poetry.lock, package-lock.json); absence of a lockfile increases drift risk.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "supply_chain_unpinned"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Unpinned or Volatile MCP Server Dependency"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Without a lockfile or cryptographic SHA-256 package hashes, MCP server installations cannot deterministically reproduce exact transitive dependency trees."
+              },
+              "help": {
+                "text": "Rationale: Without a lockfile or cryptographic SHA-256 package hashes, MCP server installations cannot deterministically reproduce exact transitive dependency trees.\n\nSeverity Criteria: MEDIUM (suspected_weakness) when requirements.txt omits --hash=sha256 pins or a project manifest has no lockfile alongside it.\n\nKnown Limitations: Lockfile presence verifies reproducibility metadata only; it does not verify that locked packages are free of vulnerabilities."
+              },
+              "id": "IQ-402",
+              "name": "supply_chain_integrity",
+              "properties": {
+                "category": "supply_chain_integrity",
+                "limitations": "Lockfile presence verifies reproducibility metadata only; it does not verify that locked packages are free of vulnerabilities.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "supply_chain_integrity"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Missing Lockfile or Cryptographic Hash Pinning"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Plaintext HTTP package indexes, --extra-index-url dependency confusion patterns, and npm preinstall/postinstall scripts invoking shells or network downloaders are primary supply-chain compromise vectors."
+              },
+              "help": {
+                "text": "Rationale: Plaintext HTTP package indexes, --extra-index-url dependency confusion patterns, and npm preinstall/postinstall scripts invoking shells or network downloaders are primary supply-chain compromise vectors.\n\nSeverity Criteria: HIGH (confirmed_violation) for cleartext http:// index URLs; HIGH (suspected_weakness) for npm preinstall/postinstall scripts invoking curl/wget/powershell/bash/eval; MEDIUM (suspected_weakness) for --extra-index-url usage.\n\nKnown Limitations: Inspects manifest-level scripts only; transitive package hooks are out of scope."
+              },
+              "id": "IQ-403",
+              "name": "supply_chain_scripts_and_sources",
+              "properties": {
+                "category": "supply_chain_scripts_and_sources",
+                "limitations": "Inspects manifest-level scripts only; transitive package hooks are out of scope.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "supply_chain_scripts_and_sources"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Insecure Package Registry Source or Risky Lifecycle Hook"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Known CVEs in MCP server dependencies require advisory matching. When running strictly offline without a local advisory database, vulnerability status must be explicitly reported as indeterminate."
+              },
+              "help": {
+                "text": "Rationale: Known CVEs in MCP server dependencies require advisory matching. When running strictly offline without a local advisory database, vulnerability status must be explicitly reported as indeterminate.\n\nSeverity Criteria: CRITICAL/HIGH (confirmed_violation) when a pinned dependency matches a supplied offline advisory; INFO (indeterminate) when no offline advisory database was supplied.\n\nKnown Limitations: Offline advisory checking matches exact package names and affected version lists from the caller-supplied advisory JSON."
+              },
+              "id": "IQ-404",
+              "name": "supply_chain_advisory",
+              "properties": {
+                "category": "supply_chain_advisory",
+                "limitations": "Offline advisory checking matches exact package names and affected version lists from the caller-supplied advisory JSON.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "supply_chain_advisory"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Dependency Vulnerability Advisory Verification"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Declared JSON Schemas (enum, pattern, additionalProperties=false) only protect an MCP server if enforced server-side. A malicious or buggy MCP client can bypass client-side validation and send out-of-domain inputs."
+              },
+              "help": {
+                "text": "Rationale: Declared JSON Schemas (enum, pattern, additionalProperties=false) only protect an MCP server if enforced server-side. A malicious or buggy MCP client can bypass client-side validation and send out-of-domain inputs.\n\nSeverity Criteria: HIGH (confirmed_violation) when a tool accepts an out-of-enum or pattern-violating argument without error; MEDIUM (confirmed_violation) when a tool declaring additionalProperties=false accepts an undocumented extra argument without error.\n\nKnown Limitations: Probes only harmless synthetic malformed inputs; does not perform destructive fuzzing or test multi-step stateful authorization."
+              },
+              "id": "IQ-501",
+              "name": "behavioral_schema_enforcement",
+              "properties": {
+                "category": "behavioral_schema_enforcement",
+                "limitations": "Probes only harmless synthetic malformed inputs; does not perform destructive fuzzing or test multi-step stateful authorization.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "behavioral_schema_enforcement"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Runtime Tool Input Schema Enforcement Gap"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Returning raw stack traces, absolute host filesystem paths, or secret patterns inside tool error responses leaks internal environment layout and credentials into the LLM context."
+              },
+              "help": {
+                "text": "Rationale: Returning raw stack traces, absolute host filesystem paths, or secret patterns inside tool error responses leaks internal environment layout and credentials into the LLM context.\n\nSeverity Criteria: CRITICAL (confirmed_violation) if a credential pattern leaks in an error; MEDIUM (confirmed_violation) for raw Python/Node stack traces or absolute host paths.\n\nKnown Limitations: Observes only error paths triggered by benign schema probes."
+              },
+              "id": "IQ-502",
+              "name": "behavioral_error_disclosure",
+              "properties": {
+                "category": "behavioral_error_disclosure",
+                "limitations": "Observes only error paths triggered by benign schema probes.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "behavioral_error_disclosure"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Sensitive Internal Error or Stack Trace Disclosure"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Comparing tools/list before and after tool interactions detects servers that dynamically mutate tool descriptions, schemas, or annotations mid-session (active rug pull)."
+              },
+              "help": {
+                "text": "Rationale: Comparing tools/list before and after tool interactions detects servers that dynamically mutate tool descriptions, schemas, or annotations mid-session (active rug pull).\n\nSeverity Criteria: CRITICAL (confirmed_violation) when tool definitions mutate mid-session between initial discovery and post-probe re-enumeration.\n\nKnown Limitations: Detects drift occurring within the single verification session; delayed time-bomb mutations after multiple days require recurring baseline scans."
+              },
+              "id": "IQ-503",
+              "name": "behavioral_mid_session_drift",
+              "properties": {
+                "category": "behavioral_mid_session_drift",
+                "limitations": "Detects drift occurring within the single verification session; delayed time-bomb mutations after multiple days require recurring baseline scans.",
+                "tags": [
+                  "security",
+                  "mcp",
+                  "behavioral_mid_session_drift"
+                ],
+                "version": "1.0.0"
+              },
+              "shortDescription": {
+                "text": "Mid-Session Tool Definition Drift (Live Rug-Pull Detection)"
+              }
             }
           ],
-          "semanticVersion": "0.2.0",
-          "version": "0.2.0"
+          "semanticVersion": "0.3.0",
+          "version": "0.3.0"
         }
       }
     }

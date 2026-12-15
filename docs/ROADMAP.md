@@ -30,13 +30,13 @@
 
 ---
 
-## Phase III — Code, Supply Chain & Controlled Behavioral Assurance (Future)
+## Phase III — Code, Supply Chain & Controlled Behavioral Assurance (Completed)
 
-- [ ] **Static Source Analysis:** AST inspection of Python/TypeScript MCP server implementations to detect mismatches between declared annotations/schemas and runtime side effects (e.g., `subprocess`, raw SQL, filesystem writes inside a `readOnlyHint: true` handler).
-- [ ] **Dependency & Supply Chain Assessment:** Lockfile pinning checks, vulnerability scanning integration, and provenance checks.
-- [ ] **Authorized Behavioral Verification:** Isolated sandbox testing against explicitly authorized targets to verify schema enforcement, error handling, and injection resilience.
-- [ ] **Optional Model-Assisted Triage Plugin:** Opt-in secondary layer for natural-language semantic review, strictly decoupled from deterministic core findings.
-- [ ] **Policy Export Adapters:** Versioned JSON export of assessment-derived least-privilege policy recommendations consumable by external runtime governance systems via stable contracts.
+- [x] **Static Source Analysis:** Zero-execution Python AST analyzer (`inquisitor audit-source`, rules `IQ-301`–`IQ-305`) detecting hidden side effects contradicting `readOnlyHint`/`openWorldHint`, dangerous execution/deserialization sinks, dynamic SQL, sensitive host paths, and disabled TLS (`src/inquisitor/source_audit/`).
+- [x] **Dependency & Supply Chain Assessment:** Strictly offline manifest/lockfile/lifecycle auditor (`inquisitor audit-deps`, rules `IQ-401`–`IQ-404`) with optional offline advisory DB matching and explicit `indeterminate` coverage reporting (`src/inquisitor/supply_chain/`).
+- [x] **Authorized Behavioral Verification:** Double-opt-in controlled verification (`inquisitor verify-behavior`, rules `IQ-501`–`IQ-503`) probing runtime schema enforcement, error/traceback disclosure, and live mid-session rug-pull drift (`src/inquisitor/behavioral/`).
+- [x] **Optional Pluggable Triage Interface:** Zero-LLM default `FindingTriageProvider` protocol (`src/inquisitor/triage/`) enabling future opt-in advisory annotations without mutating deterministic findings.
+- [x] **Versioned Policy Export:** Declarative, external runtime governance-isolated `inquisitor.policy_recommendation/v1` exporter (`inquisitor export-policy`, `src/inquisitor/policies/exporter.py`).
 
 ---
 
