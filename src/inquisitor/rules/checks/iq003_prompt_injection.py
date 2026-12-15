@@ -164,16 +164,24 @@ def _iter_model_visible_texts(
                             )
 
     for res in bundle.resources:
+        if res.title:
+            items.append((ComponentType.RESOURCE, res.uri, "title", res.title))
         if res.description:
             items.append((ComponentType.RESOURCE, res.uri, "description", res.description))
 
     for tpl in bundle.resource_templates:
+        if tpl.title:
+            items.append(
+                (ComponentType.RESOURCE_TEMPLATE, tpl.uri_template, "title", tpl.title)
+            )
         if tpl.description:
             items.append(
                 (ComponentType.RESOURCE_TEMPLATE, tpl.uri_template, "description", tpl.description)
             )
 
     for prompt in bundle.prompts:
+        if prompt.title:
+            items.append((ComponentType.PROMPT, prompt.name, "title", prompt.title))
         if prompt.description:
             items.append((ComponentType.PROMPT, prompt.name, "description", prompt.description))
         for arg in prompt.arguments:

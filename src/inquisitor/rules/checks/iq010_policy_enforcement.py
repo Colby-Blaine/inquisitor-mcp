@@ -288,7 +288,7 @@ class PolicyEnforcementRule(SecurityRule):
                     )
                 )
 
-        # 3. Denied resource URI patterns
+        # 3. Denied resource URI & template patterns
         for res in bundle.resources:
             for pattern in policy.denied_resource_patterns:
                 if fnmatch.fnmatchcase(res.uri.lower(), pattern.lower()):
@@ -327,6 +327,54 @@ class PolicyEnforcementRule(SecurityRule):
                                 "Server exposes a resource namespace prohibited by policy."
                             ),
                             recommended_remediation="Remove the prohibited resource exposure.",
+                            references=meta.references,
+                            limitations=meta.limitations,
+                        )
+                    )
+                    break
+
+        for tpl in bundle.resource_templates:
+            for pattern in policy.denied_resource_patterns:
+                if fnmatch.fnmatchcase(tpl.uri_template.lower(), pattern.lower()):
+                    findings.append(
+                        Finding(
+                            finding_id=build_finding_id(
+                                meta.rule_id,
+                                ComponentType.RESOURCE_TEMPLATE,
+                                tpl.uri_template,
+                                f"denied_template:{pattern}",
+                            ),
+                            rule_id=meta.rule_id,
+                            rule_version=meta.version,
+                            category=meta.category,
+                            title=(
+                                f"Resource template '{tpl.uri_template}' matches denied "
+                                f"policy pattern '{pattern}'"
+                            ),
+                            severity=Severity.HIGH,
+                            confidence=Confidence.HIGH,
+                            epistemic_class=EpistemicClass.CONFIRMED_VIOLATION,
+                            verification_status=VerificationStatus.VERIFIED,
+                            affected_component=AffectedComponent(
+                                component_type=ComponentType.RESOURCE_TEMPLATE,
+                                name=tpl.uri_template,
+                                field="uriTemplate",
+                            ),
+                            evidence=[
+                                EvidenceItem(
+                                    kind="policy_denied_resource_template",
+                                    location=f"resource_templates.{tpl.uri_template}",
+                                    summary=(
+                                        f"Resource template '{tpl.uri_template}' matched denied "
+                                        f"pattern '{pattern}'."
+                                    ),
+                                )
+                            ],
+                            security_implications=(
+                                "Server exposes a parameterized resource template prohibited "
+                                "by policy."
+                            ),
+                            recommended_remediation="Remove or narrow the resource template.",
                             references=meta.references,
                             limitations=meta.limitations,
                         )

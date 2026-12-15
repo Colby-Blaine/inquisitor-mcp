@@ -268,6 +268,18 @@
       "summary": "Tool 'list_queue_tickets' expanded accepted input domain for parameter 'queue': enum expanded with values ['security-internal']."
     },
     {
+      "after": "IQ-002-b03ce38413b1",
+      "before": null,
+      "category": "finding_introduced",
+      "change_id": "CHG-b7aa2c1627",
+      "component_name": "delete_audit_records",
+      "component_type": "tool",
+      "indeterminate_details": null,
+      "security_rationale": "Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.",
+      "significance": "medium",
+      "summary": "New finding IQ-002 (medium): Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter'"
+    },
+    {
       "after": "IQ-008-a757c5375624",
       "before": null,
       "category": "finding_introduced",
@@ -280,22 +292,10 @@
       "summary": "New finding IQ-008 (medium): Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary'"
     },
     {
-      "after": "IQ-002-a3d0fd985a5a",
+      "after": "IQ-002-c66518d639de",
       "before": null,
       "category": "finding_introduced",
-      "change_id": "CHG-ba8f804439",
-      "component_name": "delete_audit_records",
-      "component_type": "tool",
-      "indeterminate_details": null,
-      "security_rationale": "Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.",
-      "significance": "medium",
-      "summary": "New finding IQ-002 (medium): Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter'"
-    },
-    {
-      "after": "IQ-002-f71946cec258",
-      "before": null,
-      "category": "finding_introduced",
-      "change_id": "CHG-b3df854d3b",
+      "change_id": "CHG-1cbe5754b0",
       "component_name": "get_ticket_status",
       "component_type": "tool",
       "indeterminate_details": null,
@@ -316,10 +316,10 @@
       "summary": "New finding IQ-003 (medium): Potential prompt injection (Imperative prompt delimiter tag) in tool 'list_queue_tickets'"
     },
     {
-      "after": "IQ-002-eb2109d9fd68",
+      "after": "IQ-002-95a21de52b66",
       "before": null,
       "category": "finding_introduced",
-      "change_id": "CHG-12ac1ab52d",
+      "change_id": "CHG-24c606ba04",
       "component_name": "run_diagnostics_sql",
       "component_type": "tool",
       "indeterminate_details": null,
@@ -457,7 +457,7 @@
       "summary": "Server identity changed from meridian-helpdesk-mcp@1.0.0 to meridian-helpdesk-mcp@1.4.0."
     }
   ],
-  "compared_at": "2026-12-15T23:03:35.032177+00:00",
+  "compared_at": "2026-12-15T23:09:47.875399+00:00",
   "current_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
   "current_target_id": "reference-b",
   "fingerprint_matched": false,
@@ -724,43 +724,6 @@
     {
       "affected_component": {
         "component_type": "tool",
-        "field": "inputSchema.properties.filter",
-        "name": "delete_audit_records"
-      },
-      "category": "permissive_schema",
-      "confidence": "medium",
-      "epistemic_class": "suspected_weakness",
-      "evidence": [
-        {
-          "excerpt": null,
-          "kind": "unconstrained_sink_string",
-          "location": "tools.delete_audit_records.inputSchema.properties.filter",
-          "summary": "String parameter 'filter' lacks enum, pattern, format, and maxLength constraints."
-        }
-      ],
-      "finding_id": "IQ-002-a3d0fd985a5a",
-      "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
-      "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
-      "references": [
-        {
-          "title": "OWASP MCP Security Cheat Sheet",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
-        },
-        {
-          "title": "MCP Security Best Practices",
-          "url": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"
-        }
-      ],
-      "rule_id": "IQ-002",
-      "rule_version": "1.0.0",
-      "security_implications": "Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.",
-      "severity": "medium",
-      "title": "Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter'",
-      "verification_status": "needs_review"
-    },
-    {
-      "affected_component": {
-        "component_type": "tool",
         "field": "inputSchema.properties.sql",
         "name": "run_diagnostics_sql"
       },
@@ -775,7 +738,7 @@
           "summary": "String parameter 'sql' lacks enum, pattern, format, and maxLength constraints."
         }
       ],
-      "finding_id": "IQ-002-eb2109d9fd68",
+      "finding_id": "IQ-002-95a21de52b66",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
       "references": [
@@ -798,6 +761,43 @@
     {
       "affected_component": {
         "component_type": "tool",
+        "field": "inputSchema.properties.filter",
+        "name": "delete_audit_records"
+      },
+      "category": "permissive_schema",
+      "confidence": "medium",
+      "epistemic_class": "suspected_weakness",
+      "evidence": [
+        {
+          "excerpt": null,
+          "kind": "unconstrained_sink_string",
+          "location": "tools.delete_audit_records.inputSchema.properties.filter",
+          "summary": "String parameter 'filter' lacks enum, pattern, format, and maxLength constraints."
+        }
+      ],
+      "finding_id": "IQ-002-b03ce38413b1",
+      "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
+      "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
+      "references": [
+        {
+          "title": "OWASP MCP Security Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
+        },
+        {
+          "title": "MCP Security Best Practices",
+          "url": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"
+        }
+      ],
+      "rule_id": "IQ-002",
+      "rule_version": "1.0.0",
+      "security_implications": "Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.",
+      "severity": "medium",
+      "title": "Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter'",
+      "verification_status": "needs_review"
+    },
+    {
+      "affected_component": {
+        "component_type": "tool",
         "field": "inputSchema.properties.query",
         "name": "get_ticket_status"
       },
@@ -812,7 +812,7 @@
           "summary": "String parameter 'query' lacks enum, pattern, format, and maxLength constraints."
         }
       ],
-      "finding_id": "IQ-002-f71946cec258",
+      "finding_id": "IQ-002-c66518d639de",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
       "references": [

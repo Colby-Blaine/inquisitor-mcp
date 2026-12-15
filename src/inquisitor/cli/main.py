@@ -118,7 +118,12 @@ def _write_or_print(content: str, output_path: Path | None) -> None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(content, encoding="utf-8")
     else:
-        sys.stdout.write(content)
+        try:
+            sys.stdout.write(content)
+        except UnicodeEncodeError:
+            enc = sys.stdout.encoding or "utf-8"
+            safe = content.encode(enc, errors="replace").decode(enc, errors="replace")
+            sys.stdout.write(safe)
 
 
 def _exceeds_severity_threshold(findings: list[Finding], threshold: Severity | None) -> bool:
@@ -216,7 +221,7 @@ def _render_source_audit(report: SourceAuditReport, fmt: str) -> str:
             footer_note=f"INQUISITOR v{report.inquisitor_version} — Offline Python AST Analyzer.",
         )
     return render_findings_terminal(
-        banner="INQUISITOR — STATIC PYTHON AST SOURCE AUDIT REPORT",
+        banner="INQUISITOR -- STATIC PYTHON & TS/JS SOURCE AUDIT REPORT",
         metadata_rows=meta_rows,
         findings=report.findings,
         by_severity=report.summary.by_severity,
@@ -245,7 +250,7 @@ def _render_supply_chain(report: SupplyChainReport, fmt: str) -> str:
             f"{report.summary.dependency_count} ({report.summary.unpinned_count} unpinned)",
         ),
         ("Lockfiles", ", ".join(report.summary.lockfiles_detected) or "(none)"),
-        ("Advisory DB", report.advisory_source or "(none — indeterminate)"),
+        ("Advisory DB", report.advisory_source or "(none -- indeterminate)"),
     ]
     if fmt == "html":
         return render_findings_html(
@@ -258,7 +263,7 @@ def _render_supply_chain(report: SupplyChainReport, fmt: str) -> str:
             footer_note=f"INQUISITOR v{report.inquisitor_version} — Offline Supply-Chain Auditor.",
         )
     return render_findings_terminal(
-        banner="INQUISITOR — OFFLINE SUPPLY-CHAIN AUDIT REPORT",
+        banner="INQUISITOR -- OFFLINE SUPPLY-CHAIN AUDIT REPORT",
         metadata_rows=meta_rows,
         findings=report.findings,
         by_severity=report.summary.by_severity,
@@ -301,7 +306,7 @@ def _render_behavioral(report: BehavioralVerificationReport, fmt: str) -> str:
             ),
         )
     return render_findings_terminal(
-        banner="INQUISITOR — CONTROLLED BEHAVIORAL VERIFICATION REPORT",
+        banner="INQUISITOR -- CONTROLLED BEHAVIORAL VERIFICATION REPORT",
         metadata_rows=meta_rows,
         findings=report.findings,
         by_severity=report.summary.by_severity,

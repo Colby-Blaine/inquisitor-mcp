@@ -85,7 +85,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <h1>INQUISITOR — Security Regression Comparison <span class="badge status-fail">POLICY FAIL</span></h1>
     <div class="subtitle">Baseline: <span class="mono">meridian-helpdesk-v1.4.0</span>
       &nbsp;vs&nbsp; Current: <span class="mono">reference-c</span>
-      &nbsp;|&nbsp; Compared: 2026-12-15T23:03:35.039806+00:00</div>
+      &nbsp;|&nbsp; Compared: 2026-12-15T23:09:47.882622+00:00</div>
   </header>
 
   <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
@@ -399,7 +399,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><pre class='code'>&quot;IQ-002-a3d0fd985a5a&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
+      <tbody><tr><td><pre class='code'>&quot;IQ-002-b03ce38413b1&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -443,14 +443,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-info">info</span>
     <span class="pill">finding_resolved</span>
     <span class="mono">tool:get_ticket_status</span>
-    &nbsp;— Resolved finding IQ-002 (medium): Tool &#x27;get_ticket_status&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;query&#x27;
+    &nbsp;— Resolved finding IQ-002 (low): Tool &#x27;get_ticket_status&#x27; permits undocumented additionalProperties
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Previously observed finding is no longer present.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><pre class='code'>&quot;IQ-002-f71946cec258&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
+      <tbody><tr><td><pre class='code'>&quot;IQ-002-4df4339d7690&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -460,14 +460,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-info">info</span>
     <span class="pill">finding_resolved</span>
     <span class="mono">tool:get_ticket_status</span>
-    &nbsp;— Resolved finding IQ-002 (low): Tool &#x27;get_ticket_status&#x27; permits undocumented additionalProperties
+    &nbsp;— Resolved finding IQ-002 (medium): Tool &#x27;get_ticket_status&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;query&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Previously observed finding is no longer present.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><pre class='code'>&quot;IQ-002-4df4339d7690&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
+      <tbody><tr><td><pre class='code'>&quot;IQ-002-c66518d639de&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -596,14 +596,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-info">info</span>
     <span class="pill">finding_resolved</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— Resolved finding IQ-002 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;sql&#x27;
+    &nbsp;— Resolved finding IQ-005 (high): Tool &#x27;run_diagnostics_sql&#x27; exposes a high-risk execution surface
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Previously observed finding is no longer present.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><pre class='code'>&quot;IQ-002-eb2109d9fd68&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
+      <tbody><tr><td><pre class='code'>&quot;IQ-005-ae5f7a833376&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -613,14 +613,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-info">info</span>
     <span class="pill">finding_resolved</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— Resolved finding IQ-005 (high): Tool &#x27;run_diagnostics_sql&#x27; exposes a high-risk execution surface
+    &nbsp;— Resolved finding IQ-002 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;sql&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Previously observed finding is no longer present.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><pre class='code'>&quot;IQ-005-ae5f7a833376&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
+      <tbody><tr><td><pre class='code'>&quot;IQ-002-95a21de52b66&quot;</pre></td><td><span class='pill'>none</span></td></tr></tbody>
     </table>
   </div>
 </details>

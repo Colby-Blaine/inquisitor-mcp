@@ -307,6 +307,8 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
+    import sys
+
     results = run_benchmark()
     print("INQUISITOR Phase IV Quantitative Benchmark Summary:")
     for section_key, label in (
@@ -340,3 +342,17 @@ if __name__ == "__main__":
                 )
     print(f"  Regression Detection Rate    : {results['regression_detection_rate'] * 100:.1f}%")
     print(f"  Cross-Server Shadowing Check : {results['cross_server_shadowing_detected']}")
+
+    if "--check" in sys.argv:
+        assert results["primary_corpus"]["reproducibility_rate"] == 1.0, (
+            "Primary corpus reproducibility < 100%"
+        )
+        assert results["holdout_corpus"]["reproducibility_rate"] == 1.0, (
+            "Holdout corpus reproducibility < 100%"
+        )
+        assert results["regression_detection_rate"] == 1.0, (
+            "Regression detection rate < 100%"
+        )
+        assert results["cross_server_shadowing_detected"] is True, (
+            "Cross-server shadowing check failed"
+        )

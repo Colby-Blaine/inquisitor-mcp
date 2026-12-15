@@ -229,4 +229,58 @@ class CapabilityConsistencyRule(SecurityRule):
                     )
                 )
 
+        # Also explicitly surface resource_templates collection gaps when resources is advertised
+        if caps.resources is not None and status.resource_templates in {
+            SurfaceStatus.ERROR,
+            SurfaceStatus.NOT_COLLECTED,
+        }:
+            rt_err = status.errors.get("resource_templates")
+            rt_detail = f" Error: {rt_err}" if rt_err else ""
+            findings.append(
+                Finding(
+                    finding_id=build_finding_id(
+                        meta.rule_id,
+                        ComponentType.CAPABILITY,
+                        "resource_templates",
+                        "unverified_surface",
+                    ),
+                    rule_id=meta.rule_id,
+                    rule_version=meta.version,
+                    category=meta.category,
+                    title=(
+                        "Advertised 'resources' template surface was not verified "
+                        f"(status: {status.resource_templates.value})"
+                    ),
+                    severity=Severity.INFO,
+                    confidence=Confidence.HIGH,
+                    epistemic_class=EpistemicClass.INDETERMINATE,
+                    verification_status=VerificationStatus.INDETERMINATE,
+                    affected_component=AffectedComponent(
+                        component_type=ComponentType.CAPABILITY,
+                        name="resource_templates",
+                        field="collection_status.resource_templates",
+                    ),
+                    evidence=[
+                        EvidenceItem(
+                            kind="collection_gap",
+                            location="collection_status.resource_templates",
+                            summary=(
+                                "Server advertised capabilities.resources, but "
+                                "resource_templates status is "
+                                f"'{status.resource_templates.value}'.{rt_detail}"
+                            ),
+                        )
+                    ],
+                    security_implications=(
+                        "Parameterized resource templates could not be audited for broad "
+                        "or sensitive URI patterns."
+                    ),
+                    recommended_remediation=(
+                        "Re-run discovery ensuring resources/templates/list completes cleanly."
+                    ),
+                    references=meta.references,
+                    limitations=meta.limitations,
+                )
+            )
+
         return findings

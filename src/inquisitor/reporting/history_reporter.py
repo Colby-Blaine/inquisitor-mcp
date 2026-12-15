@@ -144,7 +144,7 @@ def render_history_terminal(history: AssessmentHistoryReport) -> str:
     """Format an AssessmentHistoryReport as an ANSI-safe terminal timeline table."""
     lines = [
         "=" * 92,
-        "INQUISITOR — ASSESSMENT HISTORY & SECURITY TREND TIMELINE",
+        "INQUISITOR -- ASSESSMENT HISTORY & SECURITY TREND TIMELINE",
         "=" * 92,
         f"{'#':<3} {'VERSION / LABEL':<28} {'TOOLS':<6} {'TOTAL':<6} "
         f"{'C/H/M/L':<13} {'DELTA':<11} {'DRIFT':<6} FINGERPRINT",

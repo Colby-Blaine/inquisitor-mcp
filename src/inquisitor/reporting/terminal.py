@@ -37,7 +37,7 @@ def render_assessment_terminal(report: AssessmentReport) -> str:
     s = report.summary
 
     lines.append("=" * 78)
-    lines.append("INQUISITOR — MCP SECURITY ASSESSMENT REPORT")
+    lines.append("INQUISITOR -- MCP SECURITY ASSESSMENT REPORT")
     lines.append("=" * 78)
     lines.append(f"Target ID      : {sanitize_terminal_text(report.target_id)}")
     lines.append(
@@ -109,7 +109,7 @@ def render_comparison_terminal(comparison: BaselineComparison) -> str:
     s = comparison.summary
 
     lines.append("=" * 78)
-    lines.append("INQUISITOR — SECURITY BASELINE REGRESSION COMPARISON")
+    lines.append("INQUISITOR -- SECURITY BASELINE REGRESSION COMPARISON")
     lines.append("=" * 78)
     lines.append(f"Baseline ID    : {sanitize_terminal_text(comparison.baseline_id)}")
     lines.append(f"Current Target : {sanitize_terminal_text(comparison.current_target_id)}")
@@ -163,7 +163,7 @@ def render_baseline_terminal(baseline: SecurityBaseline) -> str:
     """Format a summary of a newly created SecurityBaseline."""
     lines = [
         "=" * 78,
-        "INQUISITOR — SECURITY BASELINE CREATED",
+        "INQUISITOR -- SECURITY BASELINE CREATED",
         "=" * 78,
         f"Baseline ID    : {sanitize_terminal_text(baseline.baseline_id)}",
         f"Server         : {sanitize_terminal_text(baseline.evidence.server_identity.name)} "
@@ -197,7 +197,7 @@ def render_rule_describe_terminal(rule: RuleMetadata) -> str:
     """Render detailed catalog documentation for a single security rule."""
     lines = [
         "=" * 78,
-        f"{rule.rule_id} (v{rule.version}) — {rule.title}",
+        f"{rule.rule_id} (v{rule.version}) -- {rule.title}",
         "=" * 78,
         f"Category             : {rule.category}",
         f"Rationale            : {rule.rationale}",
@@ -217,7 +217,7 @@ def render_config_audit_terminal(report: ConfigAuditReport) -> str:
     s = report.summary
     lines = [
         "=" * 78,
-        "INQUISITOR — OFFLINE MCP CONFIGURATION AUDIT REPORT",
+        "INQUISITOR -- OFFLINE MCP CONFIGURATION AUDIT REPORT",
         "=" * 78,
         f"Config File    : {sanitize_terminal_text(report.config_path)}",
         f"Detected Format: {sanitize_terminal_text(report.detected_format)}",
@@ -262,7 +262,7 @@ def render_fleet_terminal(report: FleetAssessmentReport) -> str:
     s = report.summary
     lines = [
         "=" * 78,
-        "INQUISITOR — CROSS-SERVER FLEET SECURITY REPORT",
+        "INQUISITOR -- CROSS-SERVER FLEET SECURITY REPORT",
         "=" * 78,
         f"Servers        : {s.server_count} server(s) | "
         f"{s.total_tools} total tool(s) | {s.total_resources} total resource(s)",

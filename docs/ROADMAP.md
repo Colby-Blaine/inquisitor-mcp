@@ -50,6 +50,15 @@
 
 ---
 
+## Phase V — Pre-Review Hardening, Edge-Case Audit & Verification (Completed)
+
+- [x] **SSRF & Credential URL Hardening:** Blocked private/loopback/link-local/reserved IP literals in RFC 9728 `authorization_servers` probes and rejected embedded userinfo URLs in `http_discovery.py`.
+- [x] **Windows Console Encoding Safety:** Eliminated `cp1252` mojibake in terminal banners and added safe stdout encoding fallback in CLI output.
+- [x] **Rule, Config, Source & Supply-Chain Gap Closure:** Added recursive nested-property inspection (`IQ-002`), resource/template/prompt title scanning (`IQ-003`), schema default/description credential scanning (`IQ-006`), `resource_templates` indeterminate coverage (`IQ-007`), resource-template policy enforcement (`IQ-010`), tool title & duplicate-count regression tracking, VS Code JSONC comment support + two-arg CLI secret flags (`IQ-201`), aliased TypeScript `child_process` detection + Python `wt` write modes (`IQ-301`/`IQ-302`), multi-line `pip-compile --generate-hashes` continuation parsing, and empty-dir `indeterminate` handling (`IQ-404`).
+- [x] **CI Enforcement & Doc-Parity Tests:** Added `--check` assertion gate to `benchmarks/run_benchmark.py` (wired into `ci.yml`) and automated rule-catalog/version parity + all-renderer XSS security tests (`tests/security/test_phase5_hardening.py`).
+
+---
+
 ## Unresolved Questions Requiring Future Research or Human Input
 
 1. **Public Licensing Confirmation:** Apache-2.0 is provisionally selected in `LICENSE`; confirm preference prior to any public repository release.

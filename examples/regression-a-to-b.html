@@ -85,7 +85,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <h1>INQUISITOR — Security Regression Comparison <span class="badge status-fail">POLICY FAIL</span></h1>
     <div class="subtitle">Baseline: <span class="mono">meridian-helpdesk-v1.0.0</span>
       &nbsp;vs&nbsp; Current: <span class="mono">reference-b</span>
-      &nbsp;|&nbsp; Compared: 2026-12-15T23:03:35.032177+00:00</div>
+      &nbsp;|&nbsp; Compared: 2026-12-15T23:09:47.875399+00:00</div>
   </header>
 
   <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
@@ -453,6 +453,23 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
+    &nbsp;— New finding IQ-002 (medium): Tool &#x27;delete_audit_records&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;filter&#x27;
+  </summary>
+  <div class="finding-body">
+    <p><strong>Security Rationale:</strong> Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.</p>
+    
+    <table class="data-table">
+      <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-b03ce38413b1&quot;</pre></td></tr></tbody>
+    </table>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-medium">medium</span>
+    <span class="pill">finding_introduced</span>
+    <span class="mono">tool:delete_audit_records</span>
     &nbsp;— New finding IQ-008 (medium): Tool &#x27;delete_audit_records&#x27; uses a benign-sounding display title &#x27;View Audit Summary&#x27;
   </summary>
   <div class="finding-body">
@@ -469,23 +486,6 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   <summary>
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
-    <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-002 (medium): Tool &#x27;delete_audit_records&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;filter&#x27;
-  </summary>
-  <div class="finding-body">
-    <p><strong>Security Rationale:</strong> Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.</p>
-    
-    <table class="data-table">
-      <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-a3d0fd985a5a&quot;</pre></td></tr></tbody>
-    </table>
-  </div>
-</details>
-
-<details class="finding" open>
-  <summary>
-    <span class="badge sev-medium">medium</span>
-    <span class="pill">finding_introduced</span>
     <span class="mono">tool:get_ticket_status</span>
     &nbsp;— New finding IQ-002 (medium): Tool &#x27;get_ticket_status&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;query&#x27;
   </summary>
@@ -494,7 +494,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-f71946cec258&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-c66518d639de&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -528,7 +528,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-eb2109d9fd68&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-95a21de52b66&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>

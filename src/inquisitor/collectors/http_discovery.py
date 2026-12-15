@@ -16,6 +16,7 @@ Security invariants:
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
 from datetime import UTC, datetime
 from typing import Any
@@ -54,6 +55,23 @@ from inquisitor.normalization import normalize_evidence
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
+def _is_non_public_ip_literal(host: str) -> bool:
+    """Return True if ``host`` is a private, loopback, link-local, or reserved IP literal."""
+    cleaned = host.strip("[]")
+    try:
+        addr = ipaddress.ip_address(cleaned)
+    except ValueError:
+        return cleaned.lower() in _LOOPBACK_HOSTS
+    return (
+        addr.is_private
+        or addr.is_loopback
+        or addr.is_link_local
+        or addr.is_multicast
+        or addr.is_reserved
+        or addr.is_unspecified
+    )
+
+
 def validate_approved_http_url(target: ApprovedTarget) -> tuple[str, bool]:
     """Validate an approved Streamable HTTP endpoint URL.
 
@@ -64,6 +82,11 @@ def validate_approved_http_url(target: ApprovedTarget) -> tuple[str, bool]:
             f"Approved HTTP target '{target.target_id}' is missing 'endpoint_url'."
         )
     parsed = urlparse(target.endpoint_url)
+    if parsed.username or parsed.password:
+        raise CollectorError(
+            f"Refusing endpoint_url with embedded userinfo credentials for '{target.target_id}'. "
+            "Use auth_header_env_key instead."
+        )
     host = (parsed.hostname or "").lower()
     if parsed.scheme == "https":
         if not host:
@@ -128,9 +151,16 @@ async def inspect_oauth_metadata(
         if isinstance(auth_servers, list) and auth_servers and isinstance(auth_servers[0], str):
             as_base = auth_servers[0].rstrip("/")
             as_parsed = urlparse(as_base)
-            # Only inspect authorization server metadata if same origin or HTTPS
-            if as_parsed.scheme == "https" or (
+            as_host = (as_parsed.hostname or "").lower()
+            is_same_origin = (
                 as_parsed.scheme == parsed.scheme and as_parsed.netloc == parsed.netloc
+            )
+            # SSRF guard: allow RFC 8414 probe ONLY if same-origin OR public HTTPS host
+            # (never follow an authorization_servers link to private/link-local/loopback IPs)
+            if is_same_origin or (
+                as_parsed.scheme == "https"
+                and as_host
+                and not _is_non_public_ip_literal(as_host)
             ):
                 as_candidate = f"{as_base}/.well-known/oauth-authorization-server"
                 auth_server_meta = await _fetch_json_metadata(client, as_candidate)

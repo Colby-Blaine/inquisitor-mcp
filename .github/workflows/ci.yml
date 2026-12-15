@@ -44,4 +44,4 @@ jobs:
           python -c "from pathlib import Path; import tempfile, filecmp; from inquisitor.schemas import export_all_schemas; d = Path(tempfile.mkdtemp()); export_all_schemas(d); repo_s = Path('schemas'); files = sorted(p.name for p in d.glob('*.json')); match, mismatch, errs = filecmp.cmpfiles(repo_s, d, files, shallow=False); assert not mismatch and not errs, f'Schema drift: {mismatch} {errs}'"
 
       - name: Verify benchmark reproducibility
-        run: python benchmarks/run_benchmark.py
+        run: python benchmarks/run_benchmark.py --check

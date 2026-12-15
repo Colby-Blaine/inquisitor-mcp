@@ -156,7 +156,27 @@ _SENSITIVE_PATH_LITERAL_RE = re.compile(
     r"\.aws/credentials|\.kube/config|(?:^|[/\\])\.env$)",
     re.IGNORECASE,
 )
-_WRITE_MODES = frozenset({"w", "wb", "w+", "wb+", "a", "ab", "a+", "x", "xb", "r+"})
+_WRITE_MODES = frozenset(
+    {
+        "w",
+        "wb",
+        "wt",
+        "w+",
+        "wb+",
+        "wt+",
+        "w+b",
+        "a",
+        "ab",
+        "at",
+        "a+",
+        "a+b",
+        "x",
+        "xb",
+        "xt",
+        "r+",
+        "r+b",
+    }
+)
 _SQL_MUTATION_RE = re.compile(
     r"\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+TABLE|ALTER\s+TABLE|TRUNCATE)\b",
     re.IGNORECASE,

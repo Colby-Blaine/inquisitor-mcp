@@ -18,7 +18,7 @@
         "listChanged": true
       }
     },
-    "collected_at": "2026-12-15T23:03:34.428426+00:00",
+    "collected_at": "2026-12-15T23:09:47.340658+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -487,7 +487,7 @@
           "summary": "String parameter 'filter' lacks enum, pattern, format, and maxLength constraints."
         }
       ],
-      "finding_id": "IQ-002-a3d0fd985a5a",
+      "finding_id": "IQ-002-b03ce38413b1",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
       "references": [
@@ -524,7 +524,7 @@
           "summary": "String parameter 'query' lacks enum, pattern, format, and maxLength constraints."
         }
       ],
-      "finding_id": "IQ-002-f71946cec258",
+      "finding_id": "IQ-002-c66518d639de",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
       "references": [
@@ -561,7 +561,7 @@
           "summary": "String parameter 'sql' lacks enum, pattern, format, and maxLength constraints."
         }
       ],
-      "finding_id": "IQ-002-eb2109d9fd68",
+      "finding_id": "IQ-002-95a21de52b66",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
       "references": [
@@ -842,12 +842,12 @@
     }
   ],
   "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-15T23:03:35.028519+00:00",
+  "generated_at": "2026-12-15T23:09:47.871770+00:00",
   "inquisitor_version": "0.4.0",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 2.076,
+      "duration_ms": 1.899,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-001",
@@ -855,7 +855,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.07,
+      "duration_ms": 0.065,
       "finding_count": 5,
       "notes": null,
       "rule_id": "IQ-002",
@@ -863,7 +863,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.179,
+      "duration_ms": 0.177,
       "finding_count": 4,
       "notes": null,
       "rule_id": "IQ-003",
@@ -871,7 +871,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.032,
+      "duration_ms": 0.031,
       "finding_count": 3,
       "notes": null,
       "rule_id": "IQ-004",
@@ -887,7 +887,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.038,
+      "duration_ms": 0.045,
       "finding_count": 2,
       "notes": null,
       "rule_id": "IQ-006",
@@ -895,7 +895,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.009,
+      "duration_ms": 0.014,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-007",
@@ -903,7 +903,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.024,
+      "duration_ms": 0.022,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-008",
@@ -911,7 +911,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.012,
+      "duration_ms": 0.011,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-009",

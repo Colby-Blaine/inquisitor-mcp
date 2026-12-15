@@ -527,14 +527,14 @@
             }
           ],
           "message": {
-            "text": "New finding IQ-008 (medium): Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary' Rationale: MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers."
+            "text": "New finding IQ-002 (medium): Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
           },
           "partialFingerprints": {
-            "inquisitorChangeId/v1": "CHG-ba507c6052"
+            "inquisitorChangeId/v1": "CHG-b7aa2c1627"
           },
           "properties": {
             "category": "finding_introduced",
-            "change_id": "CHG-ba507c6052",
+            "change_id": "CHG-b7aa2c1627",
             "indeterminate_details": null,
             "security-severity": "5.3",
             "significance": "medium"
@@ -560,14 +560,14 @@
             }
           ],
           "message": {
-            "text": "New finding IQ-002 (medium): Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
+            "text": "New finding IQ-008 (medium): Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary' Rationale: MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers."
           },
           "partialFingerprints": {
-            "inquisitorChangeId/v1": "CHG-ba8f804439"
+            "inquisitorChangeId/v1": "CHG-ba507c6052"
           },
           "properties": {
             "category": "finding_introduced",
-            "change_id": "CHG-ba8f804439",
+            "change_id": "CHG-ba507c6052",
             "indeterminate_details": null,
             "security-severity": "5.3",
             "significance": "medium"
@@ -596,11 +596,11 @@
             "text": "New finding IQ-002 (medium): Tool 'get_ticket_status' accepts an unconstrained string for sensitive-sink parameter 'query' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
           },
           "partialFingerprints": {
-            "inquisitorChangeId/v1": "CHG-b3df854d3b"
+            "inquisitorChangeId/v1": "CHG-1cbe5754b0"
           },
           "properties": {
             "category": "finding_introduced",
-            "change_id": "CHG-b3df854d3b",
+            "change_id": "CHG-1cbe5754b0",
             "indeterminate_details": null,
             "security-severity": "5.3",
             "significance": "medium"
@@ -662,11 +662,11 @@
             "text": "New finding IQ-002 (medium): Tool 'run_diagnostics_sql' accepts an unconstrained string for sensitive-sink parameter 'sql' Rationale: Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress."
           },
           "partialFingerprints": {
-            "inquisitorChangeId/v1": "CHG-12ac1ab52d"
+            "inquisitorChangeId/v1": "CHG-24c606ba04"
           },
           "properties": {
             "category": "finding_introduced",
-            "change_id": "CHG-12ac1ab52d",
+            "change_id": "CHG-24c606ba04",
             "indeterminate_details": null,
             "security-severity": "5.3",
             "significance": "medium"

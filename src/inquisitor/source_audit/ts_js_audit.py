@@ -48,6 +48,10 @@ _TS_DANGEROUS_EXEC_RE = re.compile(
 _TS_EXEC_IMPORT_RE = re.compile(
     r"(?:from\s+['\"](?:node:)?child_process['\"]|require\(\s*['\"](?:node:)?child_process['\"]\s*\))"
 )
+_TS_CP_ALIAS_RE = re.compile(
+    r"(?:import\s+(?:\*\s+as\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s+from\s+['\"](?:node:)?child_process['\"]|"
+    r"(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*require\(\s*['\"](?:node:)?child_process['\"]\s*\))"
+)
 _TS_BARE_EXEC_CALL_RE = re.compile(r"\b(exec|spawn)\s*\(")
 
 _TS_DYNAMIC_SQL_RE = re.compile(
@@ -182,6 +186,20 @@ def analyze_ts_js_file(
 
     cleaned = _strip_js_comments_preserve_lines(raw_src)
     has_child_process_import = bool(_TS_EXEC_IMPORT_RE.search(cleaned))
+    cp_aliases = {
+        m.group(1) or m.group(2)
+        for m in _TS_CP_ALIAS_RE.finditer(cleaned)
+        if (m.group(1) or m.group(2)) and (m.group(1) or m.group(2)) != "child_process"
+    }
+    cp_alias_call_re = (
+        re.compile(
+            r"\b(?:"
+            + "|".join(re.escape(a) for a in sorted(cp_aliases))
+            + r")\.(exec|execSync|spawn|spawnSync|execFile|execFileSync)\s*\("
+        )
+        if cp_aliases
+        else None
+    )
 
     meta301 = _TS_RULE_BY_ID["IQ-301"]
     meta302 = _TS_RULE_BY_ID["IQ-302"]
@@ -209,6 +227,9 @@ def analyze_ts_js_file(
         if has_child_process_import:
             for bm in _TS_BARE_EXEC_CALL_RE.finditer(block):
                 side_effects.append(f"child_process.{bm.group(1)}")
+        if cp_alias_call_re is not None:
+            for am in cp_alias_call_re.finditer(block):
+                side_effects.append(f"child_process.{am.group(1)}")
         for fm in _TS_FS_WRITE_RE.finditer(block):
             side_effects.append(fm.group(0).rstrip("(").strip())
         for nm in _TS_NETWORK_CALL_RE.finditer(block):
@@ -377,6 +398,52 @@ def analyze_ts_js_file(
                             kind="ts_child_process_sink",
                             location=f"{rel_label}:L{lineno}",
                             summary=f"Invokes imported '{sink}'.",
+                        )
+                    ],
+                    security_implications="Spawning shell/OS processes exposes command injection.",
+                    recommended_remediation=(
+                        "Avoid child_process.exec; validate and allowlist args."
+                    ),
+                    references=meta302.references,
+                    limitations=meta302.limitations,
+                )
+            )
+
+    if cp_alias_call_re is not None:
+        for m in cp_alias_call_re.finditer(cleaned):
+            lineno = _line_of_offset(cleaned, m.start())
+            method = m.group(1)
+            sink = f"child_process.{method}"
+            is_exec = method in {"exec", "execSync"}
+            findings.append(
+                Finding(
+                    finding_id=build_finding_id(
+                        meta302.rule_id, ComponentType.TOOL, rel_label, f"ts_alias:{sink}:L{lineno}"
+                    ),
+                    rule_id=meta302.rule_id,
+                    rule_version=meta302.version,
+                    category=meta302.category,
+                    title=f"Aliased child_process sink '{sink}' in '{rel_label}'",
+                    severity=Severity.CRITICAL if is_exec else Severity.HIGH,
+                    confidence=Confidence.HIGH,
+                    epistemic_class=(
+                        EpistemicClass.CONFIRMED_VIOLATION
+                        if is_exec
+                        else EpistemicClass.SUSPECTED_WEAKNESS
+                    ),
+                    verification_status=(
+                        VerificationStatus.VERIFIED
+                        if is_exec
+                        else VerificationStatus.NEEDS_REVIEW
+                    ),
+                    affected_component=AffectedComponent(
+                        component_type=ComponentType.TOOL, name=rel_label, field=f"L{lineno}"
+                    ),
+                    evidence=[
+                        EvidenceItem(
+                            kind="ts_aliased_child_process_sink",
+                            location=f"{rel_label}:L{lineno}",
+                            summary=f"Invokes aliased '{sink}'.",
                         )
                     ],
                     security_implications="Spawning shell/OS processes exposes command injection.",

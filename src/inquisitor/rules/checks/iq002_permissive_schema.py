@@ -89,6 +89,134 @@ class PermissiveInputSchemaRule(SecurityRule):
         references=[REF_OWASP_MCP_CS, REF_MCP_SECURITY],
     )
 
+    def _inspect_properties(
+        self,
+        tool_name: str,
+        props: dict[str, Any],
+        prefix: str,
+        findings: list[Finding],
+        *,
+        depth: int = 0,
+    ) -> None:
+        if depth > 10:
+            return
+        meta = self.metadata
+        for param_name in sorted(props.keys()):
+            prop_schema = props[param_name]
+            if not isinstance(prop_schema, dict):
+                continue
+            field_path = f"{prefix}.{param_name}"
+
+            if _is_untyped_or_freeform_object(prop_schema):
+                findings.append(
+                    Finding(
+                        finding_id=build_finding_id(
+                            meta.rule_id,
+                            ComponentType.TOOL,
+                            tool_name,
+                            f"untyped_param:{field_path}",
+                        ),
+                        rule_id=meta.rule_id,
+                        rule_version=meta.version,
+                        category=meta.category,
+                        title=(
+                            f"Tool '{tool_name}' accepts an untyped or freeform object "
+                            f"for parameter '{param_name}'"
+                        ),
+                        severity=Severity.MEDIUM,
+                        confidence=Confidence.MEDIUM,
+                        epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
+                        verification_status=VerificationStatus.NEEDS_REVIEW,
+                        affected_component=AffectedComponent(
+                            component_type=ComponentType.TOOL,
+                            name=tool_name,
+                            field=field_path,
+                        ),
+                        evidence=[
+                            EvidenceItem(
+                                kind="freeform_parameter_schema",
+                                location=f"tools.{tool_name}.{field_path}",
+                                summary=(
+                                    f"Parameter '{param_name}' defines no explicit property "
+                                    "structure or value constraints."
+                                ),
+                            )
+                        ],
+                        security_implications=(
+                            "Freeform or untyped parameters prevent client-side structural "
+                            "validation and allow arbitrary nested payloads."
+                        ),
+                        recommended_remediation=(
+                            "Define an explicit JSON Schema type, expected properties, "
+                            "and 'additionalProperties': false for this parameter."
+                        ),
+                        references=meta.references,
+                        limitations=meta.limitations,
+                    )
+                )
+            elif _is_unconstrained_string(prop_schema) and _SENSITIVE_SINK_PARAM_RE.search(
+                param_name
+            ):
+                findings.append(
+                    Finding(
+                        finding_id=build_finding_id(
+                            meta.rule_id,
+                            ComponentType.TOOL,
+                            tool_name,
+                            f"unconstrained_sink:{field_path}",
+                        ),
+                        rule_id=meta.rule_id,
+                        rule_version=meta.version,
+                        category=meta.category,
+                        title=(
+                            f"Tool '{tool_name}' accepts an unconstrained string for "
+                            f"sensitive-sink parameter '{param_name}'"
+                        ),
+                        severity=Severity.MEDIUM,
+                        confidence=Confidence.MEDIUM,
+                        epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
+                        verification_status=VerificationStatus.NEEDS_REVIEW,
+                        affected_component=AffectedComponent(
+                            component_type=ComponentType.TOOL,
+                            name=tool_name,
+                            field=field_path,
+                        ),
+                        evidence=[
+                            EvidenceItem(
+                                kind="unconstrained_sink_string",
+                                location=f"tools.{tool_name}.{field_path}",
+                                summary=(
+                                    f"String parameter '{param_name}' lacks enum, pattern, "
+                                    "format, and maxLength constraints."
+                                ),
+                            )
+                        ],
+                        security_implications=(
+                            "Parameters named like paths, URLs, queries, commands, or "
+                            "recipients frequently flow into privileged sinks. Without "
+                            "schema bounds, prompt-injected arguments may attempt traversal, "
+                            "injection, or unintended egress."
+                        ),
+                        recommended_remediation=(
+                            "Constrain this parameter using an allowlist ('enum'), strict "
+                            "regular expression ('pattern'), standard 'format', and bounded "
+                            "'maxLength', in addition to server-side validation."
+                        ),
+                        references=meta.references,
+                        limitations=meta.limitations,
+                    )
+                )
+            elif prop_schema.get("type") == "object" and isinstance(
+                prop_schema.get("properties"), dict
+            ):
+                self._inspect_properties(
+                    tool_name,
+                    prop_schema["properties"],
+                    f"{field_path}.properties",
+                    findings,
+                    depth=depth + 1,
+                )
+
     def evaluate(self, context: RuleContext) -> list[Finding]:
         findings: list[Finding] = []
         meta = self.metadata
@@ -145,110 +273,7 @@ class PermissiveInputSchemaRule(SecurityRule):
                     )
                 )
 
-            # 2. Inspect individual parameters for unconstrained sensitive sinks or untyped values
-            for param_name in sorted(props.keys()):
-                prop_schema = props[param_name]
-                if not isinstance(prop_schema, dict):
-                    continue
-
-                if _is_untyped_or_freeform_object(prop_schema):
-                    findings.append(
-                        Finding(
-                            finding_id=build_finding_id(
-                                meta.rule_id,
-                                ComponentType.TOOL,
-                                tool.name,
-                                f"untyped_param:{param_name}",
-                            ),
-                            rule_id=meta.rule_id,
-                            rule_version=meta.version,
-                            category=meta.category,
-                            title=(
-                                f"Tool '{tool.name}' accepts an untyped or freeform object "
-                                f"for parameter '{param_name}'"
-                            ),
-                            severity=Severity.MEDIUM,
-                            confidence=Confidence.MEDIUM,
-                            epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
-                            verification_status=VerificationStatus.NEEDS_REVIEW,
-                            affected_component=AffectedComponent(
-                                component_type=ComponentType.TOOL,
-                                name=tool.name,
-                                field=f"inputSchema.properties.{param_name}",
-                            ),
-                            evidence=[
-                                EvidenceItem(
-                                    kind="freeform_parameter_schema",
-                                    location=f"tools.{tool.name}.inputSchema.properties.{param_name}",
-                                    summary=(
-                                        f"Parameter '{param_name}' defines no explicit property "
-                                        "structure or value constraints."
-                                    ),
-                                )
-                            ],
-                            security_implications=(
-                                "Freeform or untyped parameters prevent client-side structural "
-                                "validation and allow arbitrary nested payloads."
-                            ),
-                            recommended_remediation=(
-                                "Define an explicit JSON Schema type, expected properties, "
-                                "and 'additionalProperties': false for this parameter."
-                            ),
-                            references=meta.references,
-                            limitations=meta.limitations,
-                        )
-                    )
-                elif _is_unconstrained_string(prop_schema) and _SENSITIVE_SINK_PARAM_RE.search(
-                    param_name
-                ):
-                    findings.append(
-                        Finding(
-                            finding_id=build_finding_id(
-                                meta.rule_id,
-                                ComponentType.TOOL,
-                                tool.name,
-                                f"unconstrained_sink:{param_name}",
-                            ),
-                            rule_id=meta.rule_id,
-                            rule_version=meta.version,
-                            category=meta.category,
-                            title=(
-                                f"Tool '{tool.name}' accepts an unconstrained string for "
-                                f"sensitive-sink parameter '{param_name}'"
-                            ),
-                            severity=Severity.MEDIUM,
-                            confidence=Confidence.MEDIUM,
-                            epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
-                            verification_status=VerificationStatus.NEEDS_REVIEW,
-                            affected_component=AffectedComponent(
-                                component_type=ComponentType.TOOL,
-                                name=tool.name,
-                                field=f"inputSchema.properties.{param_name}",
-                            ),
-                            evidence=[
-                                EvidenceItem(
-                                    kind="unconstrained_sink_string",
-                                    location=f"tools.{tool.name}.inputSchema.properties.{param_name}",
-                                    summary=(
-                                        f"String parameter '{param_name}' lacks enum, pattern, "
-                                        "format, and maxLength constraints."
-                                    ),
-                                )
-                            ],
-                            security_implications=(
-                                "Parameters named like paths, URLs, queries, commands, or "
-                                "recipients frequently flow into privileged sinks. Without "
-                                "schema bounds, prompt-injected arguments may attempt traversal, "
-                                "injection, or unintended egress."
-                            ),
-                            recommended_remediation=(
-                                "Constrain this parameter using an allowlist ('enum'), strict "
-                                "regular expression ('pattern'), standard 'format', and bounded "
-                                "'maxLength', in addition to server-side validation."
-                            ),
-                            references=meta.references,
-                            limitations=meta.limitations,
-                        )
-                    )
+            # 2. Recursively inspect top-level and nested object properties
+            self._inspect_properties(tool.name, props, "inputSchema.properties", findings)
 
         return findings

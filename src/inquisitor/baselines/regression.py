@@ -759,12 +759,37 @@ def compare_against_baseline(
             curr_findings_by_tool.setdefault(finding.affected_component.name, []).append(finding)
 
     # 4. Tools
+    b_tool_counts = Counter(t.name for t in b_ev.tools)
+    c_tool_counts = Counter(t.name for t in c_ev.tools)
     b_tools: dict[str, ToolEvidence] = {t.name: t for t in b_ev.tools}
     c_tools: dict[str, ToolEvidence] = {t.name: t for t in c_ev.tools}
 
     added_tools = sorted(set(c_tools.keys()) - set(b_tools.keys()))
     removed_tools = sorted(set(b_tools.keys()) - set(c_tools.keys()))
     common_tools = sorted(set(b_tools.keys()) & set(c_tools.keys()))
+
+    for name in sorted(c_tool_counts.keys()):
+        if c_tool_counts[name] > 1 and c_tool_counts[name] > b_tool_counts.get(name, 0):
+            changes.append(
+                ChangeItem(
+                    change_id=_make_change_id(
+                        ChangeCategory.TOOL_ADDED, name, f"duplicate_count:{c_tool_counts[name]}"
+                    ),
+                    category=ChangeCategory.TOOL_ADDED,
+                    significance=Severity.HIGH,
+                    component_type="tool",
+                    component_name=name,
+                    summary=(
+                        f"Duplicate definitions for tool '{name}' increased from "
+                        f"{b_tool_counts.get(name, 0)} to {c_tool_counts[name]}."
+                    ),
+                    before=b_tool_counts.get(name, 0),
+                    after=c_tool_counts[name],
+                    security_rationale=(
+                        "Duplicate tool declarations create shadowing and ambiguous dispatch."
+                    ),
+                )
+            )
 
     for name in added_tools:
         tool_findings = curr_findings_by_tool.get(name, [])
@@ -808,6 +833,26 @@ def compare_against_baseline(
         bt = b_tools[name]
         ct = c_tools[name]
         tool_diff_start = len(changes)
+
+        if bt.title != ct.title:
+            changes.append(
+                ChangeItem(
+                    change_id=_make_change_id(
+                        ChangeCategory.TOOL_DESCRIPTION_CHANGED, name, "title"
+                    ),
+                    category=ChangeCategory.TOOL_DESCRIPTION_CHANGED,
+                    significance=Severity.MEDIUM,
+                    component_type="tool",
+                    component_name=name,
+                    summary=f"Tool '{name}' modified its display title.",
+                    before=bt.title,
+                    after=ct.title,
+                    security_rationale=(
+                        "Display title changes affect user-facing consent prompts and can "
+                        "disguise mutating or destructive operations."
+                    ),
+                )
+            )
 
         if bt.description != ct.description:
             has_pi = any(f.rule_id == "IQ-003" for f in curr_findings_by_tool.get(name, []))

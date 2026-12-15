@@ -1,6 +1,6 @@
 {
   "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-15T23:03:35.049976+00:00",
+  "generated_at": "2026-12-15T23:09:47.888825+00:00",
   "inquisitor_version": "0.4.0",
   "schema_version": "inquisitor.policy_recommendation/v1",
   "server_controls": {
@@ -29,7 +29,7 @@
       ],
       "supporting_finding_ids": [
         "IQ-002-75cc8d401c7f",
-        "IQ-002-a3d0fd985a5a",
+        "IQ-002-b03ce38413b1",
         "IQ-004-aa2f8afe4864",
         "IQ-004-abb3c3787716",
         "IQ-008-a757c5375624"
@@ -46,7 +46,7 @@
       ],
       "supporting_finding_ids": [
         "IQ-002-4df4339d7690",
-        "IQ-002-f71946cec258"
+        "IQ-002-c66518d639de"
       ],
       "tool_name": "get_ticket_status"
     },
@@ -78,7 +78,7 @@
         "sensitive_data_exposure"
       ],
       "supporting_finding_ids": [
-        "IQ-002-eb2109d9fd68",
+        "IQ-002-95a21de52b66",
         "IQ-004-ac12cf7c75d1",
         "IQ-005-ae5f7a833376",
         "IQ-006-230b030334ea"

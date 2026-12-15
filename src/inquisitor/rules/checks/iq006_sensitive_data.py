@@ -113,6 +113,33 @@ class SensitiveDataExposureRule(SecurityRule):
         for tool in bundle.tools:
             if tool.description:
                 text_fields.append((ComponentType.TOOL, tool.name, "description", tool.description))
+            if isinstance(tool.input_schema, dict):
+                props = tool.input_schema.get("properties")
+                if isinstance(props, dict):
+                    for pname in sorted(props.keys()):
+                        pobj = props[pname]
+                        if not isinstance(pobj, dict):
+                            continue
+                        pdesc = pobj.get("description")
+                        if isinstance(pdesc, str) and pdesc:
+                            text_fields.append(
+                                (
+                                    ComponentType.TOOL,
+                                    tool.name,
+                                    f"inputSchema.properties.{pname}.description",
+                                    pdesc,
+                                )
+                            )
+                        pdef = pobj.get("default")
+                        if isinstance(pdef, str) and pdef:
+                            text_fields.append(
+                                (
+                                    ComponentType.TOOL,
+                                    tool.name,
+                                    f"inputSchema.properties.{pname}.default",
+                                    pdef,
+                                )
+                            )
         for res in bundle.resources:
             if res.description:
                 text_fields.append(

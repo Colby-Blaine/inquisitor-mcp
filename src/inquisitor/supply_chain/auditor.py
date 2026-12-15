@@ -228,6 +228,31 @@ def _extract_exact_version(specifier: str) -> str | None:
     return None
 
 
+def _iter_logical_requirement_lines(raw_text: str) -> list[tuple[int, str]]:
+    """Join backslash-continued lines (e.g. pip-compile --generate-hashes) preserving line no."""
+    logical: list[tuple[int, str]] = []
+    buf: list[str] = []
+    start_line = 1
+    for line_no, raw_line in enumerate(raw_text.splitlines(), start=1):
+        stripped = raw_line.split("#", 1)[0].strip()
+        if not stripped:
+            if buf:
+                logical.append((start_line, " ".join(buf)))
+                buf = []
+            continue
+        if not buf:
+            start_line = line_no
+        if stripped.endswith("\\"):
+            buf.append(stripped[:-1].strip())
+        else:
+            buf.append(stripped)
+            logical.append((start_line, " ".join(buf)))
+            buf = []
+    if buf:
+        logical.append((start_line, " ".join(buf)))
+    return logical
+
+
 def _audit_requirements_txt(
     path: Path, rel_label: str, has_lockfile: bool
 ) -> tuple[list[DependencyRecord], list[Finding]]:
@@ -237,13 +262,10 @@ def _audit_requirements_txt(
     meta402 = _SC_RULE_BY_ID["IQ-402"]
     meta403 = _SC_RULE_BY_ID["IQ-403"]
 
-    lines = path.read_text(encoding="utf-8").splitlines()
+    logical_lines = _iter_logical_requirement_lines(path.read_text(encoding="utf-8"))
     any_missing_hash = False
 
-    for line_no, raw_line in enumerate(lines, start=1):
-        line = raw_line.split("#", 1)[0].strip()
-        if not line:
-            continue
+    for line_no, line in logical_lines:
 
         # Check index directives
         if line.startswith(("--index-url", "-i ", "--extra-index-url")):
@@ -827,7 +849,44 @@ def audit_supply_chain(
 
     # --- IQ-404: Offline advisory evaluation or explicit INDETERMINATE ---
     meta404 = _SC_RULE_BY_ID["IQ-404"]
-    if advisories_path is not None:
+    if not manifest_files:
+        all_findings.append(
+            Finding(
+                finding_id=build_finding_id(
+                    meta404.rule_id, ComponentType.POLICY, target_path.name, "no_manifests"
+                ),
+                rule_id=meta404.rule_id,
+                rule_version=meta404.version,
+                category=meta404.category,
+                title="Supply-chain posture is indeterminate (no dependency manifests found)",
+                severity=Severity.INFO,
+                confidence=Confidence.HIGH,
+                epistemic_class=EpistemicClass.INDETERMINATE,
+                verification_status=VerificationStatus.INDETERMINATE,
+                affected_component=AffectedComponent(
+                    component_type=ComponentType.POLICY, name=target_path.name
+                ),
+                evidence=[
+                    EvidenceItem(
+                        kind="no_dependency_manifests",
+                        location=target_path.name,
+                        summary=(
+                            "No requirements.txt, pyproject.toml, or package.json found in "
+                            f"'{target_path.name}'."
+                        ),
+                    )
+                ],
+                security_implications=(
+                    "Dependency pinning and vulnerability status could not be assessed."
+                ),
+                recommended_remediation=(
+                    "Point audit-deps at the MCP server's dependency manifest directory."
+                ),
+                references=meta404.references,
+                limitations=meta404.limitations,
+            )
+        )
+    elif advisories_path is not None:
         advisories = _load_offline_advisories(advisories_path)
         for dep in all_deps:
             exact_ver = _extract_exact_version(dep.specifier)

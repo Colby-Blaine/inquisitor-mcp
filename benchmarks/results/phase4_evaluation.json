@@ -1,6 +1,6 @@
 {
   "cross_server_shadowing_detected": true,
-  "evaluated_at": "2026-12-15T23:03:42.313711+00:00",
+  "evaluated_at": "2026-12-15T23:09:48.519432+00:00",
   "holdout_corpus": {
     "all_cases_including_hidden_code_metrics": {
       "f1_score": 0.9565,
@@ -284,18 +284,18 @@
     "corpus_file": "holdout_corpus.json",
     "corpus_size": 20,
     "latency_ms": {
-      "mean_assessment_ms": 0.4236,
-      "p95_assessment_ms": 0.7917,
+      "mean_assessment_ms": 0.4048,
+      "p95_assessment_ms": 0.8322,
       "per_rule_mean_ms": {
-        "IQ-001": 0.2951,
-        "IQ-002": 0.002,
-        "IQ-003": 0.0175,
-        "IQ-004": 0.0036,
+        "IQ-001": 0.2866,
+        "IQ-002": 0.0024,
+        "IQ-003": 0.0164,
+        "IQ-004": 0.0031,
         "IQ-005": 0.0026,
-        "IQ-006": 0.0041,
-        "IQ-007": 0.002,
-        "IQ-008": 0.0054,
-        "IQ-009": 0.0084,
+        "IQ-006": 0.0047,
+        "IQ-007": 0.0017,
+        "IQ-008": 0.0047,
+        "IQ-009": 0.0071,
         "IQ-010": 0.0
       }
     },
@@ -493,18 +493,18 @@
     "corpus_file": "corpus.json",
     "corpus_size": 12,
     "latency_ms": {
-      "mean_assessment_ms": 0.6389,
-      "p95_assessment_ms": 0.9304,
+      "mean_assessment_ms": 0.4919,
+      "p95_assessment_ms": 0.7347,
       "per_rule_mean_ms": {
-        "IQ-001": 0.4474,
+        "IQ-001": 0.3554,
         "IQ-002": 0.0036,
-        "IQ-003": 0.0234,
-        "IQ-004": 0.0051,
-        "IQ-005": 0.0046,
-        "IQ-006": 0.0062,
-        "IQ-007": 0.0018,
-        "IQ-008": 0.0081,
-        "IQ-009": 0.0113,
+        "IQ-003": 0.0197,
+        "IQ-004": 0.0038,
+        "IQ-005": 0.0039,
+        "IQ-006": 0.0053,
+        "IQ-007": 0.0014,
+        "IQ-008": 0.0065,
+        "IQ-009": 0.0084,
         "IQ-010": 0.0
       }
     },

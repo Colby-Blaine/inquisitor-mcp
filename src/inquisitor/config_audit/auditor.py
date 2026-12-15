@@ -162,6 +162,10 @@ _INLINE_SECRET_ARG_RE = re.compile(
     r"^--?(token|api[-_]?key|password|passwd|secret|auth[-_]?token)=(.+)$",
     re.IGNORECASE,
 )
+_SEPARATE_SECRET_FLAG_RE = re.compile(
+    r"^--?(token|api[-_]?key|password|passwd|secret|auth[-_]?token)$",
+    re.IGNORECASE,
+)
 
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _SHELL_BINARIES = frozenset(
@@ -370,6 +374,44 @@ def _check_secret_value(
     return None
 
 
+def _strip_jsonc_comments(text: str) -> str:
+    """Strip // and /* */ comments outside JSON strings (supports VS Code JSONC configs)."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_str = False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def audit_mcp_config(path: Path) -> ConfigAuditReport:
     """Audit an MCP client deployment configuration file strictly offline."""
     if not path.exists() or not path.is_file():
@@ -381,7 +423,8 @@ def audit_mcp_config(path: Path) -> ConfigAuditReport:
         )
 
     try:
-        raw_obj = json.loads(path.read_text(encoding="utf-8"))
+        raw_text = path.read_text(encoding="utf-8")
+        raw_obj = json.loads(_strip_jsonc_comments(raw_text))
     except (OSError, json.JSONDecodeError) as exc:
         raise InvalidSnapshotError(f"Invalid JSON in MCP config {path}: {exc}") from exc
 
@@ -512,6 +555,18 @@ def audit_mcp_config(path: Path) -> ConfigAuditReport:
                     f"args[{idx}]",
                     arg_match.group(1),
                     arg_match.group(2),
+                )
+                if f is not None:
+                    findings.append(f)
+                continue
+            sep_match = _SEPARATE_SECRET_FLAG_RE.match(arg)
+            if sep_match and idx + 1 < len(args) and not args[idx + 1].startswith("-"):
+                f = _check_secret_value(
+                    server_name,
+                    f"servers.{server_name}.args[{idx + 1}]",
+                    f"args[{idx + 1}]",
+                    sep_match.group(1),
+                    args[idx + 1],
                 )
                 if f is not None:
                     findings.append(f)

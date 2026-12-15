@@ -291,12 +291,12 @@
             "text": "Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.inputSchema.properties.filter] String parameter 'filter' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-a3d0fd985a5a"
+            "inquisitorFindingId/v1": "IQ-002-b03ce38413b1"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-a3d0fd985a5a",
+            "finding_id": "IQ-002-b03ce38413b1",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
@@ -328,12 +328,12 @@
             "text": "Tool 'get_ticket_status' accepts an unconstrained string for sensitive-sink parameter 'query' [suspected_weakness / needs_review]. Evidence: [tools.get_ticket_status.inputSchema.properties.query] String parameter 'query' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-f71946cec258"
+            "inquisitorFindingId/v1": "IQ-002-c66518d639de"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-f71946cec258",
+            "finding_id": "IQ-002-c66518d639de",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
@@ -365,12 +365,12 @@
             "text": "Tool 'run_diagnostics_sql' accepts an unconstrained string for sensitive-sink parameter 'sql' [suspected_weakness / needs_review]. Evidence: [tools.run_diagnostics_sql.inputSchema.properties.sql] String parameter 'sql' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-eb2109d9fd68"
+            "inquisitorFindingId/v1": "IQ-002-95a21de52b66"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-eb2109d9fd68",
+            "finding_id": "IQ-002-95a21de52b66",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
