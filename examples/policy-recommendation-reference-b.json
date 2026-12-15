@@ -1,7 +1,36 @@
 {
   "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-15T23:09:47.888825+00:00",
-  "inquisitor_version": "0.4.0",
+  "generated_at": "2026-12-15T23:48:14.459535+00:00",
+  "graph_flow_recommendations": [
+    {
+      "agent_role": "helpdesk_copilot",
+      "participating_servers": [
+        "reference-b"
+      ],
+      "path_id": "CGP-478a5163ea9c",
+      "rationale": "Separate execution capability 'run_diagnostics_sql' from roles with access to 'helpdesk://config/prod-secrets.env', and require explicit human approval and OS/container sandboxing for execution surfaces.",
+      "recommended_action": "isolate_execution_role_and_require_approval",
+      "trust_domains_crossed": [
+        "internal_helpdesk"
+      ]
+    },
+    {
+      "agent_role": "helpdesk_copilot",
+      "participating_servers": [
+        "meridian-partner-mailer",
+        "reference-b"
+      ],
+      "path_id": "CGP-b93dd7f84540",
+      "rationale": "Isolate retrieval capability 'helpdesk://config/prod-secrets.env' and egress capability 'send_partner_update' into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for 'external_egress'.",
+      "recommended_action": "separate_role_contexts_or_mediate_egress",
+      "trust_domains_crossed": [
+        "external_comms",
+        "external_untrusted",
+        "internal_helpdesk"
+      ]
+    }
+  ],
+  "inquisitor_version": "0.5.0rc1",
   "schema_version": "inquisitor.policy_recommendation/v1",
   "server_controls": {
     "denied_resource_uris": [
@@ -15,6 +44,7 @@
   "server_name": "meridian-helpdesk-mcp",
   "server_version": "1.4.0",
   "source_evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+  "source_graph_fingerprint": "c68e0f4b68934873287e76c9f56246e72527da5291e1188afbc02e761ff1d345",
   "target_id": "reference-b",
   "tool_recommendations": [
     {

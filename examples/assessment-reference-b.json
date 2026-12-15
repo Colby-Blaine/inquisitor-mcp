@@ -18,7 +18,7 @@
         "listChanged": true
       }
     },
-    "collected_at": "2026-12-15T23:09:47.340658+00:00",
+    "collected_at": "2026-12-15T23:48:13.871132+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -842,12 +842,12 @@
     }
   ],
   "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-15T23:09:47.871770+00:00",
-  "inquisitor_version": "0.4.0",
+  "generated_at": "2026-12-15T23:48:14.433241+00:00",
+  "inquisitor_version": "0.5.0rc1",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 1.899,
+      "duration_ms": 1.888,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-001",
@@ -855,7 +855,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.065,
+      "duration_ms": 0.063,
       "finding_count": 5,
       "notes": null,
       "rule_id": "IQ-002",
@@ -863,7 +863,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.177,
+      "duration_ms": 0.207,
       "finding_count": 4,
       "notes": null,
       "rule_id": "IQ-003",
@@ -871,7 +871,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.031,
+      "duration_ms": 0.029,
       "finding_count": 3,
       "notes": null,
       "rule_id": "IQ-004",
@@ -879,7 +879,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.019,
+      "duration_ms": 0.021,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-005",
@@ -895,7 +895,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.014,
+      "duration_ms": 0.01,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-007",
@@ -903,7 +903,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.022,
+      "duration_ms": 0.023,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-008",
@@ -911,7 +911,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.011,
+      "duration_ms": 0.01,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-009",

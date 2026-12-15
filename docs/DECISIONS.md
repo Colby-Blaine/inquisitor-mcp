@@ -78,6 +78,24 @@ This document records significant technical and security decisions made during t
 - **Date:** 2026-12-15
 - **Status:** Accepted
 - **Decision:** Behavioral verification (`inquisitor verify-behavior`) refuses execution unless BOTH (a) the approved target manifest explicitly sets `allow_behavioral_verification: true` AND (b) the operator passes `--i-authorize-behavioral-testing` at invocation time. Probes are restricted to harmless schema-boundary inputs, error inspection, and mid-session `tools/list` drift comparison.
+
+## ADR-012: Fail-Closed Container Isolation & DNS-Resolution SSRF Guard (Phase VI)
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Introduce explicit `ExecutionProfile` (`offline`, `trusted_local`, `isolated_container`, `unsupported`) and raise `IsolationUnavailableError` whenever required container isolation (`podman`/`docker`) cannot be established—never falling back silently to an unrestricted subprocess. Validate resolved IPv4/IPv6/IPv4-mapped-IPv6 addresses, reject alternate numeric IP encodings, and disable ambient proxy environment variables (`trust_env=False`).
+- **Reversibility:** High.
+
+## ADR-013: Role- & Policy-Aware Capability Graphs Supplementing Flat Fleet Rules (Phase VIII)
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Model MCP fleets via versioned `inquisitor.capability_graph/v1` and `inquisitor.graph_diff/v1` contracts incorporating optional `DeploymentContext` (`agent_roles`, `server_trust_domains`, `resource_classifications`, `destination_policies`) rather than replacing flat fleet rules (`IQ-101`–`IQ-104`). Every path explicitly disclaims observed disclosure in favor of bounded potential reachability.
+- **Reversibility:** Medium (exported Draft 2020-12 JSON Schemas).
+
+## ADR-014: Out-of-Band Digest Authenticity, Scoped Expiring Suppressions, and 5-State Coverage Gates (Phase IX)
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Separate baseline representation integrity from authenticity by requiring an externally retained SHA-256 trust anchor (`--expected-digest`) plus monotonic `baseline_sequence` and `approval_digest`. Reject broad wildcard suppressions (`*`, `all`, `any`), preserve suppressed findings visibly as `suppressed_not_resolved`, and return distinct exit code `4` (`incomplete`) when mandatory assessment coverage is missing.
+- **Reversibility:** Medium (versioned `inquisitor.suppressions/v1`, `inquisitor.gate_result/v1`).
 - **Rationale:** Prevents accidental invocation of `tools/call` on production or read-only discovery targets while enabling deterministic verification of runtime schema enforcement and live rug-pull behavior on isolated test servers.
 - **Reversibility:** Foundational security invariant.
 

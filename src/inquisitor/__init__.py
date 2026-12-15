@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.4.0"
+__version__ = "0.5.0rc1"
 
 EVIDENCE_SCHEMA_VERSION = "inquisitor.evidence/v1"
 BASELINE_SCHEMA_VERSION = "inquisitor.baseline/v1"

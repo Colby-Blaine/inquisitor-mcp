@@ -1,0 +1,35 @@
+{
+  "actionable_findings_exceeding_threshold": 0,
+  "active_findings_count": 1,
+  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "baseline_authenticity": null,
+  "coverage_checks": [
+    {
+      "detail": "tools status=collected",
+      "requirement": "tools_surface_collected",
+      "satisfied": true
+    },
+    {
+      "detail": "protocol_version='2025-11-25'",
+      "requirement": "protocol_version_negotiated",
+      "satisfied": true
+    },
+    {
+      "detail": "transport_type=stdio",
+      "requirement": "transport_metadata_observed",
+      "satisfied": true
+    }
+  ],
+  "evaluated_at": "2026-12-15T23:48:14.453570+00:00",
+  "evidence_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
+  "exit_code": 0,
+  "expired_suppression_ids": [],
+  "indeterminate_findings_count": 0,
+  "inquisitor_version": "0.5.0rc1",
+  "reasons": [],
+  "regression_policy_passed": null,
+  "schema_version": "inquisitor.gate_result/v1",
+  "state": "passed",
+  "suppressed_findings": [],
+  "target_id": "reference-c"
+}

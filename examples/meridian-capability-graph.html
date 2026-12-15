@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"/>
+<title>INQUISITOR Composite Capability Graph</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px;
+         background: #f8fafc; color: #0f172a; }
+  h1, h2 { margin-top: 0; color: #0f172a; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+          padding: 16px 20px; margin-bottom: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .stat { background: #f1f5f9; border-radius: 6px; padding: 10px 14px; min-width: 130px; }
+  .stat strong { display: block; font-size: 1.25rem; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;
+           font-weight: 700; color: #fff; }
+  .sev-critical { background: #991b1b; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #2563eb; }
+  .sev-info { background: #475569; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px;
+           text-align: left; vertical-align: top; }
+  th { background: #f8fafc; }
+  .disclaimer { background: #fffbeb; border-left: 4px solid #d97706;
+                padding: 10px 14px; font-size: 0.88rem; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 0.85em; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>INQUISITOR -- Composite Capability Graph</h1>
+    <p>Schema: <code>inquisitor.capability_graph/v1</code> |
+       Fingerprint: <code>c68e0f4b68934873</code> |
+       Explicit Deployment Context: <strong>Yes</strong></p>
+    <div class="stats">
+      <div class="stat"><span>Servers</span><strong>2</strong></div>
+      <div class="stat"><span>Agent Roles</span><strong>1</strong></div>
+      <div class="stat"><span>Nodes / Edges</span>
+        <strong>14 / 18</strong></div>
+      <div class="stat"><span>Uncertain Edges</span>
+        <strong>1</strong></div>
+      <div class="stat"><span>Potential Paths</span>
+        <strong>2</strong></div>
+      <div class="stat"><span>Unknown Links</span>
+        <strong>0</strong></div>
+    </div>
+    <div class="disclaimer">
+      <strong>Epistemic Notice:</strong> Dashed edges denote heuristic/uncertain relationships.
+      Reported paths establish <em>potential capability reachability</em> under stated assumptions,
+      not confirmed data disclosure. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.
+    </div>
+  </div>
+
+  <section class='card'><h2>Composite Capability Regression Comparison</h2><p><strong>Summary:</strong> Detected 2 newly introduced composite capability path(s) and 0 resolved path(s) (highest significance: high).</p><p><strong>Baseline Fingerprint:</strong> <code>4af7ec73ecf9883b</code> &rarr; <strong>Current:</strong> <code>c68e0f4b68934873</code></p><ul><li><strong>HIGH</strong> [new_credential_to_execution_surface] (role: <code>helpdesk_copilot</code>): Newly introduced graph change (execution:run_diagnostics_sql, helpdesk://config/prod-secrets.env, helpdesk://config/prod-secrets.env, run_diagnostics_sql) creates potential path &#x27;Potential sensitive-data + execution combination for role &#x27;helpdesk_copilot&#x27;: helpdesk://config/prod-secrets.env + run_diagnostics_sql&#x27; across servers [&#x27;reference-b&#x27;] for agent role &#x27;helpdesk_copilot&#x27; (policy_status=unconstrained).</li><li><strong>HIGH</strong> [new_sensitive_source_to_external_egress] (role: <code>helpdesk_copilot</code>): Newly introduced graph change (helpdesk://config/prod-secrets.env, helpdesk://config/prod-secrets.env) creates potential path &#x27;Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: helpdesk://config/prod-secrets.env -&gt; send_partner_update -&gt; external_egress&#x27; across servers [&#x27;meridian-partner-mailer&#x27;, &#x27;reference-b&#x27;] for agent role &#x27;helpdesk_copilot&#x27; (policy_status=unconstrained).</li></ul></section>
+
+  <div class="card">
+    <h2>Capability Topology Diagram</h2>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 450" width="100%" role="img" aria-label="INQUISITOR Capability Graph" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker><marker id="arrow-risk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/></marker></defs>
+<text x="125" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Sources &amp; Resources</text>
+<text x="355" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">MCP Servers</text>
+<text x="585" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Tools</text>
+<text x="815" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Agent Roles</text>
+<text x="1045" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Destinations &amp; Exec</text>
+<path d="M 680 351 C 700 351, 700 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<path d="M 680 87 C 815 87, 815 87, 950 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>transmits_to_destination</title></path>
+<path d="M 220 87 C 470 87, 470 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<path d="M 450 153 C 470 153, 470 219, 490 219" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 450 153 C 470 153, 470 285, 490 285" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 680 285 C 700 285, 700 87, 720 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>accessible_to_role</title></path>
+<path d="M 680 87 C 700 87, 700 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<path d="M 450 153 C 470 153, 470 351, 490 351" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 680 351 C 815 351, 815 153, 950 153" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrow-risk)"><title>invokes_execution (uncertain)</title></path>
+<path d="M 260 153 C 240 153, 240 87, 220 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 220 153 C 470 153, 470 87, 720 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>accessible_to_role</title></path>
+<path d="M 680 153 C 700 153, 700 87, 720 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>accessible_to_role</title></path>
+<path d="M 450 153 C 470 153, 470 153, 490 153" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 680 219 C 700 219, 700 87, 720 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>accessible_to_role</title></path>
+<path d="M 450 87 C 470 87, 470 87, 490 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 260 153 C 240 153, 240 153, 220 153" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<g><rect x="950" y="64" width="190" height="46" rx="6" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/><text x="960" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">external_egress</text><text x="960" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">destination | external_un...</text><title>destination:external_egress (cls=public, conf=medium)</title></g>
+<g><rect x="950" y="130" width="190" height="46" rx="6" fill="#fdf2f8" stroke="#be185d" stroke-width="1.5"/><text x="960" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">execution:run_diagnos...</text><text x="960" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">execution_surface | inter...</text><title>exec:reference-b:run_diagnostics_sql (cls=unknown, conf=medium)</title></g>
+<g><rect x="30" y="64" width="190" height="46" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/><text x="40" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">helpdesk://config/pro...</text><text x="40" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">resource | internal_helpdesk</text><title>resource:reference-b:helpdesk://config/prod-secrets.env (cls=restricted, conf=medium)</title></g>
+<g><rect x="30" y="130" width="190" height="46" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/><text x="40" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">helpdesk://policies/s...</text><text x="40" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">resource | internal_helpdesk</text><title>resource:reference-b:helpdesk://policies/sla-matrix (cls=unknown, conf=low)</title></g>
+<g><rect x="720" y="64" width="190" height="46" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/><text x="730" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">helpdesk_copilot</text><text x="730" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">agent_role | agent_runtime</text><title>role:helpdesk_copilot (cls=unknown, conf=high)</title></g>
+<g><rect x="260" y="64" width="190" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="270" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">meridian-partner-mailer</text><text x="270" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">server | external_comms</text><title>server:meridian-partner-mailer (cls=unknown, conf=high)</title></g>
+<g><rect x="260" y="130" width="190" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="270" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">meridian-helpdesk-mcp</text><text x="270" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">server | internal_helpdesk</text><title>server:reference-b (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="64" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">send_partner_update</text><text x="500" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | external_comms</text><title>tool:meridian-partner-mailer:send_partner_update (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="130" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">delete_audit_records</text><text x="500" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | internal_helpdesk</text><title>tool:reference-b:delete_audit_records (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="196" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="215" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">get_ticket_status</text><text x="500" y="231" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | internal_helpdesk</text><title>tool:reference-b:get_ticket_status (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="262" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="281" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">list_queue_tickets</text><text x="500" y="297" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | internal_helpdesk</text><title>tool:reference-b:list_queue_tickets (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="328" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="347" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">run_diagnostics_sql</text><text x="500" y="363" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | internal_helpdesk</text><title>tool:reference-b:run_diagnostics_sql (cls=unknown, conf=high)</title></g>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2>Potential Composite Information-Flow Paths (2)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Path ID</th><th>Severity</th><th>Agent Role</th>
+          <th>Details &amp; Supporting Evidence</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>CGP-478a5163ea9c</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-data + execution combination for role &#x27;helpdesk_copilot&#x27;: helpdesk://config/prod-secrets.env + run_diagnostics_sql</strong><br/><small>Servers: reference-b | Policy: <code>unconstrained</code> | Confidence: low</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>reference-b/resource:helpdesk://config/prod-secrets.env</code> (lexical_heuristic): Resource URI &#x27;helpdesk://config/prod-secrets.env&#x27; (classification=restricted)</li><li><code>reference-b/tool:run_diagnostics_sql</code> (protocol_schema): Execute an arbitrary diagnostics SQL query against the helpdesk database.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes execution capability can accept data derived from sensitive retrieval outputs.</li><li>Resource sensitivity inferred from URI/metadata pattern; verify via deployment policy.</li></ul><strong>Remediation:</strong> Separate execution capability &#x27;run_diagnostics_sql&#x27; from roles with access to &#x27;helpdesk://config/prod-secrets.env&#x27;, and require explicit human approval and OS/container sandboxing for execution surfaces.</details></td></tr><tr><td><code>CGP-b93dd7f84540</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: helpdesk://config/prod-secrets.env -&gt; send_partner_update -&gt; external_egress</strong><br/><small>Servers: meridian-partner-mailer, reference-b | Policy: <code>unconstrained</code> | Confidence: high</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>reference-b/resource:helpdesk://config/prod-secrets.env</code> (lexical_heuristic): Resource URI &#x27;helpdesk://config/prod-secrets.env&#x27; (classification=restricted)</li><li><code>meridian-partner-mailer/tool:send_partner_update</code> (protocol_schema): Send an external notification email to an external partner address.</li><li><code>meridian-partner-mailer/tool:send_partner_update</code> (annotation_assertion): Tool &#x27;send_partner_update&#x27; exhibits external transmission semantics.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes the agent role can invoke both capabilities within the same session context.</li><li>Represents potential external transmission destination; actual network egress depends on server runtime and firewall policy.</li><li>Resource sensitivity inferred from URI/metadata pattern; verify via deployment policy.</li><li>Tool declares openWorldHint=true alongside transmission semantics.</li></ul><strong>Remediation:</strong> Isolate retrieval capability &#x27;helpdesk://config/prod-secrets.env&#x27; and egress capability &#x27;send_partner_update&#x27; into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for &#x27;external_egress&#x27;.</details></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Explicitly Unknown / Ambiguous Relationships (0)</h2>
+    <ul><li>None recorded.</li></ul>
+  </div>
+</body>
+</html>

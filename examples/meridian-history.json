@@ -1,7 +1,7 @@
 {
   "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-15T23:09:47.890764+00:00",
-  "inquisitor_version": "0.4.0",
+  "generated_at": "2026-12-15T23:48:14.461385+00:00",
+  "inquisitor_version": "0.5.0rc1",
   "point_count": 3,
   "points": [
     {

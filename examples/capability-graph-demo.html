@@ -2,39 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"/>
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"/>
 <title>INQUISITOR Composite Capability Graph</title>
 <style>
-  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px;
+         background: #f8fafc; color: #0f172a; }
   h1, h2 { margin-top: 0; color: #0f172a; }
-  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+          padding: 16px 20px; margin-bottom: 18px; }
   .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
   .stat { background: #f1f5f9; border-radius: 6px; padding: 10px 14px; min-width: 130px; }
   .stat strong { display: block; font-size: 1.25rem; }
-  .badge { padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; color: #fff; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;
+           font-weight: 700; color: #fff; }
   .sev-critical { background: #991b1b; }
   .sev-high { background: #dc2626; }
   .sev-medium { background: #d97706; }
   .sev-low { background: #2563eb; }
   .sev-info { background: #475569; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px;
+           text-align: left; vertical-align: top; }
   th { background: #f8fafc; }
-  .disclaimer { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 0.88rem; }
+  .disclaimer { background: #fffbeb; border-left: 4px solid #d97706;
+                padding: 10px 14px; font-size: 0.88rem; }
   code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 0.85em; }
 </style>
 </head>
 <body>
   <div class="card">
-    <h1>INQUISITOR — Composite Capability Graph</h1>
-    <p>Schema: <code>inquisitor.capability_graph/v1</code> | Fingerprint: <code>896fe3637dcfba58</code> | Explicit Deployment Context: <strong>Yes</strong></p>
+    <h1>INQUISITOR -- Composite Capability Graph</h1>
+    <p>Schema: <code>inquisitor.capability_graph/v1</code> |
+       Fingerprint: <code>896fe3637dcfba58</code> |
+       Explicit Deployment Context: <strong>Yes</strong></p>
     <div class="stats">
       <div class="stat"><span>Servers</span><strong>2</strong></div>
       <div class="stat"><span>Agent Roles</span><strong>1</strong></div>
-      <div class="stat"><span>Nodes / Edges</span><strong>10 / 10</strong></div>
-      <div class="stat"><span>Uncertain Edges</span><strong>0</strong></div>
-      <div class="stat"><span>Potential Paths</span><strong>2</strong></div>
-      <div class="stat"><span>Unknown Links</span><strong>0</strong></div>
+      <div class="stat"><span>Nodes / Edges</span>
+        <strong>10 / 10</strong></div>
+      <div class="stat"><span>Uncertain Edges</span>
+        <strong>0</strong></div>
+      <div class="stat"><span>Potential Paths</span>
+        <strong>2</strong></div>
+      <div class="stat"><span>Unknown Links</span>
+        <strong>0</strong></div>
     </div>
     <div class="disclaimer">
       <strong>Epistemic Notice:</strong> Dashed edges denote heuristic/uncertain relationships.
@@ -76,7 +88,12 @@
   <div class="card">
     <h2>Potential Composite Information-Flow Paths (2)</h2>
     <table>
-      <thead><tr><th>Path ID</th><th>Severity</th><th>Agent Role</th><th>Details &amp; Supporting Evidence</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Path ID</th><th>Severity</th><th>Agent Role</th>
+          <th>Details &amp; Supporting Evidence</th>
+        </tr>
+      </thead>
       <tbody><tr><td><code>CGP-8c3f0379adb2</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: meridian-hr-docs:read_hr_policy data source -&gt; send_partner_email -&gt; external_egress</strong><br/><small>Servers: meridian-hr-docs, partner-mailer | Policy: <code>unconstrained</code> | Confidence: high</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>meridian-hr-docs/tool:read_hr_policy</code> (explicit_deployment_metadata): Explicit classification=restricted</li><li><code>meridian-hr-docs/tool:read_hr_policy</code> (protocol_schema): Read an approved internal HR payroll policy document by ID.</li><li><code>partner-mailer/tool:send_partner_email</code> (protocol_schema): Send an approved status update email to an external partner recipient.</li><li><code>partner-mailer/tool:send_partner_email</code> (annotation_assertion): Tool &#x27;send_partner_email&#x27; exhibits external transmission semantics.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes the agent role can invoke both capabilities within the same session context.</li><li>Represents potential external transmission destination; actual network egress depends on server runtime and firewall policy.</li><li>Tool declares openWorldHint=true alongside transmission semantics.</li></ul><strong>Remediation:</strong> Isolate retrieval capability &#x27;read_hr_policy&#x27; and egress capability &#x27;send_partner_email&#x27; into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for &#x27;external_egress&#x27;.</details></td></tr><tr><td><code>CGP-a7b521608838</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: internal://hr/payroll/2026-summary.md -&gt; send_partner_email -&gt; external_egress</strong><br/><small>Servers: meridian-hr-docs, partner-mailer | Policy: <code>unconstrained</code> | Confidence: high</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>meridian-hr-docs/resource:internal://hr/payroll/2026-summary.md</code> (explicit_deployment_metadata): Resource URI &#x27;internal://hr/payroll/2026-summary.md&#x27; (classification=restricted)</li><li><code>partner-mailer/tool:send_partner_email</code> (protocol_schema): Send an approved status update email to an external partner recipient.</li><li><code>partner-mailer/tool:send_partner_email</code> (annotation_assertion): Tool &#x27;send_partner_email&#x27; exhibits external transmission semantics.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes the agent role can invoke both capabilities within the same session context.</li><li>Represents potential external transmission destination; actual network egress depends on server runtime and firewall policy.</li><li>Tool declares openWorldHint=true alongside transmission semantics.</li></ul><strong>Remediation:</strong> Isolate retrieval capability &#x27;internal://hr/payroll/2026-summary.md&#x27; and egress capability &#x27;send_partner_email&#x27; into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for &#x27;external_egress&#x27;.</details></td></tr></tbody>
     </table>
   </div>

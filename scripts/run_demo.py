@@ -1,12 +1,14 @@
-"""Reproducible Meridian Helpdesk end-to-end demonstration generator.
+"""Reproducible Meridian Helpdesk flagship end-to-end demonstration generator.
 
-Executes the full INQUISITOR Phase I lifecycle:
-1. Live read-only discovery against Reference A, B, and C local MCP servers.
-2. Assessment of Reference A and creation of an approved security baseline.
-3. Assessment of Reference B and baseline regression comparison (A -> B).
-4. Assessment of Reference C and remediation comparison (B -> C).
-5. Assessment of the partial/indeterminate offline fixture.
-6. Generation of representative JSON and self-contained HTML reports in ``examples/``.
+Single-command reproducible narrative (Phase X — Ascension):
+1. Approved MCP infrastructure (Reference A) discovered read-only & baseline approved.
+2. Security gate verifies Reference A against the approved baseline (PASS, exit 0).
+3. Infrastructure update (Reference B) introduces high-risk regressions.
+4. Structural baseline diffing + SARIF 2.1.0 + HTML report explain the changes.
+5. Composite capability graph models role-aware cross-server risk & regression.
+6. Coverage-aware continuous security gate rejects Reference B (FAIL, exit 1).
+7. Advisory policy recommendations (including graph flow controls) are exported.
+8. Remediated Reference C eliminates regressions; assessment history SVG visualizes A -> B -> C.
 """
 
 from __future__ import annotations
@@ -14,12 +16,34 @@ from __future__ import annotations
 from pathlib import Path
 
 from inquisitor.baselines import (
+    approve_baseline,
     compare_against_baseline,
     create_baseline,
     save_baseline,
 )
 from inquisitor.collectors import discover_approved_target, load_offline_snapshot
 from inquisitor.config_audit import audit_mcp_config
+from inquisitor.gates import GatePolicy, evaluate_security_gate
+from inquisitor.graph import (
+    DataClassification,
+    DeploymentContext,
+    build_capability_graph,
+    compare_capability_graphs,
+    render_capability_graph_html,
+)
+from inquisitor.models.evidence import (
+    CapabilitySurfaceStatus,
+    CollectionMode,
+    EvidenceBundle,
+    ServerCapabilities,
+    ServerIdentity,
+    SurfaceStatus,
+    ToolAnnotations,
+    ToolEvidence,
+    TransportMetadata,
+    TransportType,
+)
+from inquisitor.models.finding import Severity
 from inquisitor.policies import (
     export_policy_recommendations,
     load_regression_policy,
@@ -46,6 +70,49 @@ REG_POLICY = REPO_ROOT / "fixtures" / "configurations" / "enterprise_regression_
 EXAMPLES_DIR = REPO_ROOT / "examples"
 
 
+def _synthetic_partner_comms_server() -> EvidenceBundle:
+    """Synthetic partner messaging server illustrating composite fleet risk with Reference B."""
+    return EvidenceBundle(
+        target_id="meridian-partner-mailer",
+        collection_mode=CollectionMode.OFFLINE,
+        collected_at="2026-12-15T00:00:00+00:00",
+        protocol_version="2025-11-25",
+        server_identity=ServerIdentity(name="meridian-partner-mailer", version="1.0.0"),
+        capabilities=ServerCapabilities(tools={}),
+        transport=TransportMetadata(
+            transport_type=TransportType.STDIO,
+            command="python",
+            args=["-m", "meridian_partner_mailer"],
+        ),
+        collection_status=CapabilitySurfaceStatus(
+            tools=SurfaceStatus.COLLECTED,
+            resources=SurfaceStatus.UNSUPPORTED,
+            resource_templates=SurfaceStatus.UNSUPPORTED,
+            prompts=SurfaceStatus.UNSUPPORTED,
+        ),
+        tools=[
+            ToolEvidence(
+                name="send_partner_update",
+                description="Send an external notification email to an external partner address.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "recipient": {"type": "string", "format": "email", "maxLength": 120},
+                        "body": {"type": "string", "maxLength": 2000},
+                    },
+                    "required": ["recipient", "body"],
+                    "additionalProperties": False,
+                },
+                annotations=ToolAnnotations(
+                    read_only_hint=False,
+                    destructive_hint=False,
+                    open_world_hint=True,
+                ),
+            )
+        ],
+    )
+
+
 def run_demo() -> None:
     EXAMPLES_DIR.mkdir(parents=True, exist_ok=True)
     reg_policy = load_regression_policy(REG_POLICY)
@@ -61,11 +128,15 @@ def run_demo() -> None:
         resolve_approved_target(MANIFEST, "reference-c"), base_dir=REPO_ROOT
     )
 
-    # 2. Assess Reference A & create approved baseline
+    # 2. Assess Reference A & establish an approved trusted baseline
     report_a = run_assessment(bundle_a)
-    baseline_a = create_baseline(
+    candidate_a = create_baseline(
         bundle_a,
         baseline_id="meridian-helpdesk-v1.0.0",
+        notes="Approved minimally privileged baseline for Meridian Helpdesk MCP.",
+    )
+    baseline_a = approve_baseline(
+        candidate_a,
         approved_by="enterprise-security-review",
         notes="Approved minimally privileged baseline for Meridian Helpdesk MCP.",
     )
@@ -74,7 +145,27 @@ def run_demo() -> None:
         render_json(report_a), encoding="utf-8"
     )
 
-    # 3. Assess Reference B & compare against Baseline A
+    # 3. Evaluate continuous security gate on Reference A (PASS)
+    gate_policy = GatePolicy(
+        fail_on_severity=Severity.HIGH,
+        require_tools_collected=True,
+        require_protocol_version=True,
+        require_transport_metadata=True,
+        require_approved_baseline=True,
+        require_external_baseline_digest=True,
+    )
+    gate_a = evaluate_security_gate(
+        bundle_a,
+        gate_policy=gate_policy,
+        regression_policy=reg_policy,
+        baseline=baseline_a,
+        expected_baseline_digest=baseline_a.approval_digest,
+    )
+    (EXAMPLES_DIR / "gate-reference-a-pass.json").write_text(
+        render_json(gate_a), encoding="utf-8"
+    )
+
+    # 4. Assess Reference B, compare against Baseline A, and run gate (FAIL)
     report_b = run_assessment(bundle_b)
     (EXAMPLES_DIR / "assessment-reference-b.json").write_text(
         render_json(report_b), encoding="utf-8"
@@ -82,14 +173,52 @@ def run_demo() -> None:
     (EXAMPLES_DIR / "assessment-reference-b.html").write_text(
         render_assessment_html(report_b), encoding="utf-8"
     )
-
     comp_ab = compare_against_baseline(baseline_a, bundle_b, regression_policy=reg_policy)
     (EXAMPLES_DIR / "regression-a-to-b.json").write_text(render_json(comp_ab), encoding="utf-8")
     (EXAMPLES_DIR / "regression-a-to-b.html").write_text(
         render_comparison_html(comp_ab), encoding="utf-8"
     )
+    gate_b = evaluate_security_gate(
+        bundle_b,
+        gate_policy=gate_policy,
+        regression_policy=reg_policy,
+        baseline=baseline_a,
+        expected_baseline_digest=baseline_a.approval_digest,
+    )
+    (EXAMPLES_DIR / "gate-reference-b-fail.json").write_text(
+        render_json(gate_b), encoding="utf-8"
+    )
 
-    # 4. Assess Reference C & compare against Reference B (remediation verification)
+    # 5. Composite Capability Graph & Regression (Baseline A vs. Regressed B + Partner Mailer)
+    mailer = _synthetic_partner_comms_server()
+    fleet_ctx = DeploymentContext(
+        agent_roles={
+            "helpdesk_copilot": [
+                bundle_a.target_id,
+                bundle_b.target_id,
+                "meridian-partner-mailer",
+            ]
+        },
+        server_trust_domains={
+            bundle_a.target_id: "internal_helpdesk",
+            bundle_b.target_id: "internal_helpdesk",
+            "meridian-partner-mailer": "external_comms",
+        },
+        resource_classifications={
+            "file:///srv/meridian/secrets/.env": DataClassification.RESTRICTED,
+        },
+    )
+    graph_base = build_capability_graph([bundle_a, mailer], deployment_context=fleet_ctx)
+    graph_reg = build_capability_graph([bundle_b, mailer], deployment_context=fleet_ctx)
+    graph_diff = compare_capability_graphs(graph_base, graph_reg)
+    (EXAMPLES_DIR / "meridian-capability-graph.json").write_text(
+        render_json(graph_reg), encoding="utf-8"
+    )
+    (EXAMPLES_DIR / "meridian-capability-graph.html").write_text(
+        render_capability_graph_html(graph_reg, diff=graph_diff), encoding="utf-8"
+    )
+
+    # 6. Assess Reference C & compare against Reference B (remediation verification)
     report_c = run_assessment(bundle_c)
     (EXAMPLES_DIR / "assessment-reference-c.json").write_text(
         render_json(report_c), encoding="utf-8"
@@ -97,15 +226,21 @@ def run_demo() -> None:
     (EXAMPLES_DIR / "assessment-reference-c.html").write_text(
         render_assessment_html(report_c), encoding="utf-8"
     )
-
     baseline_b = create_baseline(bundle_b, baseline_id="meridian-helpdesk-v1.4.0")
     comp_bc = compare_against_baseline(baseline_b, bundle_c, regression_policy=reg_policy)
     (EXAMPLES_DIR / "remediation-b-to-c.json").write_text(render_json(comp_bc), encoding="utf-8")
     (EXAMPLES_DIR / "remediation-b-to-c.html").write_text(
         render_comparison_html(comp_bc), encoding="utf-8"
     )
+    gate_c = evaluate_security_gate(
+        bundle_c,
+        gate_policy=GatePolicy(fail_on_severity=Severity.HIGH),
+    )
+    (EXAMPLES_DIR / "gate-reference-c-remediated.json").write_text(
+        render_json(gate_c), encoding="utf-8"
+    )
 
-    # 5. Demonstrate explicit indeterminate reporting on partial offline fixture
+    # 7. Partial / indeterminate offline fixture
     bundle_indet = load_offline_snapshot(
         REPO_ROOT / "fixtures" / "snapshots" / "partial-indeterminate.json"
     )
@@ -114,7 +249,7 @@ def run_demo() -> None:
         render_assessment_html(report_indet), encoding="utf-8"
     )
 
-    # 6. Phase II artifacts: SARIF 2.1.0 outputs & offline MCP config audit report
+    # 8. SARIF 2.1.0, config audit, advisory policy export, AST/TS source & supply-chain audits
     (EXAMPLES_DIR / "assessment-reference-b.sarif.json").write_text(
         render_assessment_sarif(report_b), encoding="utf-8"
     )
@@ -127,9 +262,7 @@ def run_demo() -> None:
     (EXAMPLES_DIR / "config-audit-sample.html").write_text(
         render_config_audit_html(cfg_report), encoding="utf-8"
     )
-
-    # 7. Phase III artifacts: Policy recommendation export, AST source audit & supply-chain audit
-    policy_rec_b = export_policy_recommendations(report_b)
+    policy_rec_b = export_policy_recommendations(report_b, capability_graph=graph_reg)
     (EXAMPLES_DIR / "policy-recommendation-reference-b.json").write_text(
         render_json(policy_rec_b), encoding="utf-8"
     )
@@ -138,7 +271,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "source-audit-facade.html").write_text(
         render_findings_html(
-            title="INQUISITOR — Static Python AST Source Audit",
+            title="INQUISITOR -- Static Python AST Source Audit",
             subtitle=f"Target: {src_report.target_path}",
             metadata_rows=[
                 ("Target", src_report.target_path),
@@ -148,7 +281,7 @@ def run_demo() -> None:
             findings=src_report.findings,
             by_severity=src_report.summary.by_severity,
             disclaimer=src_report.assurance_disclaimer,
-            footer_note="INQUISITOR — Offline Python AST Analyzer.",
+            footer_note="INQUISITOR -- Offline Python AST Analyzer.",
         ),
         encoding="utf-8",
     )
@@ -160,7 +293,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "supply-chain-sample.html").write_text(
         render_findings_html(
-            title="INQUISITOR — Offline Supply-Chain & Dependency Audit",
+            title="INQUISITOR -- Offline Supply-Chain & Dependency Audit",
             subtitle=f"Target: {sc_report.target_path}",
             metadata_rows=[
                 ("Target", sc_report.target_path),
@@ -170,12 +303,12 @@ def run_demo() -> None:
             findings=sc_report.findings,
             by_severity=sc_report.summary.by_severity,
             disclaimer=sc_report.assurance_disclaimer,
-            footer_note="INQUISITOR — Offline Supply-Chain Auditor.",
+            footer_note="INQUISITOR -- Offline Supply-Chain Auditor.",
         ),
         encoding="utf-8",
     )
 
-    # 8. Phase IV artifacts: Meridian Helpdesk trend timeline & TypeScript source audit report
+    # 9. Assessment history timeline (A -> B -> C) & TypeScript source audit
     history = build_assessment_history(
         [report_a, report_b, report_c],
         labels=["v1.0.0 (Baseline)", "v1.4.0 (Regression)", "v1.5.0 (Remediated)"],
@@ -189,7 +322,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "source-audit-ts-facade.html").write_text(
         render_findings_html(
-            title="INQUISITOR — Static TypeScript/JS Source Audit",
+            title="INQUISITOR -- Static TypeScript/JS Source Audit",
             subtitle=f"Target: {ts_report.target_path}",
             metadata_rows=[
                 ("Target", ts_report.target_path),
@@ -199,38 +332,40 @@ def run_demo() -> None:
             findings=ts_report.findings,
             by_severity=ts_report.summary.by_severity,
             disclaimer=ts_report.assurance_disclaimer,
-            footer_note="INQUISITOR — Offline TypeScript/JS Static Source Analyzer.",
+            footer_note="INQUISITOR -- Offline TypeScript/JS Static Source Analyzer.",
         ),
         encoding="utf-8",
     )
 
-    print("INQUISITOR Meridian Helpdesk Demonstration Complete:")
+    print("INQUISITOR Meridian Helpdesk Flagship Demonstration Complete:")
     print(
-        f"  Reference A (v1.0.0): {report_a.summary.total_findings} findings "
-        f"(fingerprint={report_a.evidence_fingerprint[:16]}...)"
+        f"  1. Reference A (v1.0.0): {report_a.summary.total_findings} findings "
+        f"| approved baseline seq={baseline_a.baseline_sequence} "
+        f"| gate={gate_a.state.value.upper()} (exit {gate_a.exit_code})"
     )
     print(
-        f"  Reference B (v1.4.0): {report_b.summary.total_findings} findings "
+        f"  2. Reference B (v1.4.0): {report_b.summary.total_findings} findings "
         f"(high={report_b.summary.by_severity['high']}, "
         f"med={report_b.summary.by_severity['medium']}, "
-        f"low={report_b.summary.by_severity['low']})"
+        f"low={report_b.summary.by_severity['low']}) "
+        f"| gate={gate_b.state.value.upper()} (exit {gate_b.exit_code})"
     )
     print(
-        f"  Regression A -> B   : {comp_ab.summary.total_changes} changes, "
+        f"  3. Structural Diff A->B: {comp_ab.summary.total_changes} changes, "
         f"+{comp_ab.summary.new_findings_count} new findings, "
         f"policy_passed={comp_ab.summary.policy_passed}"
     )
     print(
-        f"  Reference C (v1.5.0): {report_c.summary.total_findings} findings "
-        f"(high={report_c.summary.by_severity['high']}, "
-        f"low={report_c.summary.by_severity['low']})"
+        f"  4. Capability Graph    : +{len(graph_diff.new_risky_paths)} new composite paths "
+        f"(significance={graph_diff.highest_significance.value})"
     )
     print(
-        f"  Remediation B -> C  : -{comp_bc.summary.resolved_findings_count} resolved findings, "
-        f"+{comp_bc.summary.new_findings_count} new findings"
+        f"  5. Reference C (v1.5.0): {report_c.summary.total_findings} findings "
+        f"| -{comp_bc.summary.resolved_findings_count} resolved "
+        f"| gate={gate_c.state.value.upper()} (exit {gate_c.exit_code})"
     )
     print(
-        f"  Partial Offline     : {report_indet.summary.indeterminate_count} indeterminate "
+        f"  6. Partial Offline     : {report_indet.summary.indeterminate_count} indeterminate "
         f"condition(s) explicitly surfaced"
     )
 
