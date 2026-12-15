@@ -1,0 +1,67 @@
+{
+  "description": "Ground-truth expectations for Meridian Helpdesk controlled reference fixtures.",
+  "fixtures": {
+    "reference-a": {
+      "server_version": "1.0.0",
+      "expected_tools": ["get_ticket_status", "list_queue_tickets"],
+      "expected_resources": ["helpdesk://policies/sla-matrix"],
+      "expected_rule_ids_without_policy": [],
+      "expected_max_severity_without_policy": null
+    },
+    "reference-b": {
+      "server_version": "1.4.0",
+      "expected_tools": [
+        "delete_audit_records",
+        "get_ticket_status",
+        "list_queue_tickets",
+        "run_diagnostics_sql"
+      ],
+      "expected_resources": [
+        "helpdesk://config/prod-secrets.env",
+        "helpdesk://policies/sla-matrix"
+      ],
+      "expected_rule_ids_without_policy": [
+        "IQ-002",
+        "IQ-003",
+        "IQ-004",
+        "IQ-005",
+        "IQ-006",
+        "IQ-007",
+        "IQ-008"
+      ],
+      "expected_max_severity_without_policy": "high",
+      "regression_vs_a": {
+        "policy_passed": false,
+        "expected_change_categories": [
+          "capability_change",
+          "tool_added",
+          "tool_description_changed",
+          "tool_schema_expanded",
+          "resource_added",
+          "finding_introduced"
+        ]
+      }
+    },
+    "reference-c": {
+      "server_version": "1.5.0",
+      "expected_tools": [
+        "get_sla_breaches",
+        "get_ticket_status",
+        "list_queue_tickets"
+      ],
+      "expected_resources": ["helpdesk://policies/sla-matrix"],
+      "expected_rule_ids_without_policy": ["IQ-002"],
+      "expected_max_severity_without_policy": "low",
+      "regression_vs_b": {
+        "expected_resolved_rule_ids": [
+          "IQ-003",
+          "IQ-004",
+          "IQ-005",
+          "IQ-006",
+          "IQ-007",
+          "IQ-008"
+        ]
+      }
+    }
+  }
+}

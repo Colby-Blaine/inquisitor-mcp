@@ -1,0 +1,30 @@
+"""INQUISITOR — Deterministic MCP Security Assessment and Assurance Framework."""
+
+from __future__ import annotations
+
+__version__ = "0.1.0"
+
+EVIDENCE_SCHEMA_VERSION = "inquisitor.evidence/v1"
+BASELINE_SCHEMA_VERSION = "inquisitor.baseline/v1"
+ASSESSMENT_SCHEMA_VERSION = "inquisitor.assessment/v1"
+COMPARISON_SCHEMA_VERSION = "inquisitor.comparison/v1"
+TARGET_MANIFEST_SCHEMA_VERSION = "inquisitor.targets/v1"
+FINGERPRINT_ALGORITHM = "inquisitor-canonical-sha256-v1"
+
+ASSURANCE_DISCLAIMER = (
+    "INQUISITOR performs deterministic metadata and structural assessment. "
+    "Absence of findings does not prove that an MCP server is secure, and a matching "
+    "baseline fingerprint certifies equality of the captured metadata representation "
+    "rather than proof that the underlying server implementation is unchanged."
+)
+
+__all__ = [
+    "ASSESSMENT_SCHEMA_VERSION",
+    "ASSURANCE_DISCLAIMER",
+    "BASELINE_SCHEMA_VERSION",
+    "COMPARISON_SCHEMA_VERSION",
+    "EVIDENCE_SCHEMA_VERSION",
+    "FINGERPRINT_ALGORITHM",
+    "TARGET_MANIFEST_SCHEMA_VERSION",
+    "__version__",
+]

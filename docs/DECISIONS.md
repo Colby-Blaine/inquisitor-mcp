@@ -1,0 +1,61 @@
+# INQUISITOR — Architectural Decision Records (ADRs)
+
+This document records significant technical and security decisions made during the development of INQUISITOR, along with their rationale, alternatives considered, and reversibility.
+
+---
+
+## ADR-001: Python 3.12+ with Minimal Runtime Dependencies
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Implement INQUISITOR in Python 3.12+ using a `src/` layout, with runtime dependencies limited to `pydantic`, `jsonschema`, and the official `mcp` Python SDK. Use standard library `argparse`, `html`, `hashlib`, `json`, and `pathlib` for CLI, reporting, and fingerprinting.
+- **Rationale:** Minimizes supply chain exposure, speeds up installation on Windows/Linux/macOS, guarantees predictable deterministic behavior, and leverages the official MCP SDK for protocol-accurate discovery without re-implementing JSON-RPC framing.
+- **Reversibility:** High. CLI can later adopt `typer`/`rich` if interactive UX demands grow, without affecting core models or rule engines.
+
+## ADR-002: Apache License 2.0
+- **Date:** 2026-12-15
+- **Status:** Accepted (pending human confirmation before public release)
+- **Decision:** License the project under Apache License 2.0.
+- **Rationale:** Standard permissive license for enterprise open-source security tooling (aligned with peers such as Snyk Agent Scan and Cisco MCP Scanner), provides explicit patent grant protection, and is compatible with MIT-licensed dependencies.
+- **Reversibility:** High prior to public publication.
+
+## ADR-003: Zero-LLM Deterministic Core Engine
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** All Phase I security rules, baseline generation, schema diffing, and reporting execute 100% locally and deterministically without LLM calls, GPUs, or external APIs.
+- **Rationale:** Reproducibility and auditability are foundational for security regression gates. Non-deterministic model judgments complicate CI gating and inflate false confidence. Optional model-assisted interpretation may be added in a future phase strictly as an opt-in layer that never mutates deterministic findings.
+- **Reversibility:** Foundational invariant.
+
+## ADR-004: Explicit Four-State Epistemic Classification
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Every `Finding` explicitly carries both an `epistemic_class` (`confirmed_violation`, `suspected_weakness`, `informational`, `indeterminate`) and a `verification_status` (`verified`, `needs_review`, `indeterminate`), independent of `severity` and `confidence`.
+- **Rationale:** Directly observable protocol/schema violations (e.g., invalid JSON Schema, embedded AWS key, unencrypted remote HTTP) must not be conflated with heuristic risks (e.g., unconstrained string input) or unverifiable gaps (e.g., missing auth metadata in an offline snapshot).
+- **Reversibility:** Medium (part of versioned `inquisitor.assessment/v1` schema).
+
+## ADR-005: Canonical JSON + SHA-256 Fingerprinting Excluding Volatile Metadata
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Compute deterministic SHA-256 fingerprints over canonical JSON (`sort_keys=True`, compact separators, ASCII-escaped) of normalized server identity, protocol version, capabilities, sorted tools, sorted resources/templates, and sorted prompts — explicitly excluding volatile capture timestamps and local file paths.
+- **Rationale:** Ensures two captures of the exact same server surface produce identical hashes regardless of JSON key ordering or list ordering returned by the server, eliminating noisy diffs while preserving every security-relevant semantic difference.
+- **Reversibility:** Medium (versioned via `fingerprint_algorithm: "inquisitor-canonical-sha256-v1"`).
+
+## ADR-006: Approved Target Manifest Required for Local Discovery
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** `inquisitor discover --target <id>` resolves targets exclusively from an explicitly supplied or project-default approved target manifest JSON file (`approved_targets.json`), launches processes with `shell=False` and a minimal allowlisted environment dictionary, enforces RPC timeouts, and never invokes `tools/call`.
+- **Rationale:** Launching an arbitrary stdio MCP server is equivalent to arbitrary local code execution. Requiring an explicit allowlist prevents accidental execution of untrusted servers while enabling reproducible local discovery against controlled reference servers.
+- **Reversibility:** High.
+
+## ADR-007: Self-Contained, Zero-JavaScript HTML Reports with Strict Escaping and CSP
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Generate single-file HTML assessment and comparison reports using inline CSS, zero external CDN dependencies, zero JavaScript, a strict `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none';">`, and strict `html.escape(..., quote=True)` on all dynamic values.
+- **Rationale:** Assessed MCP metadata is untrusted and frequently contains adversarial payloads. Eliminating JavaScript and external network loads prevents XSS and data exfiltration when security analysts open reports locally.
+- **Reversibility:** High.
+
+## ADR-008: Versioned Data Contracts for External Governance Interoperability
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Decision:** Version all serialized JSON artifacts (`inquisitor.evidence/v1`, `inquisitor.baseline/v1`, `inquisitor.assessment/v1`, `inquisitor.comparison/v1`) and keep zero code or runtime coupling to external authorization engines.
+- **Rationale:** Satisfies strict project independence while enabling future downstream policy export or runtime authorization integration cleanly via stable JSON contracts.
+- **Reversibility:** Foundational invariant.

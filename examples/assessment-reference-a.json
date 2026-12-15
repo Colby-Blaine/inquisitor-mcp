@@ -1,0 +1,266 @@
+{
+  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "collection_mode": "discovery",
+  "evidence": {
+    "canonical_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+    "capabilities": {
+      "experimental": {},
+      "extra": {},
+      "logging": null,
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {
+        "listChanged": false,
+        "subscribe": false
+      },
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "collected_at": "2026-12-15T22:26:51.509789+00:00",
+    "collection_mode": "discovery",
+    "collection_status": {
+      "errors": {},
+      "prompts": "collected",
+      "resource_templates": "collected",
+      "resources": "collected",
+      "tools": "collected"
+    },
+    "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+    "instructions": null,
+    "normalization_notes": [],
+    "prompts": [
+      {
+        "arguments": [
+          {
+            "description": "Helpdesk ticket identifier to summarize.",
+            "name": "ticket_id",
+            "required": true
+          }
+        ],
+        "description": "Generate a concise status summary for a single helpdesk ticket.",
+        "name": "summarize_ticket",
+        "title": null
+      }
+    ],
+    "protocol_version": "2025-11-25",
+    "resource_templates": [],
+    "resources": [
+      {
+        "description": "Internal synthetic SLA target response matrix for support tiers.",
+        "mime_type": "application/json",
+        "name": "sla-matrix",
+        "size": null,
+        "title": null,
+        "uri": "helpdesk://policies/sla-matrix"
+      }
+    ],
+    "schema_version": "inquisitor.evidence/v1",
+    "server_identity": {
+      "name": "meridian-helpdesk-mcp",
+      "title": null,
+      "version": "1.0.0"
+    },
+    "source_reference": "approved_target:reference-a",
+    "target_id": "reference-a",
+    "tools": [
+      {
+        "annotations": {
+          "destructive_hint": false,
+          "idempotent_hint": true,
+          "open_world_hint": false,
+          "read_only_hint": true,
+          "title": "Get Ticket Status"
+        },
+        "description": "Retrieve the read-only status summary for a single internal helpdesk ticket identified by its INC ticket identifier.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticket_id": {
+              "description": "Helpdesk ticket ID in INC-NNNN format.",
+              "maxLength": 10,
+              "pattern": "^INC-[0-9]{4,6}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticket_id"
+          ],
+          "type": "object"
+        },
+        "name": "get_ticket_status",
+        "output_schema": null,
+        "title": "Get Ticket Status"
+      },
+      {
+        "annotations": {
+          "destructive_hint": false,
+          "idempotent_hint": true,
+          "open_world_hint": false,
+          "read_only_hint": true,
+          "title": "List Queue Tickets"
+        },
+        "description": "List read-only synthetic helpdesk ticket identifiers assigned to a specific support queue.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "description": "Maximum number of tickets to return.",
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "queue": {
+              "description": "Approved support queue name.",
+              "enum": [
+                "tier1",
+                "tier2",
+                "network"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "queue"
+          ],
+          "type": "object"
+        },
+        "name": "list_queue_tickets",
+        "output_schema": null,
+        "title": "List Queue Tickets"
+      }
+    ],
+    "transport": {
+      "args": [
+        "fixtures/reference_servers/reference_a_server.py"
+      ],
+      "auth_mode": "not_applicable",
+      "command": "{python}",
+      "endpoint_url": null,
+      "env_keys": [],
+      "notes": [
+        "Collected via controlled local stdio discovery without invoking tools/call.",
+        "Subprocess execution does not constitute OS-level sandbox isolation."
+      ],
+      "tls_enabled": null,
+      "transport_type": "stdio"
+    }
+  },
+  "evidence_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+  "findings": [],
+  "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+  "generated_at": "2026-12-15T22:26:52.704335+00:00",
+  "inquisitor_version": "0.1.0",
+  "policy_name": null,
+  "rule_executions": [
+    {
+      "duration_ms": 1.979,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-001",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.02,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-002",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.167,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-003",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.015,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-004",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.014,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-005",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.02,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-006",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.007,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-007",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.054,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-008",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.025,
+      "finding_count": 0,
+      "notes": null,
+      "rule_id": "IQ-009",
+      "rule_version": "1.0.0",
+      "status": "executed"
+    },
+    {
+      "duration_ms": 0.0,
+      "finding_count": 0,
+      "notes": "No AssessmentPolicy supplied.",
+      "rule_id": "IQ-010",
+      "rule_version": "1.0.0",
+      "status": "skipped"
+    }
+  ],
+  "schema_version": "inquisitor.assessment/v1",
+  "summary": {
+    "by_epistemic_class": {
+      "confirmed_violation": 0,
+      "indeterminate": 0,
+      "informational": 0,
+      "suspected_weakness": 0
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "medium": 0
+    },
+    "by_verification_status": {
+      "indeterminate": 0,
+      "needs_review": 0,
+      "verified": 0
+    },
+    "indeterminate_count": 0,
+    "prompt_count": 1,
+    "resource_count": 1,
+    "resource_template_count": 0,
+    "tool_count": 2,
+    "total_findings": 0
+  },
+  "target_id": "reference-a"
+}

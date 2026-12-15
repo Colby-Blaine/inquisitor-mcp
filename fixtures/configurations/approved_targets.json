@@ -1,0 +1,35 @@
+{
+  "schema_version": "inquisitor.targets/v1",
+  "targets": {
+    "reference-a": {
+      "target_id": "reference-a",
+      "description": "Meridian Helpdesk v1.0.0 — Approved minimally privileged baseline MCP server (synthetic)",
+      "transport_type": "stdio",
+      "command": "{python}",
+      "args": ["fixtures/reference_servers/reference_a_server.py"],
+      "allowed_env_keys": [],
+      "timeout_seconds": 15.0,
+      "expected_server_name": "meridian-helpdesk-mcp"
+    },
+    "reference-b": {
+      "target_id": "reference-b",
+      "description": "Meridian Helpdesk v1.4.0 — Controlled security regression MCP server (synthetic)",
+      "transport_type": "stdio",
+      "command": "{python}",
+      "args": ["fixtures/reference_servers/reference_b_server.py"],
+      "allowed_env_keys": [],
+      "timeout_seconds": 15.0,
+      "expected_server_name": "meridian-helpdesk-mcp"
+    },
+    "reference-c": {
+      "target_id": "reference-c",
+      "description": "Meridian Helpdesk v1.5.0 — Remediated MCP server with minor residual finding (synthetic)",
+      "transport_type": "stdio",
+      "command": "{python}",
+      "args": ["fixtures/reference_servers/reference_c_server.py"],
+      "allowed_env_keys": [],
+      "timeout_seconds": 15.0,
+      "expected_server_name": "meridian-helpdesk-mcp"
+    }
+  }
+}

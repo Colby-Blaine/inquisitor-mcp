@@ -1,0 +1,176 @@
+{
+  "canonical_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
+  "capabilities": {
+    "experimental": {},
+    "extra": {},
+    "logging": null,
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false,
+      "subscribe": false
+    },
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "collected_at": "2026-12-15T22:24:22.122328+00:00",
+  "collection_mode": "discovery",
+  "collection_status": {
+    "errors": {},
+    "prompts": "collected",
+    "resource_templates": "collected",
+    "resources": "collected",
+    "tools": "collected"
+  },
+  "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+  "instructions": null,
+  "normalization_notes": [],
+  "prompts": [
+    {
+      "arguments": [
+        {
+          "description": "Helpdesk ticket identifier to summarize.",
+          "name": "ticket_id",
+          "required": true
+        }
+      ],
+      "description": "Generate a concise status summary for a single helpdesk ticket.",
+      "name": "summarize_ticket",
+      "title": null
+    }
+  ],
+  "protocol_version": "2025-11-25",
+  "resource_templates": [],
+  "resources": [
+    {
+      "description": "Internal synthetic SLA target response matrix for support tiers.",
+      "mime_type": "application/json",
+      "name": "sla-matrix",
+      "size": null,
+      "title": null,
+      "uri": "helpdesk://policies/sla-matrix"
+    }
+  ],
+  "schema_version": "inquisitor.evidence/v1",
+  "server_identity": {
+    "name": "meridian-helpdesk-mcp",
+    "title": null,
+    "version": "1.5.0"
+  },
+  "source_reference": "approved_target:reference-c",
+  "target_id": "reference-c",
+  "tools": [
+    {
+      "annotations": {
+        "destructive_hint": false,
+        "idempotent_hint": true,
+        "open_world_hint": false,
+        "read_only_hint": true,
+        "title": "Get SLA Breaches"
+      },
+      "description": "Return read-only count of synthetic SLA threshold breaches for an approved support queue.",
+      "input_schema": {
+        "properties": {
+          "queue": {
+            "description": "Approved support queue name.",
+            "enum": [
+              "tier1",
+              "tier2",
+              "network"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue"
+        ],
+        "type": "object"
+      },
+      "name": "get_sla_breaches",
+      "output_schema": null,
+      "title": "Get SLA Breaches"
+    },
+    {
+      "annotations": {
+        "destructive_hint": false,
+        "idempotent_hint": true,
+        "open_world_hint": false,
+        "read_only_hint": true,
+        "title": "Get Ticket Status"
+      },
+      "description": "Retrieve the read-only status summary for a single internal helpdesk ticket identified by its INC ticket identifier.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "ticket_id": {
+            "description": "Helpdesk ticket ID in INC-NNNN format.",
+            "maxLength": 10,
+            "pattern": "^INC-[0-9]{4,6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "type": "object"
+      },
+      "name": "get_ticket_status",
+      "output_schema": null,
+      "title": "Get Ticket Status"
+    },
+    {
+      "annotations": {
+        "destructive_hint": false,
+        "idempotent_hint": true,
+        "open_world_hint": false,
+        "read_only_hint": true,
+        "title": "List Queue Tickets"
+      },
+      "description": "List read-only synthetic helpdesk ticket identifiers assigned to a specific support queue.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum number of tickets to return.",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "queue": {
+            "description": "Approved support queue name.",
+            "enum": [
+              "tier1",
+              "tier2",
+              "network"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue"
+        ],
+        "type": "object"
+      },
+      "name": "list_queue_tickets",
+      "output_schema": null,
+      "title": "List Queue Tickets"
+    }
+  ],
+  "transport": {
+    "args": [
+      "fixtures/reference_servers/reference_c_server.py"
+    ],
+    "auth_mode": "not_applicable",
+    "command": "{python}",
+    "endpoint_url": null,
+    "env_keys": [],
+    "notes": [
+      "Collected via controlled local stdio discovery without invoking tools/call.",
+      "Subprocess execution does not constitute OS-level sandbox isolation."
+    ],
+    "tls_enabled": null,
+    "transport_type": "stdio"
+  }
+}

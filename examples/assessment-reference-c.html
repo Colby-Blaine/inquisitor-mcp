@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
+  <title>INQUISITOR Assessment Report — reference-c</title>
+  <style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-alt: #162033;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --crit: #ef4444;
+  --high: #f97316;
+  --med: #eab308;
+  --low: #38bdf8;
+  --info: #94a3b8;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2rem; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+}
+.container { max-width: 1120px; margin: 0 auto; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+h1 { margin: 0 0 0.25rem 0; font-size: 1.75rem; letter-spacing: 0.02em; }
+h2 { margin: 2rem 0 0.75rem 0; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+.subtitle { color: var(--muted); font-size: 0.92rem; }
+.disclaimer {
+  background: #172554; border: 1px solid #1d4ed8; border-radius: 8px;
+  padding: 0.85rem 1rem; margin: 1rem 0 1.5rem 0; font-size: 0.88rem; color: #dbeafe;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+.card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; }
+.meta-table, .data-table {
+  width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.88rem;
+}
+.meta-table th, .meta-table td, .data-table th, .data-table td {
+  text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top;
+}
+.meta-table th, .data-table th { background: var(--panel-alt); color: var(--muted); font-weight: 600; }
+.badge {
+  display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.sev-critical { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.sev-high { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid var(--high); }
+.sev-medium { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--med); }
+.sev-low { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid var(--low); }
+.sev-info { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid var(--info); }
+.status-pass { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--ok); }
+.status-fail { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+.pill {
+  display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px;
+  font-size: 0.75rem; background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+}
+details.finding {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 0.75rem; padding: 0.75rem 1rem;
+}
+details.finding summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.finding summary::-webkit-details-marker { display: none; }
+.finding-body { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.88rem; }
+pre.code {
+  background: #020617; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0.65rem; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>INQUISITOR — MCP Security Assessment Report</h1>
+    <div class="subtitle">Target: <span class="mono">reference-c</span>
+      &nbsp;|&nbsp; Generated: 2026-12-15T22:26:52.714668+00:00
+      &nbsp;|&nbsp; Schema: <span class="mono">inquisitor.assessment/v1</span></div>
+  </header>
+
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+
+  <div class="grid">
+    <div class="card"><div class="label">Critical</div><div class="value">0</div></div>
+    <div class="card"><div class="label">High</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Medium</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Low</div><div class="value">1</div></div>
+    <div class="card"><div class="label">Indeterminate</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Tools / Resources</div><div class="value">3 / 1</div></div>
+  </div>
+
+  <h2>Target &amp; Evidence Metadata</h2>
+  <table class="meta-table">
+    <tr><th>Server Identity</th><td>meridian-helpdesk-mcp (version: 1.5.0)</td></tr>
+    <tr><th>Protocol Version</th><td class="mono">2025-11-25</td></tr>
+    <tr><th>Collection Mode</th><td class="mono">discovery</td></tr>
+    <tr><th>Transport / Auth</th><td class="mono">stdio / not_applicable</td></tr>
+    <tr><th>Canonical Fingerprint</th><td class="mono">e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120 (inquisitor-canonical-sha256-v1)</td></tr>
+    <tr><th>Surface Collection Status</th><td class="mono">tools=collected, resources=collected, templates=collected, prompts=collected</td></tr>
+    
+  </table>
+
+  <h2>Security Findings (1)</h2>
+  
+<details class="finding" open>
+  <summary>
+    <span class="badge sev-low">low</span>
+    <span class="pill">IQ-002</span>
+    <span class="pill">suspected_weakness</span>
+    <span class="pill">needs_review</span>
+    &nbsp;Tool &#x27;get_sla_breaches&#x27; permits undocumented additionalProperties
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">IQ-002-8f02259ea33f</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> medium
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">tool:get_sla_breaches (inputSchema.additionalProperties)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[tools.get_sla_breaches.inputSchema.additionalProperties]</span> additionalProperties is omitted (defaults to true).</li></ul>
+    <p><strong>Security Implications:</strong> Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields.</p>
+    <p><strong>Recommended Remediation:</strong> Set &#x27;additionalProperties&#x27;: false on inputSchema unless dynamic keys are explicitly required and validated.</p>
+    <p><strong>Known Limitations:</strong> An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.</p>
+    <p><strong>References:</strong></p><ul><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li></ul>
+  </div>
+</details>
+
+
+  <h2>Exposed Tool Inventory (3)</h2>
+  <table class="data-table">
+    <thead><tr><th>Tool Name</th><th>Description (Untrusted Server Metadata)</th><th>Declared Annotations</th></tr></thead>
+    <tbody><tr><td class='mono'>get_sla_breaches</td><td>Return read-only count of synthetic SLA threshold breaches for an approved support queue.</td><td class='mono'>readOnly=True, destructive=False, idempotent=True, openWorld=False</td></tr><tr><td class='mono'>get_ticket_status</td><td>Retrieve the read-only status summary for a single internal helpdesk ticket identified by its INC ticket identifier.</td><td class='mono'>readOnly=True, destructive=False, idempotent=True, openWorld=False</td></tr><tr><td class='mono'>list_queue_tickets</td><td>List read-only synthetic helpdesk ticket identifiers assigned to a specific support queue.</td><td class='mono'>readOnly=True, destructive=False, idempotent=True, openWorld=False</td></tr></tbody>
+  </table>
+
+  <h2>Exposed Resources &amp; Templates (1)</h2>
+  <table class="data-table">
+    <thead><tr><th>URI / Template</th><th>Name</th><th>Description</th></tr></thead>
+    <tbody><tr><td class='mono'>helpdesk://policies/sla-matrix</td><td>sla-matrix</td><td>Internal synthetic SLA target response matrix for support tiers.</td></tr></tbody>
+  </table>
+
+  <h2>Rule Execution Telemetry</h2>
+  <table class="data-table">
+    <thead><tr><th>Rule ID</th><th>Version</th><th>Status</th><th>Findings</th><th>Duration</th><th>Notes</th></tr></thead>
+    <tbody><tr><td class='mono'>IQ-001</td><td>1.0.0</td><td>executed</td><td>0</td><td>1.184 ms</td><td></td></tr><tr><td class='mono'>IQ-002</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.020 ms</td><td></td></tr><tr><td class='mono'>IQ-003</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.108 ms</td><td></td></tr><tr><td class='mono'>IQ-004</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.012 ms</td><td></td></tr><tr><td class='mono'>IQ-005</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.007 ms</td><td></td></tr><tr><td class='mono'>IQ-006</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.016 ms</td><td></td></tr><tr><td class='mono'>IQ-007</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.002 ms</td><td></td></tr><tr><td class='mono'>IQ-008</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.011 ms</td><td></td></tr><tr><td class='mono'>IQ-009</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.010 ms</td><td></td></tr><tr><td class='mono'>IQ-010</td><td>1.0.0</td><td>skipped</td><td>0</td><td>0.000 ms</td><td>No AssessmentPolicy supplied.</td></tr></tbody>
+  </table>
+
+  <footer>Generated by INQUISITOR v0.1.0 — Deterministic Offline-Capable MCP Security Assessment Framework. All server-provided text is strictly HTML-escaped.</footer>
+</div>
+</body>
+</html>

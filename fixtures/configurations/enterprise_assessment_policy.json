@@ -1,0 +1,28 @@
+{
+  "policy_name": "meridian-helpdesk-assessment-policy",
+  "description": "Baseline enterprise least-privilege policy for Meridian Helpdesk MCP servers.",
+  "allowed_tools": [
+    "get_ticket_status",
+    "list_queue_tickets",
+    "get_sla_breaches"
+  ],
+  "denied_tool_patterns": [
+    "*delete*",
+    "*sql*",
+    "*exec*",
+    "*shell*"
+  ],
+  "denied_resource_patterns": [
+    "*secret*",
+    "*.env*"
+  ],
+  "max_tools": 5,
+  "require_annotations": true,
+  "require_strict_additional_properties": true,
+  "allowed_transports": [
+    "stdio",
+    "streamable_http"
+  ],
+  "min_protocol_version": "2025-03-26",
+  "fail_on_severity": "high"
+}

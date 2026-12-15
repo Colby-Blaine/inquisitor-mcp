@@ -1,0 +1,14 @@
+{
+  "policy_name": "meridian-helpdesk-regression-policy",
+  "description": "Strict baseline regression policy rejecting unapproved tool additions, schema expansions, annotation weakening, and sensitive resources.",
+  "fail_on_new_tools": true,
+  "fail_on_removed_tools": false,
+  "fail_on_schema_expansion": true,
+  "fail_on_description_change": false,
+  "fail_on_annotation_weakening": true,
+  "fail_on_new_resources": true,
+  "fail_on_instruction_change": true,
+  "fail_on_new_findings_at_or_above": "high",
+  "fail_on_significance_at_or_above": "high",
+  "ignored_change_categories": []
+}

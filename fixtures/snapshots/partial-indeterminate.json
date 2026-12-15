@@ -1,0 +1,58 @@
+{
+  "schema_version": "inquisitor.evidence/v1",
+  "target_id": "partial-indeterminate",
+  "collection_mode": "offline",
+  "collected_at": "2026-12-15T00:00:00+00:00",
+  "source_reference": "partial-indeterminate.json",
+  "protocol_version": "2025-06-18",
+  "server_identity": {
+    "name": "partial-capture-mcp",
+    "version": "0.9.0"
+  },
+  "capabilities": {
+    "tools": {},
+    "prompts": {}
+  },
+  "collection_status": {
+    "tools": "collected",
+    "resources": "unsupported",
+    "resource_templates": "unsupported",
+    "prompts": "error",
+    "errors": {
+      "prompts": "Simulated timeout while enumerating prompts/list"
+    }
+  },
+  "transport": {
+    "transport_type": "unknown",
+    "auth_mode": "unknown"
+  },
+  "tools": [
+    {
+      "name": "lookup_policy",
+      "description": "Retrieve an internal compliance policy document by ID.",
+      "inputSchema": {
+        "$schema": "https://example.invalid/custom-dialect/v99",
+        "type": "object",
+        "properties": {
+          "policy_id": {
+            "type": "string",
+            "pattern": "^POL-[0-9]{4}$",
+            "maxLength": 16
+          }
+        },
+        "required": ["policy_id"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Lookup Policy",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "resources": [],
+  "resource_templates": [],
+  "prompts": []
+}
