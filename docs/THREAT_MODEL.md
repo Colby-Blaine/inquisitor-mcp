@@ -1,6 +1,6 @@
 # INQUISITOR — Threat Model
 
-*Version: 0.1.0 | Last updated: 2026-12-15*
+*Version: 0.5.0 (Phase VI Fortification) | Last updated: 2026-12-15*
 
 This threat model addresses two distinct scopes:
 1. **Assessed Infrastructure Threats:** Security threats in MCP servers and integrations that INQUISITOR is designed to surface or flag for verification.
@@ -82,8 +82,23 @@ flowchart LR
 
 ---
 
-## 4. Residual Risks & Out-of-Scope Threats (Phase I)
+## 4. Subsystem Trust-Boundary & Exposure Matrix (Phase VI)
 
-- **OS-Level Process Isolation:** Phase I does not wrap local stdio targets in containers, AppArmor, or Job Objects. Therefore, Discovery mode MUST ONLY be run against project-owned or explicitly trusted/isolated reference servers.
-- **Runtime Behavioral Vulnerabilities:** SQL injection, SSRF, or filesystem traversal inside a server's runtime handler cannot be confirmed without source analysis or authorized behavioral verification in an isolated sandbox.
-- **Multi-Server Cross-Tool Shadowing:** Analyzing interactions across multiple simultaneously loaded MCP servers is planned for Phase II.
+| Subsystem | Accepted Inputs | Privileges | Permitted External Effects | Trust Assumptions | Implemented Protections | Unresolved Exposure |
+|---|---|---|---|---|---|---|
+| **Offline Collector (`collectors/offline.py`)** | Untrusted JSON snapshots/baselines | Local file read only | None | File path provided by operator | `AssessmentLimits` (`max_input_bytes`, iterative `validate_json_depth`, inventory caps), strict Pydantic validation | Raw `EvidenceBundle` retains untrusted server text and must be stored with appropriate access controls |
+| **Local Stdio Discovery (`collectors/mcp_discovery.py`)** | Operator `ApprovedTargetManifest` + untrusted JSON-RPC | Host user OS privileges (trusted local) or container runtime | Spawn approved target; `initialize` + `list_*` ONLY | Manifest curated by operator | Approved manifest required; minimal allowlisted env; RPC timeout; never calls `tools/call`; fails closed if `isolated_container` requested without container runtime | `trusted_local` subprocess is NOT an OS sandbox; live container execution unverified on hosts without `podman`/`docker` |
+| **Isolated Execution Runner (`execution/isolated_runner.py`)** | `ContainerIsolationSpec` + read-only mounts | Non-privileged container (`65534:65534`) | Containerized process only (`--network=none`) | Container runtime kernel isolation | `--read-only`, `--cap-drop=ALL`, `no-new-privileges`, memory/CPU/PID limits, socket mount refusal, strict fail-closed on missing runtime | Requires `podman` or `docker` host runtime (unavailable on current Windows dev host; live isolation verified only via unit/mocked checks so far) |
+| **Streamable HTTP / OAuth Collector (`collectors/http_discovery.py`, `network_guard.py`)** | Approved HTTPS URL + untrusted JSON-RPC/OAuth JSON | Outbound HTTP client (`trust_env=False`) | Read-only GET `.well-known/*` + MCP `initialize`/`list_*` | DNS & TLS CA store | DNS-resolution-aware IPv4/IPv6/IPv4-mapped-IPv6 SSRF validation; blocks alternate numeric IPs, embedded credentials, redirects (`follow_redirects=False`), ambient proxies (`trust_env=False`) | Theoretical DNS rebinding TOCTOU window between pre-flight DNS validation and socket connect on external networks |
+| **Rule Engine (`rules/`)** | Canonical `EvidenceBundle` + optional `AssessmentPolicy` | Pure in-memory compute | None | Normalizer enforced bounds | Zero network/subprocess access; bounded schema recursion; blocks remote `$ref` resolution (`indeterminate`); redacted `safe_excerpt`; ReDoS-tested lexical rules | Subtle semantic social engineering and hidden backend logic beyond static visibility |
+| **Config / Source / Supply-Chain Auditors** | Untrusted JSONC configs, `.py`/`.ts`/`.js` files, manifests | Local file read only | None | Operator-selected paths | Zero code execution (`ast.parse` & lexical comment stripping), size caps, automatic secret redaction in findings/reports | Intra-procedural static analysis may miss deeply indirected side effects; transitive npm hooks not unpacked |
+| **Behavioral Verifier (`behavioral/verifier.py`)** | Approved isolated test target | Same as `trusted_local` | Harmless `tools/call` schema probes + `tools/list` | Isolated synthetic target | Mandatory double opt-in (manifest + `--i-authorize-behavioral-testing`), sanitized env, per-probe timeout | Must never be aimed at production or state-mutating non-isolated servers |
+| **Reporting Engine (`reporting/`)** | Pre-computed Pydantic report models | File write to operator output path | Write Terminal/JSON/HTML/SARIF/SVG | Models from trusted core | `html.escape(..., quote=True)` everywhere, `script-src 'none'` CSP, zero JS, ANSI/control stripping, ASCII-safe Windows banners, `redact_sensitive_text` | Raw evidence JSON bundles retain verbatim metadata unless separately scrubbed |
+
+---
+
+## 5. Residual Risks & Out-of-Scope Threats
+
+- **Container Runtime Verification on Current Host:** Neither `podman` nor `docker` is installed on the current Windows development workstation. Isolated container argv hardening and fail-closed enforcement are verified via automated tests, while live kernel-namespace container execution remains explicitly **unverified on this host** until exercised on a Linux/container-enabled runner.
+- **DNS Rebinding TOCTOU:** Hostname-based Streamable HTTP discovery validates all resolved IP addresses before connection; high-assurance environments should pair INQUISITOR with egress network policies.
+- **Raw Artifact Confidentiality:** Derived excerpts, terminal logs, HTML, SARIF, and exception messages redact high-confidence secret patterns automatically (`redact_sensitive_text`), while raw captured `EvidenceBundle` JSON snapshots intentionally preserve normalized server declarations and must be stored as sensitive untrusted artifacts.

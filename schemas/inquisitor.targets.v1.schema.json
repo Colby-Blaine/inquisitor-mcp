@@ -52,6 +52,18 @@
           "default": null,
           "title": "Command"
         },
+        "container_image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Container Image"
+        },
         "cwd": {
           "anyOf": [
             {
@@ -79,6 +91,10 @@
           ],
           "default": null,
           "title": "Endpoint Url"
+        },
+        "execution_profile": {
+          "$ref": "#/$defs/ExecutionProfile",
+          "default": "trusted_local"
         },
         "expected_server_name": {
           "anyOf": [
@@ -114,6 +130,17 @@
       ],
       "title": "ApprovedTarget",
       "type": "object"
+    },
+    "ExecutionProfile": {
+      "description": "Explicit operational execution boundary classification.",
+      "enum": [
+        "offline",
+        "trusted_local",
+        "isolated_container",
+        "unsupported"
+      ],
+      "title": "ExecutionProfile",
+      "type": "string"
     },
     "TransportType": {
       "description": "Observed or configured MCP transport mechanism.",

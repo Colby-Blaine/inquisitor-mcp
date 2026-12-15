@@ -346,8 +346,51 @@ async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> Evide
     return normalize_evidence(bundle)
 
 
-def discover_approved_target(target: ApprovedTarget, *, base_dir: Path) -> EvidenceBundle:
-    """Synchronously execute read-only MCP discovery for an approved target (stdio or HTTP)."""
+def discover_approved_target(
+    target: ApprovedTarget,
+    *,
+    base_dir: Path,
+    require_isolation: bool = False,
+) -> EvidenceBundle:
+    """Synchronously execute read-only MCP discovery for an approved target (stdio or HTTP).
+
+    Security invariant: If ``require_isolation`` is True or
+    ``target.execution_profile == ExecutionProfile.ISOLATED_CONTAINER``, INQUISITOR
+    verifies container isolation controls and fails closed with
+    ``IsolationUnavailableError`` if unavailable — NEVER silently falling back to
+    an unrestricted local subprocess.
+    """
+    from inquisitor.execution import (
+        ContainerIsolationSpec,
+        ExecutionProfile,
+        IsolationUnavailableError,
+        require_isolated_container_argv,
+    )
+
+    if target.execution_profile == ExecutionProfile.UNSUPPORTED:
+        raise IsolationUnavailableError(
+            f"Target '{target.target_id}' is marked with execution_profile='unsupported'."
+        )
+
+    if require_isolation or target.execution_profile == ExecutionProfile.ISOLATED_CONTAINER:
+        if not target.container_image:
+            raise IsolationUnavailableError(
+                f"Isolated execution required for target '{target.target_id}', but no "
+                "'container_image' is configured. Refusing to fall back to local subprocess."
+            )
+        spec = ContainerIsolationSpec(
+            image=target.container_image,
+            command=[target.command or "python", *target.args],
+            readonly_mounts=[(base_dir, "/workspace")],
+            timeout_seconds=target.timeout_seconds,
+        )
+        # Fail closed here if podman/docker is unavailable on host
+        _runtime, _argv = require_isolated_container_argv(spec)
+        raise IsolationUnavailableError(
+            "Container runtime detected, but interactive MCP stdio-over-container bridging "
+            "requires explicit runtime verification."
+        )
+
     if target.transport_type == TransportType.STREAMABLE_HTTP:
         from inquisitor.collectors.http_discovery import discover_approved_http_target
 

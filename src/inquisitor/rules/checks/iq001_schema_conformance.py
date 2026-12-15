@@ -34,6 +34,28 @@ _KNOWN_VALIDATORS: dict[str, type[Draft202012Validator] | type[Draft7Validator]]
 }
 
 
+def _find_remote_refs(schema: dict[str, Any], *, max_depth: int = 24) -> list[str]:
+    """Iteratively find any remote http(s):// $ref URIs that must not be resolved offline."""
+    found: list[str] = []
+    stack: list[tuple[Any, int]] = [(schema, 0)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > max_depth:
+            continue
+        if isinstance(node, dict):
+            ref_val = node.get("$ref")
+            if isinstance(ref_val, str) and ref_val.lower().startswith(("http://", "https://")):
+                found.append(ref_val)
+            for val in node.values():
+                if isinstance(val, (dict, list)):
+                    stack.append((val, depth + 1))
+        elif isinstance(node, list):
+            for item in node:
+                if isinstance(item, (dict, list)):
+                    stack.append((item, depth + 1))
+    return sorted(set(found))
+
+
 def _validate_meta_schema(schema: dict[str, Any]) -> tuple[str | None, str | None]:
     """Validate schema against its declared or default JSON Schema meta-schema.
 
@@ -240,6 +262,51 @@ class ToolSchemaConformanceRule(SecurityRule):
                         ),
                         recommended_remediation=(
                             "Use standard JSON Schema Draft 2020-12 or Draft-07 dialects."
+                        ),
+                        references=meta.references,
+                        limitations=meta.limitations,
+                    )
+                )
+
+            # Flag remote http(s):// $ref URIs as explicit INDETERMINATE (never resolved offline)
+            remote_refs = _find_remote_refs(schema)
+            if remote_refs:
+                findings.append(
+                    Finding(
+                        finding_id=build_finding_id(
+                            meta.rule_id, ComponentType.TOOL, tool.name, "remote_schema_ref"
+                        ),
+                        rule_id=meta.rule_id,
+                        rule_version=meta.version,
+                        category=meta.category,
+                        title=(
+                            f"Tool '{tool.name}' inputSchema contains external remote $ref URI(s)"
+                        ),
+                        severity=Severity.INFO,
+                        confidence=Confidence.HIGH,
+                        epistemic_class=EpistemicClass.INDETERMINATE,
+                        verification_status=VerificationStatus.INDETERMINATE,
+                        affected_component=AffectedComponent(
+                            component_type=ComponentType.TOOL,
+                            name=tool.name,
+                            field="inputSchema.$ref",
+                        ),
+                        evidence=[
+                            EvidenceItem(
+                                kind="remote_schema_ref",
+                                location=f"tools.{tool.name}.inputSchema",
+                                summary=(
+                                    "Remote $ref URIs are never fetched offline: "
+                                    + ", ".join(remote_refs[:4])
+                                ),
+                            )
+                        ],
+                        security_implications=(
+                            "External schema references cannot be validated offline and may "
+                            "introduce runtime SSRF or dynamic schema-drift risks."
+                        ),
+                        recommended_remediation=(
+                            "Inline all JSON Schema definitions locally with no remote $ref URIs."
                         ),
                         references=meta.references,
                         limitations=meta.limitations,

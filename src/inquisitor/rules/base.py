@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from inquisitor.models.evidence import EvidenceBundle
 from inquisitor.models.finding import Finding, ReferenceLink
 from inquisitor.models.policy import AssessmentPolicy
+from inquisitor.redaction import redact_sensitive_text
 
 MAX_EXCERPT_LENGTH = 240
 
@@ -32,8 +33,8 @@ REF_OWASP_AISVS = ReferenceLink(
 
 
 def safe_excerpt(text: str, *, max_len: int = MAX_EXCERPT_LENGTH) -> str:
-    """Return a bounded single-line representation of untrusted evidence text."""
-    collapsed = " ".join(text.splitlines()).strip()
+    """Return a bounded, secret-redacted single-line representation of untrusted text."""
+    collapsed = redact_sensitive_text(" ".join(text.splitlines()).strip())
     if len(collapsed) <= max_len:
         return collapsed
     return collapsed[: max_len - 3] + "..."

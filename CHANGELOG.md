@@ -2,6 +2,15 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0-dev] — 2026-12-15 (Phase VI Fortification, Tag `research-phase-vi-fortification`)
+
+### Added
+- **Isolated Container Runner (`src/inquisitor/execution/isolated_runner.py`):** Hardened non-privileged container argv builder (`--network=none`, `--read-only`, `--cap-drop=ALL`, `no-new-privileges`, UID `65534:65534`, CPU/memory/PID caps, socket-mount refusal) with strict fail-closed `IsolationUnavailableError` when `podman`/`docker` is unavailable (never falls back to unrestricted local subprocess).
+- **DNS-Resolution-Aware SSRF Guard (`src/inquisitor/collectors/network_guard.py`):** Validates resolved IPv4, IPv6, and IPv4-mapped IPv6 addresses, rejects alternate numeric IP encodings (`0x...`, decimal, octal, shorthand), blocks CGNAT/private/link-local/loopback, and disables ambient proxies (`trust_env=False`).
+- **Configurable Resource Limits (`src/inquisitor/limits.py`):** Iterative JSON depth validation (`validate_json_depth`), explicit inventory size caps (`max_tools`, `max_resources`, `max_prompts`), ReDoS stress tests, and explicit `indeterminate` handling for remote `$ref` URIs in `IQ-001`.
+- **Centralized Secret Redaction (`src/inquisitor/redaction.py`):** Redacts AWS/GitHub/API/PEM/Bearer canary secrets across derived excerpts, Terminal, SARIF, and stderr exception messages.
+- **Expanded Scanner Self-Protection Threat Model (`docs/THREAT_MODEL.md`):** Added complete 8-subsystem trust-boundary and unresolved-exposure matrix.
+
 ## [0.4.0] — 2026-12-15 (Phases I–V Baseline, Tag `research-phase-v-baseline`)
 
 ### Added

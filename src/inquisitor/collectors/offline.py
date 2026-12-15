@@ -15,6 +15,12 @@ from inquisitor import (
     EVIDENCE_SCHEMA_VERSION,
 )
 from inquisitor.collectors.base import MAX_SNAPSHOT_BYTES, InvalidSnapshotError
+from inquisitor.limits import (
+    DEFAULT_LIMITS,
+    AssessmentLimits,
+    ResourceLimitExceededError,
+    validate_json_depth,
+)
 from inquisitor.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
@@ -56,7 +62,9 @@ def _infer_collection_status(raw: dict[str, Any]) -> dict[str, Any]:
     return patched
 
 
-def load_offline_snapshot(path: Path) -> EvidenceBundle:
+def load_offline_snapshot(
+    path: Path, *, limits: AssessmentLimits = DEFAULT_LIMITS
+) -> EvidenceBundle:
     """Load, validate, and normalize an EvidenceBundle from a local JSON file.
 
     Supports:
@@ -74,15 +82,21 @@ def load_offline_snapshot(path: Path) -> EvidenceBundle:
         raise InvalidSnapshotError(f"Snapshot path is not a file: {path}")
 
     size = path.stat().st_size
-    if size > MAX_SNAPSHOT_BYTES:
+    max_bytes = min(MAX_SNAPSHOT_BYTES, limits.max_input_bytes)
+    if size > max_bytes:
         raise InvalidSnapshotError(
-            f"Snapshot file exceeds size limit ({size} > {MAX_SNAPSHOT_BYTES} bytes): {path}"
+            f"Snapshot file exceeds size limit ({size} > {max_bytes} bytes): {path}"
         )
 
     try:
         raw_obj = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise InvalidSnapshotError(f"Failed to parse JSON snapshot {path}: {exc}") from exc
+
+    try:
+        validate_json_depth(raw_obj, max_depth=limits.max_json_depth)
+    except ResourceLimitExceededError as exc:
+        raise InvalidSnapshotError(f"Resource limit exceeded in {path}: {exc}") from exc
 
     if not isinstance(raw_obj, dict):
         raise InvalidSnapshotError(f"Snapshot root must be a JSON object: {path}")
@@ -115,5 +129,19 @@ def load_offline_snapshot(path: Path) -> EvidenceBundle:
         bundle = EvidenceBundle.model_validate(evidence_payload)
     except ValidationError as exc:
         raise InvalidSnapshotError(f"Snapshot validation failed for {path}: {exc}") from exc
+
+    if len(bundle.tools) > limits.max_tools:
+        raise InvalidSnapshotError(
+            f"Snapshot tool count ({len(bundle.tools)}) exceeds limit ({limits.max_tools}): {path}"
+        )
+    if len(bundle.resources) + len(bundle.resource_templates) > limits.max_resources:
+        raise InvalidSnapshotError(
+            f"Snapshot resource count exceeds limit ({limits.max_resources}): {path}"
+        )
+    if len(bundle.prompts) > limits.max_prompts:
+        raise InvalidSnapshotError(
+            f"Snapshot prompt count ({len(bundle.prompts)}) exceeds limit "
+            f"({limits.max_prompts}): {path}"
+        )
 
     return normalize_evidence(bundle)

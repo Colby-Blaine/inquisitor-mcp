@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field
 
 from inquisitor import TARGET_MANIFEST_SCHEMA_VERSION
+from inquisitor.execution import ExecutionProfile
 from inquisitor.models.evidence import TransportType
 from inquisitor.models.finding import Severity
 
@@ -66,6 +67,8 @@ class ApprovedTarget(BaseModel):
     endpoint_url: str | None = None
     allow_insecure_loopback: bool = False
     allow_behavioral_verification: bool = False
+    execution_profile: ExecutionProfile = ExecutionProfile.TRUSTED_LOCAL
+    container_image: str | None = None
     auth_header_env_key: str | None = None
     timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
     expected_server_name: str | None = None

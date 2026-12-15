@@ -16,7 +16,6 @@ Security invariants:
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import os
 from datetime import UTC, datetime
 from typing import Any
@@ -34,6 +33,10 @@ from inquisitor.collectors.mcp_discovery import (
     _convert_resource_template,
     _convert_tool,
     _extract_capabilities,
+)
+from inquisitor.collectors.network_guard import (
+    is_non_public_host_literal,
+    validate_network_destination,
 )
 from inquisitor.models.evidence import (
     AuthMode,
@@ -56,23 +59,13 @@ _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 def _is_non_public_ip_literal(host: str) -> bool:
-    """Return True if ``host`` is a private, loopback, link-local, or reserved IP literal."""
-    cleaned = host.strip("[]")
-    try:
-        addr = ipaddress.ip_address(cleaned)
-    except ValueError:
-        return cleaned.lower() in _LOOPBACK_HOSTS
-    return (
-        addr.is_private
-        or addr.is_loopback
-        or addr.is_link_local
-        or addr.is_multicast
-        or addr.is_reserved
-        or addr.is_unspecified
-    )
+    """Backward-compatible wrapper delegating to ``network_guard.is_non_public_host_literal``."""
+    return is_non_public_host_literal(host)
 
 
-def validate_approved_http_url(target: ApprovedTarget) -> tuple[str, bool]:
+def validate_approved_http_url(
+    target: ApprovedTarget, *, resolve_dns: bool = False
+) -> tuple[str, bool]:
     """Validate an approved Streamable HTTP endpoint URL.
 
     Returns ``(endpoint_url, tls_enabled)`` or raises ``CollectorError``.
@@ -81,27 +74,12 @@ def validate_approved_http_url(target: ApprovedTarget) -> tuple[str, bool]:
         raise CollectorError(
             f"Approved HTTP target '{target.target_id}' is missing 'endpoint_url'."
         )
-    parsed = urlparse(target.endpoint_url)
-    if parsed.username or parsed.password:
-        raise CollectorError(
-            f"Refusing endpoint_url with embedded userinfo credentials for '{target.target_id}'. "
-            "Use auth_header_env_key instead."
-        )
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme == "https":
-        if not host:
-            raise CollectorError(f"Invalid endpoint_url '{target.endpoint_url}'.")
-        return target.endpoint_url, True
-    if parsed.scheme == "http":
-        if target.allow_insecure_loopback and host in _LOOPBACK_HOSTS:
-            return target.endpoint_url, False
-        raise CollectorError(
-            f"Refusing cleartext HTTP discovery to '{target.endpoint_url}'. "
-            "Use https:// or set allow_insecure_loopback=true for loopback test servers."
-        )
-    raise CollectorError(
-        f"Unsupported URL scheme '{parsed.scheme}' for target '{target.target_id}'."
+    url, tls_enabled, _ips = validate_network_destination(
+        target.endpoint_url,
+        allow_insecure_loopback=target.allow_insecure_loopback,
+        resolve_dns=resolve_dns,
     )
+    return url, tls_enabled
 
 
 async def _fetch_json_metadata(
@@ -151,17 +129,19 @@ async def inspect_oauth_metadata(
         if isinstance(auth_servers, list) and auth_servers and isinstance(auth_servers[0], str):
             as_base = auth_servers[0].rstrip("/")
             as_parsed = urlparse(as_base)
-            as_host = (as_parsed.hostname or "").lower()
             is_same_origin = (
                 as_parsed.scheme == parsed.scheme and as_parsed.netloc == parsed.netloc
             )
-            # SSRF guard: allow RFC 8414 probe ONLY if same-origin OR public HTTPS host
-            # (never follow an authorization_servers link to private/link-local/loopback IPs)
-            if is_same_origin or (
-                as_parsed.scheme == "https"
-                and as_host
-                and not _is_non_public_ip_literal(as_host)
-            ):
+            # DNS-aware SSRF guard: probe RFC 8414 only if validated public HTTPS or same-origin
+            try:
+                validate_network_destination(
+                    as_base,
+                    allow_insecure_loopback=is_same_origin and parsed.scheme == "http",
+                    resolve_dns=True,
+                )
+            except CollectorError:
+                as_base = ""
+            if as_base:
                 as_candidate = f"{as_base}/.well-known/oauth-authorization-server"
                 auth_server_meta = await _fetch_json_metadata(client, as_candidate)
                 if auth_server_meta is not None:
@@ -207,7 +187,7 @@ async def inspect_oauth_metadata(
 
 
 async def _discover_streamable_http_async(target: ApprovedTarget) -> EvidenceBundle:
-    endpoint_url, tls_enabled = validate_approved_http_url(target)
+    endpoint_url, tls_enabled = validate_approved_http_url(target, resolve_dns=True)
     timeout = target.timeout_seconds
 
     headers: dict[str, str] = {}
@@ -232,6 +212,7 @@ async def _discover_streamable_http_async(target: ApprovedTarget) -> EvidenceBun
             headers=headers,
             timeout=http_timeout,
             follow_redirects=False,
+            trust_env=False,
         ) as http_client:
             oauth_meta = await asyncio.wait_for(
                 inspect_oauth_metadata(http_client, endpoint_url),

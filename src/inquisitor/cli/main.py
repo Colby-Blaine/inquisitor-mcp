@@ -50,6 +50,8 @@ from inquisitor.collectors import (
     load_offline_snapshot,
 )
 from inquisitor.config_audit import CONFIG_AUDIT_RULES, ConfigAuditReport, audit_mcp_config
+from inquisitor.execution import IsolationUnavailableError
+from inquisitor.limits import ResourceLimitExceededError
 from inquisitor.models.baseline import BaselineComparison
 from inquisitor.models.finding import Finding, Severity
 from inquisitor.models.policy import AssessmentPolicy, RegressionPolicy
@@ -61,6 +63,7 @@ from inquisitor.policies import (
     load_regression_policy,
     resolve_approved_target,
 )
+from inquisitor.redaction import redact_sensitive_text
 from inquisitor.reporting import (
     AssessmentHistoryReport,
     build_history_from_paths,
@@ -343,7 +346,11 @@ def _cmd_discover(args: argparse.Namespace) -> int:
     manifest_path = Path(args.manifest) if args.manifest else DEFAULT_APPROVED_TARGETS_MANIFEST
     target = resolve_approved_target(manifest_path, args.target)
     base_dir = Path.cwd()
-    bundle = discover_approved_target(target, base_dir=base_dir)
+    bundle = discover_approved_target(
+        target,
+        base_dir=base_dir,
+        require_isolation=bool(getattr(args, "require_isolation", False)),
+    )
 
     if args.scan:
         policy = load_assessment_policy(Path(args.policy)) if args.policy else None
@@ -641,6 +648,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_disc.add_argument("--manifest", help=f"Default: {DEFAULT_APPROVED_TARGETS_MANIFEST}")
     p_disc.add_argument("--output", help="Write discovered snapshot or scan report to file")
     p_disc.add_argument("--scan", action="store_true", help="Run assessment rules immediately")
+    p_disc.add_argument(
+        "--require-isolation",
+        action="store_true",
+        help="Require isolated container execution (fail closed if unavailable)",
+    )
     p_disc.add_argument("--policy", help="Optional AssessmentPolicy JSON (with --scan)")
     p_disc.add_argument("--format", choices=_REPORT_FORMATS, default="terminal")
     p_disc.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
@@ -812,11 +824,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         PolicyLoadError,
         BaselineIntegrityError,
         BehavioralAuthorizationError,
+        ResourceLimitExceededError,
     ) as exc:
-        sys.stderr.write(f"Input/Authorization Error: {exc}\n")
+        sys.stderr.write(f"Input/Authorization Error: {redact_sensitive_text(str(exc))}\n")
         return EXIT_INVALID_INPUT
-    except (CollectorError, OSError) as exc:
-        sys.stderr.write(f"Execution Error: {exc}\n")
+    except (CollectorError, IsolationUnavailableError, OSError) as exc:
+        sys.stderr.write(f"Execution Error: {redact_sensitive_text(str(exc))}\n")
         return EXIT_EXECUTION_ERROR
 
 
