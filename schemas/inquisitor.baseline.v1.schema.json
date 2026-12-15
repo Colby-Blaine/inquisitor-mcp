@@ -46,6 +46,17 @@
       "title": "AuthMode",
       "type": "string"
     },
+    "BaselineStatus": {
+      "description": "Governance lifecycle state of a SecurityBaseline artifact.",
+      "enum": [
+        "candidate",
+        "approved",
+        "superseded",
+        "invalid"
+      ],
+      "title": "BaselineStatus",
+      "type": "string"
+    },
     "CapabilitySurfaceStatus": {
       "additionalProperties": false,
       "description": "Explicit collection status for each MCP discovery surface.",
@@ -998,6 +1009,30 @@
   "additionalProperties": false,
   "description": "Versioned, deterministically fingerprinted security baseline for an MCP server.",
   "properties": {
+    "approval_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approval Digest"
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved At"
+    },
     "approved_by": {
       "anyOf": [
         {
@@ -1022,6 +1057,12 @@
     "baseline_id": {
       "title": "Baseline Id",
       "type": "string"
+    },
+    "baseline_sequence": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Baseline Sequence",
+      "type": "integer"
     },
     "created_at": {
       "title": "Created At",
@@ -1049,6 +1090,10 @@
       "title": "Fingerprint Algorithm",
       "type": "string"
     },
+    "lifecycle_status": {
+      "$ref": "#/$defs/BaselineStatus",
+      "default": "candidate"
+    },
     "notes": {
       "anyOf": [
         {
@@ -1061,10 +1106,34 @@
       "default": null,
       "title": "Notes"
     },
+    "policy_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Digest"
+    },
     "schema_version": {
       "default": "inquisitor.baseline/v1",
       "title": "Schema Version",
       "type": "string"
+    },
+    "supersedes_baseline_fingerprint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Baseline Fingerprint"
     },
     "surface_fingerprint": {
       "title": "Surface Fingerprint",

@@ -46,6 +46,15 @@ class ChangeCategory(StrEnum):
     FINDING_ESCALATED = "finding_escalated"
 
 
+class BaselineStatus(StrEnum):
+    """Governance lifecycle state of a SecurityBaseline artifact."""
+
+    CANDIDATE = "candidate"
+    APPROVED = "approved"
+    SUPERSEDED = "superseded"
+    INVALID = "invalid"
+
+
 class SecurityBaseline(BaseModel):
     """Versioned, deterministically fingerprinted security baseline for an MCP server."""
 
@@ -54,7 +63,13 @@ class SecurityBaseline(BaseModel):
     schema_version: str = BASELINE_SCHEMA_VERSION
     baseline_id: str
     created_at: str
+    lifecycle_status: BaselineStatus = BaselineStatus.CANDIDATE
+    baseline_sequence: int = Field(default=1, ge=1)
     approved_by: str | None = None
+    approved_at: str | None = None
+    policy_digest: str | None = None
+    supersedes_baseline_fingerprint: str | None = None
+    approval_digest: str | None = None
     notes: str | None = None
     fingerprint_algorithm: str = FINGERPRINT_ALGORITHM
     surface_fingerprint: str

@@ -2,6 +2,14 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0-dev] — 2026-12-15 (Phase IX Vigilance, Tag `research-phase-ix-vigilance`)
+
+### Added
+- **Baseline Lifecycle & Authenticity Governance (`src/inquisitor/baselines/governance.py`):** Distinguishes `candidate`, `approved`, `superseded`, and `invalid` baselines with monotonic sequencing (`baseline_sequence`), `policy_digest` binding, `approval_digest`, freshness checks (`max_age_days`), and external trust-anchor verification (`--expected-digest`) preventing PR self-approval.
+- **Versioned Suppression Governance (`src/inquisitor/policies/suppressions.py`, `inquisitor.suppressions/v1`):** Requires exact `rule_id`, `target_id`, `component_name` (wildcards hard-rejected), justification, approver, and expiration; preserves suppressed findings explicitly as `suppressed_not_resolved` and fails on expired suppressions.
+- **Coverage-Aware Continuous Security Gate (`src/inquisitor/gates/evaluator.py`, `inquisitor.gate_result/v1`):** Returns five distinct structured outcomes (`passed`=0, `failed`=1, `invalid`=2, `operational_error`=3, `incomplete`=4) so missing evidence or untrusted baselines never silently pass.
+- **CLI & CI Hardening:** Added `inquisitor baseline approve`, `inquisitor baseline verify`, and `inquisitor gate`; hardened `.github/workflows/inquisitor-security-gate.yml` with `permissions: {}` top-level least privilege, env-var input hygiene, offline PR default, and documented external repo controls in `docs/BASELINE_GOVERNANCE.md`.
+
 ## [0.5.0-dev] — 2026-12-15 (Phase VIII Convergence, Tag `research-phase-viii-convergence`)
 
 ### Added

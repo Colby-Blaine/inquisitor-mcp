@@ -2,10 +2,11 @@
 
 Exit codes:
   0 — Success (no threshold or policy violations).
-  1 — Security findings exceeded --fail-on threshold or regression policy failed.
+  1 — Security findings exceeded threshold or regression/suppression gate failed.
   2 — Invalid CLI arguments, schema/input validation error, unapproved target,
-      missing behavioral authorization, or baseline integrity error.
+      missing behavioral authorization, or baseline integrity/authenticity error.
   3 — Execution or collection runtime error (e.g., discovery timeout, I/O error).
+  4 — Incomplete assessment coverage (mandatory evidence missing; never silent pass).
 """
 
 from __future__ import annotations
@@ -33,10 +34,12 @@ from inquisitor import (
 )
 from inquisitor.baselines import (
     BaselineIntegrityError,
+    approve_baseline,
     compare_against_baseline,
     create_baseline,
     load_baseline_or_snapshot,
     save_baseline,
+    verify_baseline_authenticity,
 )
 from inquisitor.behavioral import (
     BEHAVIORAL_RULES,
@@ -52,6 +55,7 @@ from inquisitor.collectors import (
 )
 from inquisitor.config_audit import CONFIG_AUDIT_RULES, ConfigAuditReport, audit_mcp_config
 from inquisitor.execution import IsolationUnavailableError
+from inquisitor.gates import GateEvaluationResult, GatePolicy, evaluate_security_gate
 from inquisitor.graph import (
     CapabilityGraph,
     CapabilityGraphDiff,
@@ -68,9 +72,11 @@ from inquisitor.models.policy import AssessmentPolicy, RegressionPolicy
 from inquisitor.models.report import AssessmentReport
 from inquisitor.policies import (
     PolicyLoadError,
+    SuppressionValidationError,
     export_policy_recommendations,
     load_assessment_policy,
     load_regression_policy,
+    load_suppression_manifest,
     resolve_approved_target,
 )
 from inquisitor.redaction import redact_sensitive_text
@@ -121,6 +127,7 @@ EXIT_OK = 0
 EXIT_THRESHOLD_OR_POLICY_FAIL = 1
 EXIT_INVALID_INPUT = 2
 EXIT_EXECUTION_ERROR = 3
+EXIT_INCOMPLETE_COVERAGE = 4
 
 DEFAULT_APPROVED_TARGETS_MANIFEST = Path("fixtures/configurations/approved_targets.json")
 _REPORT_FORMATS = ("terminal", "json", "html", "sarif")
@@ -694,6 +701,134 @@ def _cmd_graph_compare(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _render_gate_terminal(res: GateEvaluationResult) -> str:
+    lines = [
+        "=== INQUISITOR Coverage-Aware Security Gate ===",
+        f"Target:      {res.target_id}",
+        f"Gate State:  {res.state.value.upper()} (exit {res.exit_code})",
+        f"Fingerprint: {res.evidence_fingerprint[:16]}",
+        f"Findings:    active={res.active_findings_count}, "
+        f"exceeding={res.actionable_findings_exceeding_threshold}, "
+        f"indeterminate={res.indeterminate_findings_count}, "
+        f"suppressed={len(res.suppressed_findings)}",
+    ]
+    if res.baseline_authenticity is not None:
+        ba = res.baseline_authenticity
+        lines.append(
+            f"Baseline:    valid={ba.valid}, status={ba.lifecycle_status.value}, "
+            f"seq={ba.baseline_sequence}, ext_pin={ba.external_digest_ok}"
+        )
+    for chk in res.coverage_checks:
+        mark = "OK" if chk.satisfied else "MISSING"
+        lines.append(f"  [COV:{mark}] {chk.requirement}: {chk.detail}")
+    for sup in res.suppressed_findings:
+        lines.append(
+            f"  [SUPPRESSED] {sup.finding_id} ({sup.rule_id} on {sup.component_name}) "
+            f"via {sup.suppression_id} by {sup.approved_by} (expires {sup.expires_at})"
+        )
+    for reason in res.reasons:
+        lines.append(f"  * {reason}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _cmd_baseline_approve(args: argparse.Namespace) -> int:
+    baseline = load_baseline_or_snapshot(Path(args.baseline))
+    policy = load_assessment_policy(Path(args.policy)) if args.policy else None
+    prev = (
+        load_baseline_or_snapshot(Path(args.previous_baseline))
+        if args.previous_baseline
+        else None
+    )
+    approved = approve_baseline(
+        baseline,
+        approved_by=args.approved_by,
+        policy=policy,
+        previous_baseline=prev,
+        notes=args.notes,
+    )
+    out = Path(args.output) if args.output else Path(args.baseline)
+    save_baseline(approved, out)
+    if args.format == "json":
+        sys.stdout.write(render_json(approved))
+    else:
+        sys.stdout.write(
+            f"Approved baseline '{approved.baseline_id}' (seq={approved.baseline_sequence}, "
+            f"approved_by={approved.approved_by}, approval_digest={approved.approval_digest})\n"
+        )
+    return EXIT_OK
+
+
+def _cmd_baseline_verify(args: argparse.Namespace) -> int:
+    baseline = load_baseline_or_snapshot(Path(args.baseline), verify_integrity=False)
+    policy = load_assessment_policy(Path(args.policy)) if args.policy else None
+    res = verify_baseline_authenticity(
+        baseline,
+        expected_digest=args.expected_digest,
+        expected_policy=policy,
+        min_sequence=args.min_sequence,
+        max_age_days=args.max_age_days,
+        require_approved=not args.allow_candidate,
+    )
+    if args.format == "json":
+        sys.stdout.write(render_json(res))
+    else:
+        status = "VALID" if res.valid else "INVALID"
+        sys.stdout.write(
+            f"Baseline authenticity: {status} (lifecycle={res.lifecycle_status.value}, "
+            f"seq={res.baseline_sequence}, integrity={res.integrity_ok}, "
+            f"approval={res.approval_binding_ok}, ext_pin={res.external_digest_ok})\n"
+        )
+        for reason in res.reasons:
+            sys.stdout.write(f"  - {reason}\n")
+    return EXIT_OK if res.valid else EXIT_INVALID_INPUT
+
+
+def _cmd_gate(args: argparse.Namespace) -> int:
+    bundle = load_offline_snapshot(Path(args.snapshot))
+    gp = GatePolicy()
+    if args.gate_policy:
+        try:
+            gp = GatePolicy.model_validate(
+                json.loads(Path(args.gate_policy).read_text(encoding="utf-8"))
+            )
+        except (OSError, json.JSONDecodeError, ValidationError) as exc:
+            raise PolicyLoadError(f"Invalid gate policy: {exc}") from exc
+    if args.fail_on:
+        gp = gp.model_copy(update={"fail_on_severity": Severity(args.fail_on)})
+    if args.require_approved_baseline:
+        gp = gp.model_copy(update={"require_approved_baseline": True})
+
+    a_pol = (
+        load_assessment_policy(Path(args.assessment_policy)) if args.assessment_policy else None
+    )
+    r_pol = (
+        load_regression_policy(Path(args.regression_policy)) if args.regression_policy else None
+    )
+    base = (
+        load_baseline_or_snapshot(Path(args.baseline), verify_integrity=False)
+        if args.baseline
+        else None
+    )
+    sup = load_suppression_manifest(Path(args.suppressions)) if args.suppressions else None
+
+    result = evaluate_security_gate(
+        bundle,
+        gate_policy=gp,
+        assessment_policy=a_pol,
+        regression_policy=r_pol,
+        baseline=base,
+        expected_baseline_digest=args.expected_baseline_digest,
+        suppressions=sup,
+    )
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(result), out)
+    else:
+        _write_or_print(_render_gate_terminal(result), out)
+    return result.exit_code
+
+
 def _cmd_rules_list(args: argparse.Namespace) -> int:
     rules = list_rule_metadata(include_extended=True)
     if args.format == "json":
@@ -920,6 +1055,55 @@ def build_parser() -> argparse.ArgumentParser:
     p_bcomp.add_argument("--output")
     p_bcomp.set_defaults(handler=_cmd_baseline_compare)
 
+    p_bapp = base_sub.add_parser(
+        "approve", help="Transition a candidate baseline into an approved trusted baseline"
+    )
+    p_bapp.add_argument("baseline", help="Path to candidate SecurityBaseline JSON")
+    p_bapp.add_argument("--approved-by", required=True, help="Approver identity")
+    p_bapp.add_argument("--previous-baseline", help="Previous approved baseline for sequencing")
+    p_bapp.add_argument("--policy", help="Optional AssessmentPolicy JSON to bind by digest")
+    p_bapp.add_argument("--notes", help="Optional approval notes")
+    p_bapp.add_argument("--output", help="Output path (defaults to overwriting baseline path)")
+    p_bapp.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_bapp.set_defaults(handler=_cmd_baseline_approve)
+
+    p_bver = base_sub.add_parser(
+        "verify",
+        help="Verify baseline integrity, approval binding, authenticity pin, and freshness",
+    )
+    p_bver.add_argument("baseline", help="Path to SecurityBaseline JSON")
+    p_bver.add_argument(
+        "--expected-digest",
+        help="Externally retained SHA-256 baseline_fingerprint or approval_digest trust anchor",
+    )
+    p_bver.add_argument("--policy", help="Expected AssessmentPolicy JSON")
+    p_bver.add_argument("--min-sequence", type=int, default=1)
+    p_bver.add_argument("--max-age-days", type=int)
+    p_bver.add_argument("--allow-candidate", action="store_true")
+    p_bver.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_bver.set_defaults(handler=_cmd_baseline_verify)
+
+    # gate
+    p_gate = subparsers.add_parser(
+        "gate",
+        help="Run coverage-aware continuous security gate (exit 0/1/2/3/4)",
+    )
+    p_gate.add_argument("--snapshot", required=True, help="Observed MCP snapshot JSON")
+    p_gate.add_argument("--gate-policy", help="Optional GatePolicy JSON")
+    p_gate.add_argument("--assessment-policy", help="Optional AssessmentPolicy JSON")
+    p_gate.add_argument("--regression-policy", help="Optional RegressionPolicy JSON")
+    p_gate.add_argument("--baseline", help="Optional SecurityBaseline JSON")
+    p_gate.add_argument(
+        "--expected-baseline-digest",
+        help="Externally retained SHA-256 digest authenticating the baseline",
+    )
+    p_gate.add_argument("--suppressions", help="Optional inquisitor.suppressions/v1 JSON")
+    p_gate.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
+    p_gate.add_argument("--require-approved-baseline", action="store_true")
+    p_gate.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_gate.add_argument("--output", help="Write gate evaluation result to file")
+    p_gate.set_defaults(handler=_cmd_gate)
+
     # report
     p_rep = subparsers.add_parser(
         "report", help="Render any saved INQUISITOR JSON report artifact"
@@ -963,6 +1147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         BaselineIntegrityError,
         BehavioralAuthorizationError,
         ResourceLimitExceededError,
+        SuppressionValidationError,
     ) as exc:
         sys.stderr.write(f"Input/Authorization Error: {redact_sensitive_text(str(exc))}\n")
         return EXIT_INVALID_INPUT

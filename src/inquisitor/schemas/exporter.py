@@ -22,21 +22,24 @@ from inquisitor import (
     CONFIG_AUDIT_SCHEMA_VERSION,
     EVIDENCE_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
+    GATE_RESULT_SCHEMA_VERSION,
     GRAPH_DIFF_SCHEMA_VERSION,
     HISTORY_SCHEMA_VERSION,
     POLICY_RECOMMENDATION_SCHEMA_VERSION,
     SOURCE_AUDIT_SCHEMA_VERSION,
     SUPPLY_CHAIN_SCHEMA_VERSION,
+    SUPPRESSION_SCHEMA_VERSION,
     TARGET_MANIFEST_SCHEMA_VERSION,
 )
 from inquisitor.behavioral import BehavioralVerificationReport
 from inquisitor.config_audit import ConfigAuditReport
+from inquisitor.gates import GateEvaluationResult
 from inquisitor.graph import CapabilityGraph, CapabilityGraphDiff
 from inquisitor.models.baseline import BaselineComparison, SecurityBaseline
 from inquisitor.models.evidence import EvidenceBundle
 from inquisitor.models.policy import ApprovedTargetManifest
 from inquisitor.models.report import AssessmentReport
-from inquisitor.policies import PolicyRecommendationBundle
+from inquisitor.policies import PolicyRecommendationBundle, SuppressionManifest
 from inquisitor.reporting.history_reporter import AssessmentHistoryReport
 from inquisitor.rules.cross_server import FleetAssessmentReport
 from inquisitor.source_audit import SourceAuditReport
@@ -57,6 +60,8 @@ CONTRACT_MODELS: dict[str, type[BaseModel]] = {
     TARGET_MANIFEST_SCHEMA_VERSION: ApprovedTargetManifest,
     CAPABILITY_GRAPH_SCHEMA_VERSION: CapabilityGraph,
     GRAPH_DIFF_SCHEMA_VERSION: CapabilityGraphDiff,
+    SUPPRESSION_SCHEMA_VERSION: SuppressionManifest,
+    GATE_RESULT_SCHEMA_VERSION: GateEvaluationResult,
 }
 
 

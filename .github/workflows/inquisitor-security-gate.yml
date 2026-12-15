@@ -1,5 +1,17 @@
 name: INQUISITOR MCP Security Gate
 
+# SECURITY TRUST ASSUMPTIONS (Documented per Phase IX):
+# 1. Defaults strictly to OFFLINE metadata/source/gate inspection — never
+#    executes untrusted PR MCP server code or arbitrary install scripts.
+# 2. Baseline authenticity requires supplying `expected_baseline_digest` from a
+#    trusted out-of-band source (protected Git branch/tag, repository variable,
+#    or signed release artifact) rather than trusting a PR-modified file.
+# 3. External hosted repository controls (branch protection, CODEOWNERS on
+#    `.github/workflows/`, `policies/`, and `baselines/`, and required status
+#    checks) MUST be configured on GitHub before treating this gate as enforced.
+#    NOTE: No hosted remote repository is currently active; hosted execution
+#    remains explicitly pending until publication.
+
 on:
   workflow_call:
     inputs:
@@ -9,6 +21,21 @@ on:
         type: string
       baseline_path:
         description: Optional approved baseline JSON for regression gating
+        required: false
+        type: string
+        default: ""
+      expected_baseline_digest:
+        description: Independently retained SHA-256 baseline/approval digest trust anchor
+        required: false
+        type: string
+        default: ""
+      gate_policy_path:
+        description: Optional GatePolicy JSON enforcing coverage requirements
+        required: false
+        type: string
+        default: ""
+      suppressions_path:
+        description: Optional inquisitor.suppressions/v1 JSON
         required: false
         type: string
         default: ""
@@ -34,6 +61,21 @@ on:
         required: false
         type: string
         default: ""
+      expected_baseline_digest:
+        description: Optional expected SHA-256 baseline/approval digest
+        required: false
+        type: string
+        default: ""
+      gate_policy_path:
+        description: Optional GatePolicy JSON
+        required: false
+        type: string
+        default: ""
+      suppressions_path:
+        description: Optional inquisitor.suppressions/v1 JSON
+        required: false
+        type: string
+        default: ""
       source_path:
         description: Optional source path for static audit
         required: false
@@ -45,35 +87,67 @@ on:
         type: string
         default: "high"
 
-permissions:
-  contents: read
-  security-events: write
+permissions: {}
 
 jobs:
   mcp-security-assessment:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (read-only, no persisted credentials)
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install INQUISITOR
-        run: python -m pip install .
+      - name: Install INQUISITOR (offline package install without executing target servers)
+        run: python -m pip install --no-build-isolation . || python -m pip install .
 
-      - name: Run deterministic MCP metadata assessment (SARIF 2.1.0)
-        id: scan
+      - name: Run coverage-aware continuous assurance gate
+        id: gate
         continue-on-error: true
+        env:
+          SNAPSHOT_PATH: ${{ inputs.snapshot_path }}
+          BASELINE_PATH: ${{ inputs.baseline_path }}
+          EXPECTED_DIGEST: ${{ inputs.expected_baseline_digest }}
+          GATE_POLICY_PATH: ${{ inputs.gate_policy_path }}
+          SUPPRESSIONS_PATH: ${{ inputs.suppressions_path }}
+          FAIL_ON: ${{ inputs.fail_on }}
         run: |
           mkdir -p inquisitor-out
+          ARGS=(--snapshot "$SNAPSHOT_PATH" --fail-on "$FAIL_ON" --format json --output inquisitor-out/gate-result.json)
+          if [ -n "$BASELINE_PATH" ]; then
+            ARGS+=(--baseline "$BASELINE_PATH" --require-approved-baseline)
+          fi
+          if [ -n "$EXPECTED_DIGEST" ]; then
+            ARGS+=(--expected-baseline-digest "$EXPECTED_DIGEST")
+          fi
+          if [ -n "$GATE_POLICY_PATH" ]; then
+            ARGS+=(--gate-policy "$GATE_POLICY_PATH")
+          fi
+          if [ -n "$SUPPRESSIONS_PATH" ]; then
+            ARGS+=(--suppressions "$SUPPRESSIONS_PATH")
+          fi
+          inquisitor gate "${ARGS[@]}"
+
+      - name: Generate deterministic MCP metadata SARIF 2.1.0 report
+        id: scan
+        continue-on-error: true
+        env:
+          SNAPSHOT_PATH: ${{ inputs.snapshot_path }}
+          FAIL_ON: ${{ inputs.fail_on }}
+        run: |
           inquisitor scan \
-            --snapshot "${{ inputs.snapshot_path }}" \
+            --snapshot "$SNAPSHOT_PATH" \
             --format sarif \
             --output inquisitor-out/mcp-assessment.sarif.json \
-            --fail-on "${{ inputs.fail_on }}"
+            --fail-on "$FAIL_ON"
 
       - name: Upload MCP assessment SARIF to GitHub Code Scanning
         if: always() && hashFiles('inquisitor-out/mcp-assessment.sarif.json') != ''
@@ -82,35 +156,21 @@ jobs:
           sarif_file: inquisitor-out/mcp-assessment.sarif.json
           category: inquisitor-mcp-metadata
 
-      - name: Run baseline regression gate (when baseline provided)
-        if: inputs.baseline_path != ''
-        id: regression
-        continue-on-error: true
-        run: |
-          inquisitor baseline compare \
-            "${{ inputs.baseline_path }}" \
-            "${{ inputs.snapshot_path }}" \
-            --format sarif \
-            --output inquisitor-out/mcp-regression.sarif.json
-
-      - name: Upload regression SARIF to GitHub Code Scanning
-        if: always() && hashFiles('inquisitor-out/mcp-regression.sarif.json') != ''
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: inquisitor-out/mcp-regression.sarif.json
-          category: inquisitor-mcp-regression
-
-      - name: Run static source audit (when source_path provided)
+      - name: Run static source audit (offline only, when source_path provided)
         if: inputs.source_path != ''
         id: source_audit
         continue-on-error: true
+        env:
+          SOURCE_PATH: ${{ inputs.source_path }}
+          SNAPSHOT_PATH: ${{ inputs.snapshot_path }}
+          FAIL_ON: ${{ inputs.fail_on }}
         run: |
           inquisitor audit-source \
-            --path "${{ inputs.source_path }}" \
-            --snapshot "${{ inputs.snapshot_path }}" \
+            --path "$SOURCE_PATH" \
+            --snapshot "$SNAPSHOT_PATH" \
             --format sarif \
             --output inquisitor-out/mcp-source.sarif.json \
-            --fail-on "${{ inputs.fail_on }}"
+            --fail-on "$FAIL_ON"
 
       - name: Upload source audit SARIF to GitHub Code Scanning
         if: always() && hashFiles('inquisitor-out/mcp-source.sarif.json') != ''
@@ -119,8 +179,8 @@ jobs:
           sarif_file: inquisitor-out/mcp-source.sarif.json
           category: inquisitor-mcp-source
 
-      - name: Enforce security gate outcome
-        if: steps.scan.outcome == 'failure' || steps.regression.outcome == 'failure' || steps.source_audit.outcome == 'failure'
+      - name: Enforce continuous assurance gate outcome
+        if: steps.gate.outcome == 'failure' || steps.source_audit.outcome == 'failure'
         run: |
-          echo "INQUISITOR security gate failed threshold or regression policy."
+          echo "INQUISITOR security gate failed (policy, regression, authenticity, or coverage gap)."
           exit 1
