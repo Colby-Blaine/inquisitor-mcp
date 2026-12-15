@@ -17,10 +17,12 @@ from inquisitor import (
     ASSESSMENT_SCHEMA_VERSION,
     BASELINE_SCHEMA_VERSION,
     BEHAVIORAL_SCHEMA_VERSION,
+    CAPABILITY_GRAPH_SCHEMA_VERSION,
     COMPARISON_SCHEMA_VERSION,
     CONFIG_AUDIT_SCHEMA_VERSION,
     EVIDENCE_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
+    GRAPH_DIFF_SCHEMA_VERSION,
     HISTORY_SCHEMA_VERSION,
     POLICY_RECOMMENDATION_SCHEMA_VERSION,
     SOURCE_AUDIT_SCHEMA_VERSION,
@@ -29,6 +31,7 @@ from inquisitor import (
 )
 from inquisitor.behavioral import BehavioralVerificationReport
 from inquisitor.config_audit import ConfigAuditReport
+from inquisitor.graph import CapabilityGraph, CapabilityGraphDiff
 from inquisitor.models.baseline import BaselineComparison, SecurityBaseline
 from inquisitor.models.evidence import EvidenceBundle
 from inquisitor.models.policy import ApprovedTargetManifest
@@ -52,6 +55,8 @@ CONTRACT_MODELS: dict[str, type[BaseModel]] = {
     POLICY_RECOMMENDATION_SCHEMA_VERSION: PolicyRecommendationBundle,
     HISTORY_SCHEMA_VERSION: AssessmentHistoryReport,
     TARGET_MANIFEST_SCHEMA_VERSION: ApprovedTargetManifest,
+    CAPABILITY_GRAPH_SCHEMA_VERSION: CapabilityGraph,
+    GRAPH_DIFF_SCHEMA_VERSION: CapabilityGraphDiff,
 }
 
 

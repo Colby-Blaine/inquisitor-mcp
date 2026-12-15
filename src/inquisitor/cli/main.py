@@ -22,6 +22,7 @@ from pydantic import ValidationError
 from inquisitor import (
     ASSESSMENT_SCHEMA_VERSION,
     BEHAVIORAL_SCHEMA_VERSION,
+    CAPABILITY_GRAPH_SCHEMA_VERSION,
     COMPARISON_SCHEMA_VERSION,
     CONFIG_AUDIT_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
@@ -51,6 +52,15 @@ from inquisitor.collectors import (
 )
 from inquisitor.config_audit import CONFIG_AUDIT_RULES, ConfigAuditReport, audit_mcp_config
 from inquisitor.execution import IsolationUnavailableError
+from inquisitor.graph import (
+    CapabilityGraph,
+    CapabilityGraphDiff,
+    DeploymentContext,
+    GraphChangeSignificance,
+    build_capability_graph,
+    compare_capability_graphs,
+    render_capability_graph_html,
+)
 from inquisitor.limits import ResourceLimitExceededError
 from inquisitor.models.baseline import BaselineComparison
 from inquisitor.models.finding import Finding, Severity
@@ -592,10 +602,96 @@ def _cmd_report(args: argparse.Namespace) -> int:
             else:
                 _write_or_print(render_history_terminal(hist_report), output_path)
             return EXIT_OK
+        if schema_version == CAPABILITY_GRAPH_SCHEMA_VERSION:
+            graph_obj = CapabilityGraph.model_validate(raw)
+            if args.format == "json":
+                _write_or_print(render_json(graph_obj), output_path)
+            elif args.format == "html":
+                _write_or_print(render_capability_graph_html(graph_obj), output_path)
+            else:
+                _write_or_print(_render_graph_terminal(graph_obj), output_path)
+            return EXIT_OK
     except ValidationError as exc:
         raise InvalidSnapshotError(f"Artifact validation failed: {exc}") from exc
 
     raise InvalidSnapshotError(f"Unsupported artifact schema_version {schema_version!r}.")
+
+
+def _render_graph_terminal(
+    graph: CapabilityGraph,
+    diff: CapabilityGraphDiff | None = None,
+) -> str:
+    lines = [
+        "=== INQUISITOR Composite Capability Graph ===",
+        f"Fingerprint:  {graph.graph_fingerprint[:16]}",
+        f"Servers:      {graph.summary.server_count} | Roles: {graph.summary.role_count}",
+        f"Nodes/Edges:  {graph.summary.node_count}/{graph.summary.edge_count} "
+        f"(uncertain edges: {graph.summary.uncertain_edge_count})",
+        f"Paths:        {graph.summary.potential_path_count} "
+        f"(unconstrained high/crit: {graph.summary.unconstrained_high_or_critical_paths})",
+        f"Unknowns:     {graph.summary.unknown_relationship_count}",
+    ]
+    if diff is not None:
+        lines.append(f"Regression:   {diff.summary}")
+        for reg in diff.regressions:
+            lines.append(
+                f"  - [{reg.significance.value.upper()}] ({reg.agent_role}) {reg.explanation}"
+            )
+    for path in graph.potential_paths:
+        lines.append(
+            f"  [{path.severity.value.upper()}] {path.path_id} "
+            f"(role={path.agent_role}, policy={path.policy_status}): {path.title}"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _cmd_graph_build(args: argparse.Namespace) -> int:
+    bundles = [load_offline_snapshot(Path(p)) for p in args.snapshots]
+    ctx: DeploymentContext | None = None
+    if args.deployment_context:
+        raw_ctx = json.loads(Path(args.deployment_context).read_text(encoding="utf-8"))
+        try:
+            ctx = DeploymentContext.model_validate(raw_ctx)
+        except ValidationError as exc:
+            raise InvalidSnapshotError(f"Invalid deployment context: {exc}") from exc
+    graph = build_capability_graph(bundles, deployment_context=ctx)
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(graph), out)
+    elif args.format == "html":
+        _write_or_print(render_capability_graph_html(graph), out)
+    else:
+        _write_or_print(_render_graph_terminal(graph), out)
+    if args.fail_on_high_risk and graph.summary.unconstrained_high_or_critical_paths > 0:
+        return EXIT_THRESHOLD_OR_POLICY_FAIL
+    return EXIT_OK
+
+
+def _cmd_graph_compare(args: argparse.Namespace) -> int:
+    try:
+        base_graph = CapabilityGraph.model_validate(
+            json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+        )
+        curr_graph = CapabilityGraph.model_validate(
+            json.loads(Path(args.current).read_text(encoding="utf-8"))
+        )
+    except (OSError, json.JSONDecodeError, ValidationError) as exc:
+        raise InvalidSnapshotError(f"Invalid capability graph JSON: {exc}") from exc
+    diff = compare_capability_graphs(base_graph, curr_graph)
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(diff), out)
+    elif args.format == "html":
+        _write_or_print(render_capability_graph_html(curr_graph, diff=diff), out)
+    else:
+        _write_or_print(_render_graph_terminal(curr_graph, diff=diff), out)
+    if args.fail_on_regression and diff.highest_significance in {
+        GraphChangeSignificance.HIGH,
+        GraphChangeSignificance.CRITICAL,
+    }:
+        return EXIT_THRESHOLD_OR_POLICY_FAIL
+    return EXIT_OK
 
 
 def _cmd_rules_list(args: argparse.Namespace) -> int:
@@ -747,6 +843,48 @@ def build_parser() -> argparse.ArgumentParser:
     p_hist.add_argument("--format", choices=("terminal", "json", "html"), default="terminal")
     p_hist.add_argument("--output", help="Write history timeline report to file")
     p_hist.set_defaults(handler=_cmd_history)
+
+    # graph
+    p_graph = subparsers.add_parser(
+        "graph", help="Build or compare composite capability graphs across MCP fleets"
+    )
+    graph_sub = p_graph.add_subparsers(dest="graph_command", required=True)
+
+    p_gbuild = graph_sub.add_parser(
+        "build", help="Build a deterministic composite capability graph from snapshots"
+    )
+    p_gbuild.add_argument(
+        "--snapshots",
+        nargs="+",
+        required=True,
+        help="One or more MCP snapshot JSON files",
+    )
+    p_gbuild.add_argument(
+        "--deployment-context",
+        help="Optional DeploymentContext JSON specifying agent roles, trust domains, and policies",
+    )
+    p_gbuild.add_argument("--format", choices=("terminal", "json", "html"), default="terminal")
+    p_gbuild.add_argument("--output", help="Write capability graph output to file")
+    p_gbuild.add_argument(
+        "--fail-on-high-risk",
+        action="store_true",
+        help="Exit 1 if unconstrained high/critical composite paths are modeled",
+    )
+    p_gbuild.set_defaults(handler=_cmd_graph_build)
+
+    p_gcomp = graph_sub.add_parser(
+        "compare", help="Detect composite capability regressions between two saved graphs"
+    )
+    p_gcomp.add_argument("baseline", help="Baseline capability graph JSON")
+    p_gcomp.add_argument("current", help="Current capability graph JSON")
+    p_gcomp.add_argument("--format", choices=("terminal", "json", "html"), default="terminal")
+    p_gcomp.add_argument("--output", help="Write comparison report to file")
+    p_gcomp.add_argument(
+        "--fail-on-regression",
+        action="store_true",
+        help="Exit 1 if a HIGH or CRITICAL composite graph regression is detected",
+    )
+    p_gcomp.set_defaults(handler=_cmd_graph_compare)
 
     # schemas
     p_sch = subparsers.add_parser("schemas", help="Export versioned JSON Schema contracts")

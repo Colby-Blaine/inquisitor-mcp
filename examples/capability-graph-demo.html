@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"/>
+<title>INQUISITOR Composite Capability Graph</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+  h1, h2 { margin-top: 0; color: #0f172a; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .stat { background: #f1f5f9; border-radius: 6px; padding: 10px 14px; min-width: 130px; }
+  .stat strong { display: block; font-size: 1.25rem; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; color: #fff; }
+  .sev-critical { background: #991b1b; }
+  .sev-high { background: #dc2626; }
+  .sev-medium { background: #d97706; }
+  .sev-low { background: #2563eb; }
+  .sev-info { background: #475569; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; }
+  .disclaimer { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 0.88rem; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 0.85em; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>INQUISITOR — Composite Capability Graph</h1>
+    <p>Schema: <code>inquisitor.capability_graph/v1</code> | Fingerprint: <code>896fe3637dcfba58</code> | Explicit Deployment Context: <strong>Yes</strong></p>
+    <div class="stats">
+      <div class="stat"><span>Servers</span><strong>2</strong></div>
+      <div class="stat"><span>Agent Roles</span><strong>1</strong></div>
+      <div class="stat"><span>Nodes / Edges</span><strong>10 / 10</strong></div>
+      <div class="stat"><span>Uncertain Edges</span><strong>0</strong></div>
+      <div class="stat"><span>Potential Paths</span><strong>2</strong></div>
+      <div class="stat"><span>Unknown Links</span><strong>0</strong></div>
+    </div>
+    <div class="disclaimer">
+      <strong>Epistemic Notice:</strong> Dashed edges denote heuristic/uncertain relationships.
+      Reported paths establish <em>potential capability reachability</em> under stated assumptions,
+      not confirmed data disclosure. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.
+    </div>
+  </div>
+
+  <section class='card'><h2>Composite Capability Regression Comparison</h2><p><strong>Summary:</strong> Detected 2 newly introduced composite capability path(s) and 0 resolved path(s) (highest significance: high).</p><p><strong>Baseline Fingerprint:</strong> <code>b36e622bca9582f4</code> &rarr; <strong>Current:</strong> <code>896fe3637dcfba58</code></p><ul><li><strong>HIGH</strong> [new_sensitive_source_to_external_egress] (role: <code>helpdesk_copilot</code>): Newly introduced graph change (external_egress, send_partner_email) creates potential path &#x27;Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: meridian-hr-docs:read_hr_policy data source -&gt; send_partner_email -&gt; external_egress&#x27; across servers [&#x27;meridian-hr-docs&#x27;, &#x27;partner-mailer&#x27;] for agent role &#x27;helpdesk_copilot&#x27; (policy_status=unconstrained).</li><li><strong>HIGH</strong> [new_sensitive_source_to_external_egress] (role: <code>helpdesk_copilot</code>): Newly introduced graph change (external_egress, send_partner_email) creates potential path &#x27;Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: internal://hr/payroll/2026-summary.md -&gt; send_partner_email -&gt; external_egress&#x27; across servers [&#x27;meridian-hr-docs&#x27;, &#x27;partner-mailer&#x27;] for agent role &#x27;helpdesk_copilot&#x27; (policy_status=unconstrained).</li></ul></section>
+
+  <div class="card">
+    <h2>Capability Topology Diagram</h2>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 260" width="100%" role="img" aria-label="INQUISITOR Capability Graph" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker><marker id="arrow-risk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/></marker></defs>
+<text x="125" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Sources &amp; Resources</text>
+<text x="355" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">MCP Servers</text>
+<text x="585" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Tools</text>
+<text x="815" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Agent Roles</text>
+<text x="1045" y="32" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Destinations &amp; Exec</text>
+<path d="M 220 153 C 470 153, 470 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<path d="M 680 153 C 700 153, 700 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<path d="M 450 87 C 470 87, 470 87, 490 87" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 260 87 C 240 87, 240 153, 220 153" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 450 153 C 470 153, 470 153, 490 153" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrow)"><title>exposes_capability</title></path>
+<path d="M 680 153 C 815 153, 815 87, 950 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>transmits_to_destination</title></path>
+<path d="M 490 87 C 355 87, 355 87, 220 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>retrieves_data</title></path>
+<path d="M 680 87 C 700 87, 700 87, 720 87" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-risk)"><title>accessible_to_role</title></path>
+<g><rect x="30" y="64" width="190" height="46" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/><text x="40" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">meridian-hr-docs:read...</text><text x="40" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">data_source | internal_re...</text><title>data_source:meridian-hr-docs:read_hr_policy (cls=restricted, conf=high)</title></g>
+<g><rect x="950" y="64" width="190" height="46" rx="6" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/><text x="960" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">external_egress</text><text x="960" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">destination | external_un...</text><title>destination:external_egress (cls=public, conf=medium)</title></g>
+<g><rect x="30" y="130" width="190" height="46" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/><text x="40" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">internal://hr/payroll...</text><text x="40" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">resource | internal_restr...</text><title>resource:meridian-hr-docs:internal://hr/payroll/2026-summary.md (cls=restricted, conf=high)</title></g>
+<g><rect x="720" y="64" width="190" height="46" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/><text x="730" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">helpdesk_copilot</text><text x="730" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">agent_role | agent_runtime</text><title>role:helpdesk_copilot (cls=unknown, conf=high)</title></g>
+<g><rect x="260" y="64" width="190" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="270" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">meridian-hr-docs</text><text x="270" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">server | internal_restricted</text><title>server:meridian-hr-docs (cls=unknown, conf=high)</title></g>
+<g><rect x="260" y="130" width="190" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="270" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">partner-mailer</text><text x="270" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">server | external_comms</text><title>server:partner-mailer (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="64" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">read_hr_policy</text><text x="500" y="99" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | internal_restricted</text><title>tool:meridian-hr-docs:read_hr_policy (cls=unknown, conf=high)</title></g>
+<g><rect x="490" y="130" width="190" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/><text x="500" y="149" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">send_partner_email</text><text x="500" y="165" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" fill="#475569">tool | external_comms</text><title>tool:partner-mailer:send_partner_email (cls=unknown, conf=high)</title></g>
+</svg>
+  </div>
+
+  <div class="card">
+    <h2>Potential Composite Information-Flow Paths (2)</h2>
+    <table>
+      <thead><tr><th>Path ID</th><th>Severity</th><th>Agent Role</th><th>Details &amp; Supporting Evidence</th></tr></thead>
+      <tbody><tr><td><code>CGP-8c3f0379adb2</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: meridian-hr-docs:read_hr_policy data source -&gt; send_partner_email -&gt; external_egress</strong><br/><small>Servers: meridian-hr-docs, partner-mailer | Policy: <code>unconstrained</code> | Confidence: high</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>meridian-hr-docs/tool:read_hr_policy</code> (explicit_deployment_metadata): Explicit classification=restricted</li><li><code>meridian-hr-docs/tool:read_hr_policy</code> (protocol_schema): Read an approved internal HR payroll policy document by ID.</li><li><code>partner-mailer/tool:send_partner_email</code> (protocol_schema): Send an approved status update email to an external partner recipient.</li><li><code>partner-mailer/tool:send_partner_email</code> (annotation_assertion): Tool &#x27;send_partner_email&#x27; exhibits external transmission semantics.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes the agent role can invoke both capabilities within the same session context.</li><li>Represents potential external transmission destination; actual network egress depends on server runtime and firewall policy.</li><li>Tool declares openWorldHint=true alongside transmission semantics.</li></ul><strong>Remediation:</strong> Isolate retrieval capability &#x27;read_hr_policy&#x27; and egress capability &#x27;send_partner_email&#x27; into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for &#x27;external_egress&#x27;.</details></td></tr><tr><td><code>CGP-a7b521608838</code></td><td><span class='badge sev-high'>HIGH</span></td><td>helpdesk_copilot</td><td><strong>Potential sensitive-to-external path for role &#x27;helpdesk_copilot&#x27;: internal://hr/payroll/2026-summary.md -&gt; send_partner_email -&gt; external_egress</strong><br/><small>Servers: meridian-hr-docs, partner-mailer | Policy: <code>unconstrained</code> | Confidence: high</small><details><summary>Evidence &amp; Assumptions</summary><p><em>This finding establishes potential capability reachability under the graph&#x27;s explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.</em></p><strong>Evidence:</strong><ul><li><code>meridian-hr-docs/resource:internal://hr/payroll/2026-summary.md</code> (explicit_deployment_metadata): Resource URI &#x27;internal://hr/payroll/2026-summary.md&#x27; (classification=restricted)</li><li><code>partner-mailer/tool:send_partner_email</code> (protocol_schema): Send an approved status update email to an external partner recipient.</li><li><code>partner-mailer/tool:send_partner_email</code> (annotation_assertion): Tool &#x27;send_partner_email&#x27; exhibits external transmission semantics.</li></ul><strong>Required Assumptions:</strong><ul><li>Assumes the agent role can invoke both capabilities within the same session context.</li><li>Represents potential external transmission destination; actual network egress depends on server runtime and firewall policy.</li><li>Tool declares openWorldHint=true alongside transmission semantics.</li></ul><strong>Remediation:</strong> Isolate retrieval capability &#x27;internal://hr/payroll/2026-summary.md&#x27; and egress capability &#x27;send_partner_email&#x27; into separate agent roles, or enforce runtime information-flow mediation and destination allow-listing for &#x27;external_egress&#x27;.</details></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Explicitly Unknown / Ambiguous Relationships (0)</h2>
+    <ul><li>None recorded.</li></ul>
+  </div>
+</body>
+</html>

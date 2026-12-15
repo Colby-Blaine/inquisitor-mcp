@@ -1,0 +1,369 @@
+{
+  "$defs": {
+    "Confidence": {
+      "description": "Confidence in the accuracy of the rule's observation.",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "EpistemicClass": {
+      "description": "Explicit separation of directly observed violations from inferred risks and gaps.",
+      "enum": [
+        "confirmed_violation",
+        "suspected_weakness",
+        "informational",
+        "indeterminate"
+      ],
+      "title": "EpistemicClass",
+      "type": "string"
+    },
+    "FlowPathType": {
+      "description": "Security-relevant composite capability path categories.",
+      "enum": [
+        "sensitive_source_to_external_egress",
+        "credential_to_execution_surface",
+        "trust_domain_crossing",
+        "cross_server_resource_overlap"
+      ],
+      "title": "FlowPathType",
+      "type": "string"
+    },
+    "GraphChangeSignificance": {
+      "description": "Security significance of a composite capability graph change.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ],
+      "title": "GraphChangeSignificance",
+      "type": "string"
+    },
+    "GraphEvidenceRef": {
+      "additionalProperties": false,
+      "description": "Supporting evidence snippet justifying a graph node, edge, or path.",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/InferenceBasis"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "source_component": {
+          "title": "Source Component",
+          "type": "string"
+        },
+        "source_server": {
+          "title": "Source Server",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_server",
+        "source_component",
+        "basis",
+        "excerpt"
+      ],
+      "title": "GraphEvidenceRef",
+      "type": "object"
+    },
+    "GraphRegressionFinding": {
+      "additionalProperties": false,
+      "description": "Explanation of a newly introduced or modified composite capability risk.",
+      "properties": {
+        "agent_role": {
+          "title": "Agent Role",
+          "type": "string"
+        },
+        "causing_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Causing Nodes",
+          "type": "array"
+        },
+        "change_type": {
+          "title": "Change Type",
+          "type": "string"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "participating_servers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Participating Servers",
+          "type": "array"
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Id"
+        },
+        "significance": {
+          "$ref": "#/$defs/GraphChangeSignificance"
+        }
+      },
+      "required": [
+        "change_type",
+        "significance",
+        "agent_role",
+        "explanation"
+      ],
+      "title": "GraphRegressionFinding",
+      "type": "object"
+    },
+    "InferenceBasis": {
+      "description": "Provenance of a node classification or inferred relationship.",
+      "enum": [
+        "explicit_deployment_metadata",
+        "protocol_schema",
+        "annotation_assertion",
+        "lexical_heuristic",
+        "unverified_default"
+      ],
+      "title": "InferenceBasis",
+      "type": "string"
+    },
+    "PotentialFlowPath": {
+      "additionalProperties": false,
+      "description": "Evidence-backed potential capability composition path.",
+      "properties": {
+        "agent_role": {
+          "title": "Agent Role",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "edge_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Edge Ids",
+          "type": "array"
+        },
+        "epistemic_class": {
+          "$ref": "#/$defs/EpistemicClass",
+          "default": "suspected_weakness"
+        },
+        "flow_type": {
+          "$ref": "#/$defs/FlowPathType"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "participating_servers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Participating Servers",
+          "type": "array"
+        },
+        "path_id": {
+          "title": "Path Id",
+          "type": "string"
+        },
+        "policy_status": {
+          "default": "unconstrained",
+          "title": "Policy Status",
+          "type": "string"
+        },
+        "reachability_disclaimer": {
+          "default": "This finding establishes potential capability reachability under the graph's explicit deployment assumptions. It does NOT prove that restricted data was retrieved, that an agent attempted disclosure, that the destination is network-reachable, or that runtime authorization policies would permit transfer.",
+          "title": "Reachability Disclaimer",
+          "type": "string"
+        },
+        "remediation": {
+          "title": "Remediation",
+          "type": "string"
+        },
+        "required_assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Assumptions",
+          "type": "array"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "supporting_evidence": {
+          "items": {
+            "$ref": "#/$defs/GraphEvidenceRef"
+          },
+          "title": "Supporting Evidence",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "trust_domains_crossed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Trust Domains Crossed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path_id",
+        "flow_type",
+        "title",
+        "agent_role",
+        "node_ids",
+        "edge_ids",
+        "participating_servers",
+        "severity",
+        "confidence",
+        "remediation"
+      ],
+      "title": "PotentialFlowPath",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "$id": "https://inquisitor.mcp.local/schemas/inquisitor.graph_diff.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned composite capability regression comparison between two graphs.",
+  "properties": {
+    "assumption_changes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumption Changes",
+      "type": "array"
+    },
+    "assurance_disclaimer": {
+      "default": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "baseline_fingerprint": {
+      "title": "Baseline Fingerprint",
+      "type": "string"
+    },
+    "compared_at": {
+      "title": "Compared At",
+      "type": "string"
+    },
+    "current_fingerprint": {
+      "title": "Current Fingerprint",
+      "type": "string"
+    },
+    "highest_significance": {
+      "$ref": "#/$defs/GraphChangeSignificance",
+      "default": "none"
+    },
+    "inquisitor_version": {
+      "default": "0.4.0",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "new_execution_surfaces": {
+      "items": {
+        "type": "string"
+      },
+      "title": "New Execution Surfaces",
+      "type": "array"
+    },
+    "new_risky_paths": {
+      "items": {
+        "$ref": "#/$defs/PotentialFlowPath"
+      },
+      "title": "New Risky Paths",
+      "type": "array"
+    },
+    "new_trust_domain_crossings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "New Trust Domain Crossings",
+      "type": "array"
+    },
+    "newly_exposed_sensitive_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Newly Exposed Sensitive Sources",
+      "type": "array"
+    },
+    "newly_reachable_destinations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Newly Reachable Destinations",
+      "type": "array"
+    },
+    "regressions": {
+      "items": {
+        "$ref": "#/$defs/GraphRegressionFinding"
+      },
+      "title": "Regressions",
+      "type": "array"
+    },
+    "resolved_risky_paths": {
+      "items": {
+        "$ref": "#/$defs/PotentialFlowPath"
+      },
+      "title": "Resolved Risky Paths",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "inquisitor.graph_diff/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "compared_at",
+    "baseline_fingerprint",
+    "current_fingerprint",
+    "summary"
+  ],
+  "title": "CapabilityGraphDiff",
+  "type": "object"
+}

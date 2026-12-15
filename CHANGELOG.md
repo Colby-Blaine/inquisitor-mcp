@@ -2,6 +2,16 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0-dev] — 2026-12-15 (Phase VIII Convergence, Tag `research-phase-viii-convergence`)
+
+### Added
+- **Composite Capability Graph Engine (`src/inquisitor/graph/`):** Versioned `inquisitor.capability_graph/v1` and `inquisitor.graph_diff/v1` contracts modeling servers, tools, resources, agent roles, data sources, destinations, execution surfaces, and trust domains with explicit evidence provenance, assumptions, and bounded limits (`max_graph_nodes`, `max_graph_edges`, `max_graph_path_depth`).
+- **Role- & Policy-Aware Potential Flow Analysis (`analyzer.py`):** Distinguishes potential capability reachability from observed disclosure, respects `DeploymentContext.agent_roles` and `destination_policies`, and preserves ambiguous tools explicitly in `unknown_relationships`.
+- **Graph-Based Composite Regression Detection (`regression.py`):** Detects newly introduced risky paths, newly reachable destinations, newly exposed sensitive sources, new execution surfaces, trust-domain crossings, and resolved paths.
+- **Static Zero-JS SVG/HTML Visualizer (`visualizer.py`):** Renders strictly escaped layered capability topology diagrams with dashed uncertain edges and regression overlays (`examples/capability-graph-demo.html`).
+- **CLI & Policy Export Integration:** Added `inquisitor graph build`, `inquisitor graph compare`, `inquisitor report` graph rendering, and advisory `graph_flow_recommendations` inside `inquisitor.policy_recommendation/v1`.
+- **Comparative Fleet Evaluation (`benchmarks/graph_experiment.py`, `docs/CAPABILITY_GRAPH.md`):** Demonstrated `TP=2/2, FP=0/3` vs. `TP=2/2, FP=2/3` for stateless flat fleet rules across 7 controlled scenarios (`0.11–0.39 ms`).
+
 ## [0.5.0-dev] — 2026-12-15 (Phase VII Calibration, Tag `research-phase-vii-calibration`)
 
 ### Added

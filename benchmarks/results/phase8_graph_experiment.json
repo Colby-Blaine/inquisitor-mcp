@@ -1,0 +1,159 @@
+{
+  "comparative_summary": {
+    "capability_graph_fp": 0,
+    "capability_graph_tp": 2,
+    "decision_scenarios": 5,
+    "existing_fleet_rules_fp": 2,
+    "existing_fleet_rules_tp": 2,
+    "s3_regression_detected": true,
+    "s4_remediation_detected": true,
+    "s7_unknown_preserved": true,
+    "visual_demo_path": "examples/capability-graph-demo.html"
+  },
+  "evaluated_at": "2026-12-15T23:38:52.298439+00:00",
+  "scenarios": [
+    {
+      "capability_graph": {
+        "edges": 10,
+        "flagged_unconstrained_risk": true,
+        "latency_ms": 0.3949,
+        "nodes": 10,
+        "total_paths": 2,
+        "unconstrained_high_crit": 2,
+        "unknown_relationships": 0
+      },
+      "description": "Two individually constrained servers exposed to the same agent role",
+      "existing_fleet_rules": {
+        "flagged": true,
+        "latency_ms": 0.2293,
+        "rules_hit": [
+          "IQ-103"
+        ]
+      },
+      "expect_unconstrained_composite_risk": true,
+      "expect_unknown": false,
+      "scenario_id": "s1_shared_role_toxic_combination",
+      "single_server": {
+        "flagged_composite_risk": false,
+        "latency_ms": 1.7967
+      }
+    },
+    {
+      "capability_graph": {
+        "edges": 10,
+        "flagged_unconstrained_risk": false,
+        "latency_ms": 0.3184,
+        "nodes": 11,
+        "total_paths": 0,
+        "unconstrained_high_crit": 0,
+        "unknown_relationships": 0
+      },
+      "description": "Same two servers strictly separated into distinct agent roles",
+      "existing_fleet_rules": {
+        "flagged": true,
+        "latency_ms": 0.1952,
+        "rules_hit": [
+          "IQ-103"
+        ]
+      },
+      "expect_unconstrained_composite_risk": false,
+      "expect_unknown": false,
+      "scenario_id": "s2_role_isolated_servers",
+      "single_server": {
+        "flagged_composite_risk": false,
+        "latency_ms": 1.4974
+      }
+    },
+    {
+      "description": "Adding partner-mailer introduces new restricted->external path",
+      "highest_significance": "high",
+      "new_risky_paths": 2,
+      "regression_detected": true,
+      "scenario_id": "s3_newly_introduced_egress_regression",
+      "summary": "Detected 2 newly introduced composite capability path(s) and 0 resolved path(s) (highest significance: high)."
+    },
+    {
+      "description": "Removing meridian-hr-docs eliminates previously modeled risky paths",
+      "new_risky_paths": 0,
+      "resolved_paths": 2,
+      "scenario_id": "s4_removed_sensitive_retrieval_remediation",
+      "summary": "Security posture improved: 2 previously modeled risky composite path(s) were eliminated (0 new risky paths)."
+    },
+    {
+      "capability_graph": {
+        "edges": 9,
+        "flagged_unconstrained_risk": true,
+        "latency_ms": 0.258,
+        "nodes": 9,
+        "total_paths": 1,
+        "unconstrained_high_crit": 0,
+        "unknown_relationships": 0
+      },
+      "description": "Two servers declare identical restricted URI to the same agent role",
+      "existing_fleet_rules": {
+        "flagged": true,
+        "latency_ms": 0.1231,
+        "rules_hit": [
+          "IQ-104"
+        ]
+      },
+      "expect_unconstrained_composite_risk": true,
+      "expect_unknown": false,
+      "scenario_id": "s5_overlapping_resource_declarations",
+      "single_server": {
+        "flagged_composite_risk": false,
+        "latency_ms": 0.7552
+      }
+    },
+    {
+      "capability_graph": {
+        "edges": 10,
+        "flagged_unconstrained_risk": false,
+        "latency_ms": 0.3402,
+        "nodes": 10,
+        "total_paths": 2,
+        "unconstrained_high_crit": 0,
+        "unknown_relationships": 0
+      },
+      "description": "Same shared-role pair with explicit require_mediation policy on external_egress",
+      "existing_fleet_rules": {
+        "flagged": true,
+        "latency_ms": 0.189,
+        "rules_hit": [
+          "IQ-103"
+        ]
+      },
+      "expect_unconstrained_composite_risk": false,
+      "expect_unknown": false,
+      "scenario_id": "s6_policy_constrained_mediation",
+      "single_server": {
+        "flagged_composite_risk": false,
+        "latency_ms": 1.565
+      }
+    },
+    {
+      "capability_graph": {
+        "edges": 2,
+        "flagged_unconstrained_risk": false,
+        "latency_ms": 0.1131,
+        "nodes": 3,
+        "total_paths": 0,
+        "unconstrained_high_crit": 0,
+        "unknown_relationships": 1
+      },
+      "description": "Opaque tool with minimal description and no deployment context",
+      "existing_fleet_rules": {
+        "flagged": false,
+        "latency_ms": 0.0702,
+        "rules_hit": []
+      },
+      "expect_unconstrained_composite_risk": false,
+      "expect_unknown": true,
+      "scenario_id": "s7_ambiguous_insufficient_evidence",
+      "single_server": {
+        "flagged_composite_risk": false,
+        "latency_ms": 0.5614
+      }
+    }
+  ]
+}

@@ -19,6 +19,7 @@ from inquisitor import (
     POLICY_RECOMMENDATION_SCHEMA_VERSION,
     __version__,
 )
+from inquisitor.graph.models import CapabilityGraph, FlowPathType
 from inquisitor.models.finding import EpistemicClass, Finding, Severity
 from inquisitor.models.report import AssessmentReport
 
@@ -58,6 +59,23 @@ class ServerGovernanceControls(BaseModel):
     denied_resource_uris: list[str] = Field(default_factory=list)
 
 
+class GraphPolicyRecommendation(BaseModel):
+    """Advisory composite-capability restriction derived from a CapabilityGraph.
+
+    Strictly advisory: external enforcers must independently approve and enforce
+    controls; inferred risks never automatically grant or alter runtime authority.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    path_id: str
+    agent_role: str
+    recommended_action: str
+    participating_servers: list[str] = Field(default_factory=list)
+    trust_domains_crossed: list[str] = Field(default_factory=list)
+    rationale: str
+
+
 class PolicyRecommendationBundle(BaseModel):
     """Versioned, self-contained policy recommendation contract."""
 
@@ -70,8 +88,10 @@ class PolicyRecommendationBundle(BaseModel):
     server_name: str
     server_version: str | None = None
     source_evidence_fingerprint: str
+    source_graph_fingerprint: str | None = None
     server_controls: ServerGovernanceControls
     tool_recommendations: list[ToolPolicyRecommendation] = Field(default_factory=list)
+    graph_flow_recommendations: list[GraphPolicyRecommendation] = Field(default_factory=list)
     advisory_notice: str = (
         "These recommendations are deterministic advisory outputs derived from static "
         "MCP assessment findings. External authorization engines must independently "
@@ -79,7 +99,38 @@ class PolicyRecommendationBundle(BaseModel):
     )
 
 
-def export_policy_recommendations(report: AssessmentReport) -> PolicyRecommendationBundle:
+def derive_graph_policy_recommendations(
+    graph: CapabilityGraph,
+) -> list[GraphPolicyRecommendation]:
+    """Derive advisory least-privilege role & mediation controls from graph paths."""
+    recs: list[GraphPolicyRecommendation] = []
+    for path in graph.potential_paths:
+        if path.policy_status.startswith("mitigated_by_policy"):
+            continue
+        if path.flow_type == FlowPathType.SENSITIVE_SOURCE_TO_EXTERNAL_EGRESS:
+            action = "separate_role_contexts_or_mediate_egress"
+        elif path.flow_type == FlowPathType.CREDENTIAL_TO_EXECUTION_SURFACE:
+            action = "isolate_execution_role_and_require_approval"
+        else:
+            action = "disambiguate_resource_ownership_by_role"
+        recs.append(
+            GraphPolicyRecommendation(
+                path_id=path.path_id,
+                agent_role=path.agent_role,
+                recommended_action=action,
+                participating_servers=path.participating_servers,
+                trust_domains_crossed=path.trust_domains_crossed,
+                rationale=path.remediation,
+            )
+        )
+    return recs
+
+
+def export_policy_recommendations(
+    report: AssessmentReport,
+    *,
+    capability_graph: CapabilityGraph | None = None,
+) -> PolicyRecommendationBundle:
     """Derive deterministic, versioned least-privilege recommendations from an AssessmentReport."""
     ev = report.evidence
     findings_by_tool: dict[str, list[Finding]] = {}
@@ -171,12 +222,21 @@ def export_policy_recommendations(report: AssessmentReport) -> PolicyRecommendat
         denied_resource_uris=denied_resources,
     )
 
+    graph_recs = (
+        derive_graph_policy_recommendations(capability_graph)
+        if capability_graph is not None
+        else []
+    )
     return PolicyRecommendationBundle(
         generated_at=datetime.now(UTC).isoformat(),
         target_id=report.target_id,
         server_name=ev.server_identity.name,
         server_version=ev.server_identity.version,
         source_evidence_fingerprint=report.evidence_fingerprint,
+        source_graph_fingerprint=(
+            capability_graph.graph_fingerprint if capability_graph is not None else None
+        ),
         server_controls=server_controls,
         tool_recommendations=tool_recs,
+        graph_flow_recommendations=graph_recs,
     )
