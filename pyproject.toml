@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "capispect"
-version = "0.6.0rc1"
+version = "0.7.0rc1"
 description = "Deterministic MCP security assessment, composite capability analysis, security regression detection, and continuous assurance for AI agent infrastructure."
 readme = "README.md"
 license = { file = "LICENSE" }

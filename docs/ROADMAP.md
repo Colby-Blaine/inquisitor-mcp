@@ -1,6 +1,6 @@
 # Capispect — Project Roadmap
 
-*Last updated: 2026-12-16 | Version: `0.6.0rc1` (Experimental Public Release Candidate — MIT License)*
+*Last updated: 2026-12-16 | Version: `0.7.0rc1` (Experimental Public Release Candidate — MIT License)*
 
 ---
 

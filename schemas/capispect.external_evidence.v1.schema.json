@@ -198,7 +198,7 @@
       "type": "string"
     },
     "capispect_version": {
-      "default": "0.6.0rc1",
+      "default": "0.7.0rc1",
       "title": "Capispect Version",
       "type": "string"
     },

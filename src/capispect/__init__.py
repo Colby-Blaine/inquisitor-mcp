@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.6.0rc1"
+__version__ = "0.7.0rc1"
 
 EVIDENCE_SCHEMA_VERSION = "capispect.evidence/v1"
 BASELINE_SCHEMA_VERSION = "capispect.baseline/v1"

@@ -2,6 +2,23 @@
 
 All notable changes to Capispect (formerly INQUISITOR) are documented in this file.
 
+## [0.7.0rc1] — 2026-12-16 (Specialization, Live Container Isolation & Empirical Benchmark, Tag `v0.7.0rc1`)
+
+### Added
+- **Cryptographic Baseline Authenticity & Rollback Governance (`docs/CRYPTOGRAPHIC_ASSURANCE.md`):** Optional domain-separated Ed25519 baseline envelope signing (`capispect baseline keygen`, `sign`, `verify`, `TrustRootConfig`) alongside external SHA-256 digest anchoring and TUF-inspired external rollback/freshness state (`TrustedBaselineState`, `<=300s` clock-skew tolerance, `supersedes_baseline_fingerprint` chain checks).
+- **External Evidence Ingestion & Correlation (`docs/EXTERNAL_EVIDENCE.md`):** Offline ingestion (`capispect ingest`) for OASIS SARIF 2.1.0, MCPRadar JSON, Cisco MCP Scanner JSON, and MCP Aegis JSON into versioned contracts with strict untrusted-evidence provenance, plus 6-relation cross-source correlation (`capispect correlate`).
+- **Counterfactual Deployment Simulation (`capispect simulate`, `docs/COUNTERFACTUAL_ANALYSIS.md`):** Non-mutating before-merge simulation of server additions/removals, agent-role bindings, trust-domain changes, and destination/execution policy edits (`capispect.counterfactual_proposal/v1` -> `capispect.counterfactual_impact/v1`).
+- **Interactive Stdio-over-Container MCP Discovery & Live Podman Verification (`src/capispect/collectors/mcp_discovery.py`, `src/capispect/execution/isolated_runner.py`, `tests/security/test_live_container_isolation.py`):** Wired `capispect discover --require-isolation` over hardened containers (`--network=none`, `--read-only`, `--user=65534:65534`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, zero host env passthrough) and live-verified all 9 isolation invariants on Podman `5.8.10` / WSL2 Linux cgroupv2.
+- **Fortification & Formal Graph Verification (`docs/ASSURANCE_VERIFICATION.md`):** Added Hypothesis property-based invariants, bounded binary/text fuzzing, an independent exhaustive reference graph oracle (`tests/security/test_graph_oracle.py`), and `22` exported Draft 2020-12 JSON Schemas in `schemas/`.
+- **Empirical Calibration & Isolated 5-Peer Container Benchmark (`docs/EMPIRICAL_COMPARISON.md`, `benchmarks/run_isolated_competitor_benchmark.py`):** Froze the 36-case W5/W6/W7 calibration suite (`140b688c9529`) and executed five pinned peers (`MCPRadar`, `MCPSec`, `MSCC`, `MCTS`, `MCP-Lattice`) inside hardened `--network=none` Podman containers alongside Capispect (`W6` F1 `1.000` across `12/12` cases vs. `0.000–0.333` across peers; unsupported capabilities separated as `N/A`, never FN).
+- **Research & Policy Synthesis Foundations:** Expanded source-level prior art to 9 repositories (`docs/PRIOR_ART.md`, `docs/COMPARATIVE_ANALYSIS.md`), synthesized adjacent authorization/attack-graph literature (`docs/RESEARCH_LANDSCAPE.md`), and specified two-tier advisory policy synthesis (`docs/POLICY_SYNTHESIS_RESEARCH.md`).
+
+### Fixed
+- **Container Timeout Cleanup Race (`src/capispect/execution/isolated_runner.py`):** `force_remove_container()` now issues `kill` (immediate `SIGKILL`) before `rm -f` so timed-out containers and descendant processes cannot linger during Podman's default 10s `SIGTERM` grace period.
+- **Async Timeout Unwrapping (`src/capispect/collectors/mcp_discovery.py`):** Recursively unwraps `TimeoutError` inside `anyio` `ExceptionGroup`s and triggers immediate container teardown before draining `stdio_client`.
+- **Phase III Hardening Fixes:** Caught invalid UTF-8 binary snapshots cleanly (`InvalidSnapshotError`), wired centralized canary redaction into comparison SARIF and history HTML reports, enforced deterministic graph policy precedence (`deny > require_mediation > allow`) across both egress and execution surfaces, added policy-weakening graph regression detection, and tracked failed tool/resource collection surfaces in `CapabilityGraph.unknown_relationships`.
+- **CI Maintenance:** Upgraded GitHub Actions workflows to `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 native).
+
 ## [0.6.0rc1] — 2026-12-16 (Rebranding to Capispect, Tag `v0.6.0rc1`)
 
 ### Changed

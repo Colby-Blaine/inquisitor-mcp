@@ -1,4 +1,4 @@
-# Capispect (`v0.6.0rc1`)
+# Capispect (`v0.7.0rc1`)
 
 *Formerly **INQUISITOR** — renamed in `v0.6.0rc1` to avoid existing package namespace conflicts (see [Rebranding & Migration Guide](docs/REBRANDING.md)).*
 
@@ -10,7 +10,7 @@
 
 Capispect is an open-source, deterministic, zero-LLM security assessment and continuous assurance framework for **Model Context Protocol (MCP)** servers and multi-server agent deployments. It inventories exposed MCP capabilities, evaluates metadata, configs, static source, and dependencies against 30 auditable rules, models role-, trust-domain-, and policy-aware composite capability graphs, verifies optional Ed25519-signed baselines and TUF-inspired rollback state, ingests and correlates external SARIF/scanner evidence, simulates proposed deployment changes counterfactually (`capispect simulate`), and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and `22` Draft 2020-12 JSON Schema artifacts.
 
-> **Experimental Release Notice:** Capispect `v0.6.0rc1` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
+> **Experimental Release Notice:** Capispect `v0.7.0rc1` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
 
 ---
 
@@ -34,14 +34,14 @@ MCP servers expose local filesystems, internal APIs, databases, and external mes
 
 ---
 
-## Operational Support Matrix (`v0.6.0rc1`)
+## Operational Support Matrix (`v0.7.0rc1`)
 
 | Operational Mode | Release Status | Notes |
 |---|---|---|
-| **Offline assessment** (`scan`, `audit-config`, `audit-source`, `audit-deps`, `graph`, `gate`) | **Supported & verified** | Default mode; zero target execution, zero network I/O |
+| **Offline assessment** (`scan`, `audit-config`, `audit-source`, `audit-deps`, `graph`, `simulate`, `gate`) | **Supported & verified** | Default mode; zero target execution, zero network I/O |
 | **Trusted local discovery** (`discover` on `stdio` approved targets) | **Supported (explicit manifest)** | Allowlisted sanitized env, `shell=False`, read-only `list_*` only (never `tools/call`); subprocess is **not** a sandbox |
 | **Approved remote discovery** (`discover` on Streamable HTTP + OAuth) | **Supported (socket-bound SSRF guard)** | HTTPS default, `follow_redirects=False`, `trust_env=False`, `retries=0`, single-resolution IP socket binding, unauthenticated bounded OAuth probes |
-| **Isolated container execution** (`isolated_container`) | **Experimental & restricted (unverified live)** | Hardened argv builder & fail-closed refusal unit-tested; live Linux runtime unverified on Windows validation host (Docker/Podman/WSL2 unavailable); restricted by default |
+| **Isolated container execution** (`discover --require-isolation`, `isolated_container`) | **Supported (live-verified on Podman 5.8 / Linux cgroupv2)** | `--network=none`, `--read-only`, `--user=65534:65534`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, kernel OOM/PID limits, immediate `kill`+`rm -f` teardown; fails closed when runtime or delegated cgroupv2 is unavailable |
 | **Arbitrary untrusted server execution** | **Unsupported** | Refused by design; manifest allowlist required |
 | **Unrestricted scanning of unrelated infrastructure** | **Unsupported / out of scope** | Never supported |
 
