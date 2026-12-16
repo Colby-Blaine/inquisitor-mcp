@@ -63,6 +63,7 @@ class ContainerIsolationSpec:
     timeout_seconds: float = 20.0
     max_output_bytes: int = 2 * 1024 * 1024
     user_uid_gid: str = "65534:65534"
+    workdir: str | None = None
 
 
 def detect_container_runtime(preferred: tuple[str, ...] = ("podman", "docker")) -> str | None:
@@ -96,6 +97,10 @@ def validate_isolation_spec(spec: ContainerIsolationSpec) -> None:
             raise IsolationUnavailableError(
                 f"Container mount destination must be absolute: {container_path!r}"
             )
+    if spec.workdir is not None and not spec.workdir.startswith("/"):
+        raise IsolationUnavailableError(
+            f"Container workdir must be an absolute POSIX path: {spec.workdir!r}"
+        )
 
 
 def build_isolated_container_argv(
@@ -125,6 +130,8 @@ def build_isolated_container_argv(
     ]
     for host_path, container_path in spec.readonly_mounts:
         argv.extend(["-v", f"{host_path.resolve()}:{container_path}:ro"])
+    if spec.workdir is not None:
+        argv.extend(["-w", spec.workdir])
     argv.append(spec.image)
     argv.extend(spec.command)
     return argv
@@ -151,12 +158,38 @@ def require_isolated_container_argv(
     return runtime, argv
 
 
-def _force_remove_container(runtime: str, container_name: str) -> None:
-    """Immediately SIGKILL and remove a timed-out container so descendants do not survive.
+def verify_container_runtime_ready(runtime: str, *, timeout_seconds: float = 10.0) -> None:
+    """Verify the container runtime daemon is reachable before starting a workload.
+
+    Fails closed with ``IsolationUnavailableError`` if the runtime cannot be
+    contacted (e.g., Podman machine stopped or Docker daemon unavailable).
+    """
+    try:
+        res = subprocess.run(  # noqa: S603
+            [runtime, "info"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise IsolationUnavailableError(
+            f"Failed to probe container runtime '{runtime}': {exc}"
+        ) from exc
+    if res.returncode != 0:
+        detail = res.stderr.strip().splitlines()[-1] if res.stderr.strip() else "daemon unreachable"
+        raise IsolationUnavailableError(
+            f"Container runtime '{runtime}' is installed but not ready: {detail}"
+        )
+
+
+def force_remove_container(runtime: str, container_name: str) -> None:
+    """Immediately SIGKILL and remove a container so descendants do not survive.
 
     Calling ``kill`` before ``rm -f`` avoids Podman's default 10-second SIGTERM
     grace period so PID 1 and all descendants in the container PID namespace are
-    terminated synchronously before the caller receives the timeout error.
+    terminated synchronously before the caller receives control back.
     """
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         subprocess.run(  # noqa: S603
@@ -174,6 +207,11 @@ def _force_remove_container(runtime: str, container_name: str) -> None:
             timeout=10.0,
             check=False,
         )
+
+
+def _force_remove_container(runtime: str, container_name: str) -> None:
+    """Internal alias for ``force_remove_container``."""
+    force_remove_container(runtime, container_name)
 
 
 def run_bounded_isolated_command(

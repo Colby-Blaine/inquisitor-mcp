@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import secrets
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -67,6 +68,23 @@ _BASE_SAFE_ENV_KEYS: tuple[str, ...] = (
 _JSONRPC_METHOD_NOT_FOUND = -32601
 
 
+# Minimal environment keys needed ONLY by the local container runtime CLI
+# (podman/docker) to locate its local VM/daemon socket. None of these keys are
+# forwarded into the container process (zero -e flags are passed to `run`).
+_CONTAINER_CLI_ENV_KEYS: tuple[str, ...] = (
+    *_BASE_SAFE_ENV_KEYS,
+    "HOME",
+    "USERPROFILE",
+    "LOCALAPPDATA",
+    "APPDATA",
+    "XDG_RUNTIME_DIR",
+    "XDG_CONFIG_HOME",
+    "CONTAINER_HOST",
+    "DOCKER_HOST",
+    "PODMAN_CONNECTIONS_CONF",
+)
+
+
 def build_sanitized_env(allowed_extra_keys: list[str]) -> dict[str, str]:
     """Construct a minimal allowlisted environment dictionary for a child process."""
     env: dict[str, str] = {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
@@ -79,6 +97,11 @@ def build_sanitized_env(allowed_extra_keys: list[str]) -> dict[str, str]:
             orig_key, value = found
             env[orig_key] = value
     return env
+
+
+def build_container_cli_env() -> dict[str, str]:
+    """Construct minimal environment for the local container CLI (never forwarded into guest)."""
+    return build_sanitized_env(list(_CONTAINER_CLI_ENV_KEYS))
 
 
 def _resolve_command_and_args(
@@ -96,6 +119,15 @@ def _resolve_command_and_args(
         candidate = Path(target.cwd)
         cwd_path = candidate if candidate.is_absolute() else (base_dir / candidate).resolve()
     return command, resolved_args, cwd_path
+
+
+def _contains_timeout_error(exc: BaseException) -> bool:
+    """Return True if ``exc`` is a TimeoutError or an ExceptionGroup containing one."""
+    if isinstance(exc, TimeoutError):
+        return True
+    if isinstance(exc, BaseExceptionGroup):
+        return any(_contains_timeout_error(sub) for sub in exc.exceptions)
+    return False
 
 
 def _model_to_dict(obj: Any) -> dict[str, Any] | None:
@@ -189,21 +221,34 @@ def _convert_prompt(raw_prompt: Any) -> PromptEvidence:
     )
 
 
-async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> EvidenceBundle:
+async def _discover_stdio_async(
+    target: ApprovedTarget,
+    base_dir: Path,
+    *,
+    isolated_runtime_argv: tuple[str, list[str], str] | None = None,
+) -> EvidenceBundle:
     if target.transport_type != TransportType.STDIO:
         raise CollectorError(
             f"Phase I discovery only supports stdio approved targets; got {target.transport_type}"
         )
 
-    command, resolved_args, cwd_path = _resolve_command_and_args(target, base_dir)
-    sanitized_env = build_sanitized_env(target.allowed_env_keys)
-
-    server_params = StdioServerParameters(
-        command=command,
-        args=resolved_args,
-        env=sanitized_env,
-        cwd=str(cwd_path) if cwd_path is not None else None,
-    )
+    if isolated_runtime_argv is not None:
+        _runtime_bin, container_argv, _container_name = isolated_runtime_argv
+        server_params = StdioServerParameters(
+            command=container_argv[0],
+            args=container_argv[1:],
+            env=build_container_cli_env(),
+            cwd=None,
+        )
+    else:
+        command, resolved_args, cwd_path = _resolve_command_and_args(target, base_dir)
+        sanitized_env = build_sanitized_env(target.allowed_env_keys)
+        server_params = StdioServerParameters(
+            command=command,
+            args=resolved_args,
+            env=sanitized_env,
+            cwd=str(cwd_path) if cwd_path is not None else None,
+        )
 
     tools: list[ToolEvidence] = []
     resources: list[ResourceEvidence] = []
@@ -217,7 +262,14 @@ async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> Evide
             stdio_client(server_params) as (read_stream, write_stream),
             ClientSession(read_stream, write_stream) as session,
         ):
-            init_result = await asyncio.wait_for(session.initialize(), timeout=timeout)
+            try:
+                init_result = await asyncio.wait_for(session.initialize(), timeout=timeout)
+            except TimeoutError:
+                if isolated_runtime_argv is not None:
+                    from capispect.execution import force_remove_container
+
+                    force_remove_container(isolated_runtime_argv[0], isolated_runtime_argv[2])
+                raise
 
             server_info = getattr(init_result, "serverInfo", None)
             server_identity = ServerIdentity(
@@ -306,26 +358,46 @@ async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> Evide
                     status.errors["prompts"] = str(exc)
             else:
                 status.prompts = SurfaceStatus.UNSUPPORTED
-    except TimeoutError as exc:
-        raise CollectorError(
-            f"Discovery timed out after {timeout}s for target '{target.target_id}'"
-        ) from exc
-    except Exception as exc:
-        raise CollectorError(
-            f"Discovery failed for approved target '{target.target_id}': {exc}"
-        ) from exc
+    except BaseException as exc:
+        if _contains_timeout_error(exc):
+            raise CollectorError(
+                f"Discovery timed out after {timeout}s for target '{target.target_id}'"
+            ) from exc
+        if isinstance(exc, Exception):
+            raise CollectorError(
+                f"Discovery failed for approved target '{target.target_id}': {exc}"
+            ) from exc
+        raise
+    finally:
+        if isolated_runtime_argv is not None:
+            from capispect.execution import force_remove_container
+
+            force_remove_container(isolated_runtime_argv[0], isolated_runtime_argv[2])
+
+    if isolated_runtime_argv is not None:
+        transport_notes = [
+            "Collected via read-only stdio discovery inside a hardened isolated container "
+            "without invoking tools/call.",
+            f"Container image: {target.container_image} "
+            "(--network=none, --read-only, --user=65534:65534, --cap-drop=ALL, "
+            "--security-opt=no-new-privileges:true, zero host env passthrough).",
+        ]
+        env_keys_recorded: list[str] = []
+    else:
+        transport_notes = [
+            "Collected via controlled local stdio discovery without invoking tools/call.",
+            "Subprocess execution does not constitute OS-level sandbox isolation.",
+        ]
+        env_keys_recorded = sorted(target.allowed_env_keys)
 
     transport_meta = TransportMetadata(
         transport_type=TransportType.STDIO,
         command=target.command,
         args=list(target.args),
-        env_keys=sorted(target.allowed_env_keys),
+        env_keys=env_keys_recorded,
         auth_mode=AuthMode.NOT_APPLICABLE,
         tls_enabled=None,
-        notes=[
-            "Collected via controlled local stdio discovery without invoking tools/call.",
-            "Subprocess execution does not constitute OS-level sandbox isolation.",
-        ],
+        notes=transport_notes,
     )
 
     if len(tools) > DEFAULT_LIMITS.max_tools:
@@ -380,6 +452,7 @@ def discover_approved_target(
         ExecutionProfile,
         IsolationUnavailableError,
         require_isolated_container_argv,
+        verify_container_runtime_ready,
     )
 
     if target.execution_profile == ExecutionProfile.UNSUPPORTED:
@@ -388,22 +461,39 @@ def discover_approved_target(
         )
 
     if require_isolation or target.execution_profile == ExecutionProfile.ISOLATED_CONTAINER:
+        if target.transport_type != TransportType.STDIO:
+            raise IsolationUnavailableError(
+                f"Isolated container execution for target '{target.target_id}' is only "
+                f"supported for stdio targets (got {target.transport_type})."
+            )
         if not target.container_image:
             raise IsolationUnavailableError(
                 f"Isolated execution required for target '{target.target_id}', but no "
                 "'container_image' is configured. Refusing to fall back to local subprocess."
             )
+        container_cmd = (
+            "python3"
+            if (target.command is None or target.command == "{python}")
+            else target.command
+        )
+        container_args = ["python3" if arg == "{python}" else arg for arg in target.args]
         spec = ContainerIsolationSpec(
             image=target.container_image,
-            command=[target.command or "python", *target.args],
+            command=[container_cmd, *container_args],
             readonly_mounts=[(base_dir, "/workspace")],
+            workdir="/workspace",
             timeout_seconds=target.timeout_seconds,
         )
-        # Fail closed here if podman/docker is unavailable on host
-        _runtime, _argv = require_isolated_container_argv(spec)
-        raise IsolationUnavailableError(
-            "Container runtime detected, but interactive MCP stdio-over-container bridging "
-            "requires explicit runtime verification."
+        cname = f"capispect-iso-{secrets.token_hex(6)}"
+        # Fail closed here if podman/docker is unavailable or daemon unreachable
+        runtime, argv = require_isolated_container_argv(spec, container_name=cname)
+        verify_container_runtime_ready(runtime)
+        return asyncio.run(
+            _discover_stdio_async(
+                target,
+                base_dir,
+                isolated_runtime_argv=(runtime, argv, cname),
+            )
         )
 
     if target.transport_type == TransportType.STREAMABLE_HTTP:
