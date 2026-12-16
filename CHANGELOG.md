@@ -16,15 +16,15 @@ All notable changes to INQUISITOR are documented in this file.
 - **OAuth Bearer Token Isolation & Bounded Reads (`src/inquisitor/collectors/http_discovery.py`):** Fixed confirmed token-exposure defect by executing `inspect_oauth_metadata()` through a dedicated unauthenticated `httpx.AsyncClient` with a `512 KiB` response size cap and iterative JSON depth validation.
 - **Experimental Container Runner Restriction (`src/inquisitor/execution/isolated_runner.py`):** Restricted `run_bounded_isolated_command()` behind explicit `allow_experimental_unverified=False` default (Docker/Podman/WSL2 unavailable on validation host), added unique `--name` and forced `rm -f` cleanup on timeout, and added live discovery inventory limits in `mcp_discovery.py` and `http_discovery.py`.
 - **Defense-in-Depth Redaction & Sanitization (`reporting/`, `graph/visualizer.py`, `cli/main.py`):** Closed literal secret leak in SARIF rule descriptors, applied `redact_sensitive_text()` across HTML, SVG, SARIF, and Terminal outputs, sanitized ANSI escapes on `gate`/`graph` terminal renderers, enforced bounded JSON depth on CLI loaders, and deduplicated graph regression node labels.
-- **Consecration Artifacts:** Verified wheel + sdist build with SHA-256 checksums, 7-command clean-venv install, `70` passing tests, `docs/FINAL_RELEASE_REVIEW.md`, and `docs/GITHUB_RELEASE_MANIFEST.md`.
+- **Release Verification:** Verified wheel + sdist build with SHA-256 checksums, 7-command clean-venv install, and `70` passing tests.
 
 ## [0.5.0rc1] — 2026-12-15 (Phase X Ascension — Public Release Candidate, Tag `v0.5.0rc1`)
 
 ### Added
 - **Release Packaging & Clean Install Verification:** Bumped version to `0.5.0rc1`, refreshed `.venv` package metadata, and verified non-editable wheel (`inquisitor_mcp-0.5.0rc1-py3-none-any.whl`) installation and CLI execution inside a clean isolated virtualenv.
 - **Single-Command Flagship Demonstration (`scripts/run_demo.py`):** Expanded to generate the full Meridian Helpdesk lifecycle (approved baseline, coverage-aware gate pass/fail/remediated JSONs, structural diff HTML/SARIF, composite capability graph HTML/SVG, advisory policy recommendations with graph controls, and assessment history SVG).
-- **Public Documentation & Reviews:** Added `CONTRIBUTING.md`, `SECURITY.md`, `docs/CLI_REFERENCE.md`, `docs/CI_CD_GUIDE.md`, `docs/LICENSING_REVIEW.md`, `docs/RELEASE_SECURITY_REVIEW.md`, updated `README.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`, and `docs/PROJECT_STATUS.md`.
-- **Research & Portfolio Deliverables:** Added draft technical article (`docs/ARTICLE.md`), portfolio/LinkedIn/video script drafts (`docs/portfolio/PORTFOLIO_MATERIALS.md`), Prospective Phase XI external runtime governance interoperability proposal (`docs/PHASE_XI_external runtime governance_PROPOSAL.md`), and prioritized post-release research backlog (`docs/RESEARCH_BACKLOG.md`).
+- **Public Documentation & Reviews:** Added `CONTRIBUTING.md`, `SECURITY.md`, `docs/CLI_REFERENCE.md`, `docs/CI_CD_GUIDE.md`, `docs/LICENSING_REVIEW.md`, updated `README.md`, `docs/ROADMAP.md`, and `docs/DECISIONS.md`.
+- **Future Research & Interoperability:** Added Prospective Phase XI external runtime governance interoperability proposal (`docs/PHASE_XI_external runtime governance_PROPOSAL.md`) and prioritized post-release research backlog (`docs/RESEARCH_BACKLOG.md`).
 
 ## [0.5.0-dev] — 2026-12-15 (Phase IX Vigilance, Tag `research-phase-ix-vigilance`)
 
@@ -69,4 +69,4 @@ All notable changes to INQUISITOR are documented in this file.
 - **Phase III:** Zero-execution Python AST source auditor (`IQ-301`–`IQ-305`), offline dependency/supply-chain auditor (`IQ-401`–`IQ-404`), versioned policy recommendation exporter (`inquisitor.policy_recommendation/v1`), zero-LLM-default triage interface, double-opt-in controlled behavioral verifier (`IQ-501`–`IQ-503`).
 - **Phase IV:** `IQ-004`/`IQ-008 v1.1.0` verb-vs-noun refinements, fresh 20-case holdout benchmark corpus, assessment history & inline SVG trend visualizer (`inquisitor.history/v1`), TypeScript/JavaScript static source analysis, 12 exported Draft 2020-12 JSON Schema contracts, GitHub Actions CI & SARIF security gate workflows.
 - **Phase V:** OAuth SSRF IP blocking & URL credential rejection, Windows `cp1252` console encoding safety, nested schema/title/default/template rule hardening, VS Code JSONC & two-arg secret flag redaction, aliased TS `child_process` detection, multi-line `pip-compile` hash parsing, `--check` CI benchmark enforcement.
-- **Phase V-A:** Verified preservation baseline tagged `research-phase-v-baseline`, recorded environment/corpus digests in `docs/STATE.md`.
+- **Phase V-A:** Verified preservation baseline tagged `research-phase-v-baseline` with recorded environment and corpus digests.

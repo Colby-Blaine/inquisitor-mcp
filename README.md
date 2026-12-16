@@ -119,8 +119,8 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 
 - [CLI Reference](docs/CLI_REFERENCE.md) | [CI/CD Integration Guide](docs/CI_CD_GUIDE.md) | [Contributing](CONTRIBUTING.md) | [Security Policy](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md) | [Threat Model](docs/THREAT_MODEL.md) | [Rule Catalog (30 Rules)](docs/RULE_CATALOG.md) | [Capability Graph Guide](docs/CAPABILITY_GRAPH.md) | [Baseline Governance](docs/BASELINE_GOVERNANCE.md)
-- [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Technical Article Draft](docs/ARTICLE.md)
-- [Final Release Review](docs/FINAL_RELEASE_REVIEW.md) | [Licensing Review](docs/LICENSING_REVIEW.md) | [ADRs](docs/DECISIONS.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
+- [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Research & Prior Art](docs/RESEARCH.md)
+- [Licensing Review](docs/LICENSING_REVIEW.md) | [ADRs](docs/DECISIONS.md) | [Roadmap](docs/ROADMAP.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
 
 ## License
 

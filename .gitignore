@@ -22,7 +22,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local assessment outputs (keep curated examples tracked explicitly)
+# Local assessment outputs & private working notes (keep curated examples tracked explicitly)
 out/
+local_notes/
 *.local.json
 *.local.html
