@@ -65,7 +65,7 @@ from inquisitor.graph import (
     compare_capability_graphs,
     render_capability_graph_html,
 )
-from inquisitor.limits import ResourceLimitExceededError
+from inquisitor.limits import DEFAULT_LIMITS, ResourceLimitExceededError, validate_json_depth
 from inquisitor.models.baseline import BaselineComparison
 from inquisitor.models.finding import Finding, Severity
 from inquisitor.models.policy import AssessmentPolicy, RegressionPolicy
@@ -102,6 +102,7 @@ from inquisitor.reporting import (
     render_json,
     render_rule_describe_terminal,
     render_rules_list_terminal,
+    sanitize_terminal_text,
 )
 from inquisitor.rules import (
     CROSS_SERVER_RULES,
@@ -624,6 +625,24 @@ def _cmd_report(args: argparse.Namespace) -> int:
     raise InvalidSnapshotError(f"Unsupported artifact schema_version {schema_version!r}.")
 
 
+def _load_bounded_json(path: Path) -> Any:
+    """Read and parse a JSON file enforcing configured size and nesting-depth bounds."""
+    if not path.exists() or not path.is_file():
+        raise InvalidSnapshotError(f"JSON file not found: {path}")
+    size = path.stat().st_size
+    if size > DEFAULT_LIMITS.max_input_bytes:
+        raise ResourceLimitExceededError(
+            f"JSON file exceeds size limit ({size} > {DEFAULT_LIMITS.max_input_bytes} bytes): "
+            f"{path}"
+        )
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise InvalidSnapshotError(f"Invalid JSON in {path}: {exc}") from exc
+    validate_json_depth(raw, max_depth=DEFAULT_LIMITS.max_json_depth)
+    return raw
+
+
 def _render_graph_terminal(
     graph: CapabilityGraph,
     diff: CapabilityGraphDiff | None = None,
@@ -639,15 +658,19 @@ def _render_graph_terminal(
         f"Unknowns:     {graph.summary.unknown_relationship_count}",
     ]
     if diff is not None:
-        lines.append(f"Regression:   {diff.summary}")
+        lines.append(f"Regression:   {sanitize_terminal_text(diff.summary)}")
         for reg in diff.regressions:
             lines.append(
-                f"  - [{reg.significance.value.upper()}] ({reg.agent_role}) {reg.explanation}"
+                f"  - [{reg.significance.value.upper()}] "
+                f"({sanitize_terminal_text(reg.agent_role)}) "
+                f"{sanitize_terminal_text(reg.explanation)}"
             )
     for path in graph.potential_paths:
         lines.append(
             f"  [{path.severity.value.upper()}] {path.path_id} "
-            f"(role={path.agent_role}, policy={path.policy_status}): {path.title}"
+            f"(role={sanitize_terminal_text(path.agent_role)}, "
+            f"policy={sanitize_terminal_text(path.policy_status)}): "
+            f"{sanitize_terminal_text(path.title)}"
         )
     lines.append("")
     return "\n".join(lines)
@@ -657,7 +680,7 @@ def _cmd_graph_build(args: argparse.Namespace) -> int:
     bundles = [load_offline_snapshot(Path(p)) for p in args.snapshots]
     ctx: DeploymentContext | None = None
     if args.deployment_context:
-        raw_ctx = json.loads(Path(args.deployment_context).read_text(encoding="utf-8"))
+        raw_ctx = _load_bounded_json(Path(args.deployment_context))
         try:
             ctx = DeploymentContext.model_validate(raw_ctx)
         except ValidationError as exc:
@@ -677,13 +700,9 @@ def _cmd_graph_build(args: argparse.Namespace) -> int:
 
 def _cmd_graph_compare(args: argparse.Namespace) -> int:
     try:
-        base_graph = CapabilityGraph.model_validate(
-            json.loads(Path(args.baseline).read_text(encoding="utf-8"))
-        )
-        curr_graph = CapabilityGraph.model_validate(
-            json.loads(Path(args.current).read_text(encoding="utf-8"))
-        )
-    except (OSError, json.JSONDecodeError, ValidationError) as exc:
+        base_graph = CapabilityGraph.model_validate(_load_bounded_json(Path(args.baseline)))
+        curr_graph = CapabilityGraph.model_validate(_load_bounded_json(Path(args.current)))
+    except ValidationError as exc:
         raise InvalidSnapshotError(f"Invalid capability graph JSON: {exc}") from exc
     diff = compare_capability_graphs(base_graph, curr_graph)
     out = Path(args.output) if args.output else None
@@ -704,7 +723,7 @@ def _cmd_graph_compare(args: argparse.Namespace) -> int:
 def _render_gate_terminal(res: GateEvaluationResult) -> str:
     lines = [
         "=== INQUISITOR Coverage-Aware Security Gate ===",
-        f"Target:      {res.target_id}",
+        f"Target:      {sanitize_terminal_text(res.target_id)}",
         f"Gate State:  {res.state.value.upper()} (exit {res.exit_code})",
         f"Fingerprint: {res.evidence_fingerprint[:16]}",
         f"Findings:    active={res.active_findings_count}, "
@@ -720,14 +739,19 @@ def _render_gate_terminal(res: GateEvaluationResult) -> str:
         )
     for chk in res.coverage_checks:
         mark = "OK" if chk.satisfied else "MISSING"
-        lines.append(f"  [COV:{mark}] {chk.requirement}: {chk.detail}")
+        lines.append(
+            f"  [COV:{mark}] {sanitize_terminal_text(chk.requirement)}: "
+            f"{sanitize_terminal_text(chk.detail)}"
+        )
     for sup in res.suppressed_findings:
         lines.append(
-            f"  [SUPPRESSED] {sup.finding_id} ({sup.rule_id} on {sup.component_name}) "
-            f"via {sup.suppression_id} by {sup.approved_by} (expires {sup.expires_at})"
+            f"  [SUPPRESSED] {sup.finding_id} ({sup.rule_id} on "
+            f"{sanitize_terminal_text(sup.component_name)}) "
+            f"via {sanitize_terminal_text(sup.suppression_id)} by "
+            f"{sanitize_terminal_text(sup.approved_by)} (expires {sup.expires_at})"
         )
     for reason in res.reasons:
-        lines.append(f"  * {reason}")
+        lines.append(f"  * {sanitize_terminal_text(reason)}")
     lines.append("")
     return "\n".join(lines)
 
@@ -789,10 +813,8 @@ def _cmd_gate(args: argparse.Namespace) -> int:
     gp = GatePolicy()
     if args.gate_policy:
         try:
-            gp = GatePolicy.model_validate(
-                json.loads(Path(args.gate_policy).read_text(encoding="utf-8"))
-            )
-        except (OSError, json.JSONDecodeError, ValidationError) as exc:
+            gp = GatePolicy.model_validate(_load_bounded_json(Path(args.gate_policy)))
+        except (InvalidSnapshotError, ValidationError) as exc:
             raise PolicyLoadError(f"Invalid gate policy: {exc}") from exc
     if args.fail_on:
         gp = gp.model_copy(update={"fail_on_severity": Severity(args.fail_on)})

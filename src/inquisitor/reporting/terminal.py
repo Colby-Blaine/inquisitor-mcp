@@ -13,6 +13,7 @@ from inquisitor.config_audit import ConfigAuditReport
 from inquisitor.models.baseline import BaselineComparison, SecurityBaseline
 from inquisitor.models.finding import Finding
 from inquisitor.models.report import AssessmentReport
+from inquisitor.redaction import redact_sensitive_text
 from inquisitor.rules.base import RuleMetadata
 from inquisitor.rules.cross_server import FleetAssessmentReport
 
@@ -22,10 +23,10 @@ _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 
 def sanitize_terminal_text(value: str | None) -> str:
-    """Strip ANSI escape sequences and control characters from untrusted text."""
+    """Strip ANSI escape sequences/control chars and redact high-confidence secret literals."""
     if value is None:
         return ""
-    cleaned = _ANSI_ESCAPE_RE.sub("", value)
+    cleaned = _ANSI_ESCAPE_RE.sub("", redact_sensitive_text(value))
     cleaned = _CONTROL_CHAR_RE.sub(" ", cleaned)
     return cleaned
 

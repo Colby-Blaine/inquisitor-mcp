@@ -18,10 +18,11 @@ from inquisitor.graph.models import (
     GraphNode,
     NodeKind,
 )
+from inquisitor.redaction import redact_sensitive_text
 
 
 def _esc(val: object) -> str:
-    return html.escape(str(val), quote=True)
+    return html.escape(redact_sensitive_text(str(val)), quote=True)
 
 
 _COLUMN_FOR_KIND: dict[NodeKind, int] = {

@@ -18,6 +18,7 @@ from inquisitor.config_audit import ConfigAuditReport
 from inquisitor.models.baseline import BaselineComparison
 from inquisitor.models.finding import Finding
 from inquisitor.models.report import AssessmentReport
+from inquisitor.redaction import redact_sensitive_text
 from inquisitor.rules.cross_server import FleetAssessmentReport
 
 _CSP_HEADER = (
@@ -103,7 +104,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 def _esc(value: Any) -> str:
     if value is None:
         return ""
-    return html.escape(str(value), quote=True)
+    return html.escape(redact_sensitive_text(str(value)), quote=True)
 
 
 def _sev_badge(severity: str) -> str:

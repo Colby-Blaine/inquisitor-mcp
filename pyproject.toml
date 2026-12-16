@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "inquisitor-mcp"
-version = "0.5.0rc1"
-description = "Deterministic security assessment, capability inventory, and regression detection framework for Model Context Protocol (MCP) servers."
+version = "0.5.0rc2"
+description = "Deterministic MCP security assessment, composite capability analysis, security regression detection, and continuous assurance for AI agent infrastructure."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
@@ -24,7 +24,7 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",

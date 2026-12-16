@@ -13,6 +13,7 @@ from inquisitor import ASSURANCE_DISCLAIMER, __version__
 from inquisitor.models.baseline import BaselineComparison
 from inquisitor.models.finding import Finding, Severity
 from inquisitor.models.report import AssessmentReport
+from inquisitor.redaction import redact_sensitive_text
 from inquisitor.rules.base import RuleMetadata
 from inquisitor.rules.registry import list_rule_metadata
 
@@ -71,14 +72,19 @@ def _finding_to_sarif_result(finding: Finding, artifact_uri: str) -> dict[str, A
         if comp.field
         else f"{comp.component_type.value}:{comp.name}"
     )
-    evidence_lines = [f"[{e.location}] {e.summary}" for e in finding.evidence]
-    message_text = (
+    evidence_lines = [
+        f"[{redact_sensitive_text(e.location)}] {redact_sensitive_text(e.summary)}"
+        for e in finding.evidence
+    ]
+    message_text = redact_sensitive_text(
         f"{finding.title} "
         f"[{finding.epistemic_class.value} / {finding.verification_status.value}]. "
         f"Evidence: {'; '.join(evidence_lines)}. "
         f"Remediation: {finding.recommended_remediation}"
     )
 
+    safe_name = redact_sensitive_text(comp.name)
+    safe_fqn = redact_sensitive_text(logical_fqn)
     return {
         "ruleId": finding.rule_id,
         "level": _severity_to_sarif_level(finding.severity),
@@ -86,12 +92,12 @@ def _finding_to_sarif_result(finding: Finding, artifact_uri: str) -> dict[str, A
         "locations": [
             {
                 "physicalLocation": {
-                    "artifactLocation": {"uri": artifact_uri},
+                    "artifactLocation": {"uri": redact_sensitive_text(artifact_uri)},
                 },
                 "logicalLocations": [
                     {
-                        "name": comp.name,
-                        "fullyQualifiedName": logical_fqn,
+                        "name": safe_name,
+                        "fullyQualifiedName": safe_fqn,
                         "kind": comp.component_type.value,
                     }
                 ],
@@ -107,8 +113,8 @@ def _finding_to_sarif_result(finding: Finding, artifact_uri: str) -> dict[str, A
             "confidence": finding.confidence.value,
             "epistemic_class": finding.epistemic_class.value,
             "verification_status": finding.verification_status.value,
-            "security_implications": finding.security_implications,
-            "recommended_remediation": finding.recommended_remediation,
+            "security_implications": redact_sensitive_text(finding.security_implications),
+            "recommended_remediation": redact_sensitive_text(finding.recommended_remediation),
             "limitations": finding.limitations,
         },
     }
@@ -137,7 +143,7 @@ def build_findings_sarif_dict(
                 {
                     "id": finding.rule_id,
                     "name": finding.category,
-                    "shortDescription": {"text": finding.title},
+                    "shortDescription": {"text": redact_sensitive_text(finding.title)},
                 }
             )
 

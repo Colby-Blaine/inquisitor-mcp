@@ -22,6 +22,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from inquisitor import SUPPRESSION_SCHEMA_VERSION
+from inquisitor.limits import DEFAULT_LIMITS, ResourceLimitExceededError, validate_json_depth
 from inquisitor.models.finding import Finding
 
 
@@ -106,9 +107,15 @@ def load_suppression_manifest(path: Path) -> SuppressionManifest:
     """Load and strictly validate a ``inquisitor.suppressions/v1`` JSON file."""
     if not path.exists() or not path.is_file():
         raise SuppressionValidationError(f"Suppression manifest not found: {path}")
+    size = path.stat().st_size
+    if size > DEFAULT_LIMITS.max_input_bytes:
+        raise SuppressionValidationError(
+            f"Suppression manifest exceeds size limit ({size} bytes): {path}"
+        )
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        validate_json_depth(raw, max_depth=DEFAULT_LIMITS.max_json_depth)
+    except (OSError, json.JSONDecodeError, ResourceLimitExceededError) as exc:
         raise SuppressionValidationError(f"Invalid JSON in suppression manifest: {exc}") from exc
     try:
         return SuppressionManifest.model_validate(raw)

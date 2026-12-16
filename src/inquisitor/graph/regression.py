@@ -115,9 +115,11 @@ def compare_capability_graphs(
     for path in new_paths:
         sig = _severity_to_significance(path.severity)
         highest = _max_sig(highest, sig)
-        added_nodes = sorted(nid for nid in path.node_ids if nid not in base_nodes)
+        added_nodes = sorted({nid for nid in path.node_ids if nid not in base_nodes})
         causing_desc = (
-            ", ".join(curr_nodes[nid].label for nid in added_nodes if nid in curr_nodes)
+            ", ".join(
+                sorted({curr_nodes[nid].label for nid in added_nodes if nid in curr_nodes})
+            )
             or "role/policy change"
         )
         regressions.append(

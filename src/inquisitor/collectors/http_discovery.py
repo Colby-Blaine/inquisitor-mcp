@@ -35,9 +35,11 @@ from inquisitor.collectors.mcp_discovery import (
     _extract_capabilities,
 )
 from inquisitor.collectors.network_guard import (
+    create_validated_async_transport,
     is_non_public_host_literal,
     validate_network_destination,
 )
+from inquisitor.limits import DEFAULT_LIMITS, ResourceLimitExceededError, validate_json_depth
 from inquisitor.models.evidence import (
     AuthMode,
     CapabilitySurfaceStatus,
@@ -56,6 +58,7 @@ from inquisitor.models.policy import ApprovedTarget
 from inquisitor.normalization import normalize_evidence
 
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+MAX_OAUTH_METADATA_BYTES = 512 * 1024
 
 
 def _is_non_public_ip_literal(host: str) -> bool:
@@ -83,17 +86,34 @@ def validate_approved_http_url(
 
 
 async def _fetch_json_metadata(
-    client: httpx.AsyncClient, url: str
+    client: httpx.AsyncClient,
+    url: str,
+    *,
+    max_bytes: int = MAX_OAUTH_METADATA_BYTES,
 ) -> dict[str, Any] | None:
+    """Fetch bounded JSON metadata without forwarding Authorization headers."""
     try:
-        resp = await client.get(url, headers={"Accept": "application/json"})
-    except httpx.HTTPError:
-        return None
-    if resp.status_code != 200:
+        async with client.stream(
+            "GET", url, headers={"Accept": "application/json"}
+        ) as resp:
+            if resp.status_code != 200:
+                return None
+            chunks: list[bytes] = []
+            total = 0
+            async for chunk in resp.aiter_bytes():
+                total += len(chunk)
+                if total > max_bytes:
+                    return None
+                chunks.append(chunk)
+            raw_bytes = b"".join(chunks)
+    except (httpx.HTTPError, CollectorError):
         return None
     try:
-        data = resp.json()
-    except ValueError:
+        import json as _json
+
+        data = _json.loads(raw_bytes.decode("utf-8"))
+        validate_json_depth(data, max_depth=DEFAULT_LIMITS.max_json_depth)
+    except (ValueError, UnicodeDecodeError, ResourceLimitExceededError):
         return None
     return dict(data) if isinstance(data, dict) else None
 
@@ -207,26 +227,44 @@ async def _discover_streamable_http_async(target: ApprovedTarget) -> EvidenceBun
     status = CapabilitySurfaceStatus()
 
     http_timeout = httpx.Timeout(timeout)
+    # Socket-bound transports prevent DNS rebinding TOCTOU between validation and connect.
+    # OAuth discovery uses a dedicated UNAUTHENTICATED client so a hostile MCP server
+    # advertising an external authorization_servers URL can NEVER steal target Bearer tokens.
+    oauth_transport = create_validated_async_transport(
+        allow_insecure_loopback=target.allow_insecure_loopback,
+        verify=True,
+    )
+    mcp_transport = create_validated_async_transport(
+        allow_insecure_loopback=target.allow_insecure_loopback,
+        verify=True,
+    )
     try:
         async with httpx.AsyncClient(
-            headers=headers,
+            transport=oauth_transport,
             timeout=http_timeout,
             follow_redirects=False,
             trust_env=False,
-        ) as http_client:
+        ) as oauth_client:
             oauth_meta = await asyncio.wait_for(
-                inspect_oauth_metadata(http_client, endpoint_url),
+                inspect_oauth_metadata(oauth_client, endpoint_url),
                 timeout=timeout,
             )
 
-            async with (
-                streamable_http_client(endpoint_url, http_client=http_client) as (
-                    read_stream,
-                    write_stream,
-                    _get_session_id,
-                ),
-                ClientSession(read_stream, write_stream) as session,
-            ):
+        async with (
+            httpx.AsyncClient(
+                transport=mcp_transport,
+                headers=headers,
+                timeout=http_timeout,
+                follow_redirects=False,
+                trust_env=False,
+            ) as http_client,
+            streamable_http_client(endpoint_url, http_client=http_client) as (
+                read_stream,
+                write_stream,
+                _get_session_id,
+            ),
+            ClientSession(read_stream, write_stream) as session,
+        ):
                 init_result = await asyncio.wait_for(session.initialize(), timeout=timeout)
                 server_info = getattr(init_result, "serverInfo", None)
                 server_identity = ServerIdentity(
@@ -350,6 +388,20 @@ async def _discover_streamable_http_async(target: ApprovedTarget) -> EvidenceBun
             "HTTP redirects were disabled (follow_redirects=False) during inspection.",
         ],
     )
+
+    if len(tools) > DEFAULT_LIMITS.max_tools:
+        raise CollectorError(
+            f"Discovered tool count ({len(tools)}) exceeds limit ({DEFAULT_LIMITS.max_tools})."
+        )
+    if len(resources) + len(resource_templates) > DEFAULT_LIMITS.max_resources:
+        raise CollectorError(
+            f"Discovered resource count exceeds limit ({DEFAULT_LIMITS.max_resources})."
+        )
+    if len(prompts) > DEFAULT_LIMITS.max_prompts:
+        raise CollectorError(
+            f"Discovered prompt count ({len(prompts)}) exceeds limit "
+            f"({DEFAULT_LIMITS.max_prompts})."
+        )
 
     bundle = EvidenceBundle(
         target_id=target.target_id,

@@ -1,12 +1,16 @@
 name: INQUISITOR MCP Security Gate
 
-# SECURITY TRUST ASSUMPTIONS (Documented per Phase IX):
+# SECURITY TRUST ASSUMPTIONS (Documented per Phase IX & INQUISITOR-003):
 # 1. Defaults strictly to OFFLINE metadata/source/gate inspection — never
 #    executes untrusted PR MCP server code or arbitrary install scripts.
 # 2. Baseline authenticity requires supplying `expected_baseline_digest` from a
 #    trusted out-of-band source (protected Git branch/tag, repository variable,
 #    or signed release artifact) rather than trusting a PR-modified file.
-# 3. External hosted repository controls (branch protection, CODEOWNERS on
+# 3. Scanner & policy integrity: External consumers invoking this reusable
+#    workflow against untrusted PRs should install a pinned released wheel
+#    (verified by SHA-256) and pin third-party GitHub Actions to full 40-char
+#    commit SHAs rather than running `pip install .` from an untrusted PR head.
+# 4. External hosted repository controls (branch protection, CODEOWNERS on
 #    `.github/workflows/`, `policies/`, and `baselines/`, and required status
 #    checks) MUST be configured on GitHub before treating this gate as enforced.
 #    NOTE: No hosted remote repository is currently active; hosted execution

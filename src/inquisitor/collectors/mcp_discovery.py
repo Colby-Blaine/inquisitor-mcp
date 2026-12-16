@@ -27,6 +27,7 @@ from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from inquisitor.collectors.base import CollectorError
+from inquisitor.limits import DEFAULT_LIMITS
 from inquisitor.models.evidence import (
     AuthMode,
     CapabilitySurfaceStatus,
@@ -326,6 +327,20 @@ async def _discover_stdio_async(target: ApprovedTarget, base_dir: Path) -> Evide
             "Subprocess execution does not constitute OS-level sandbox isolation.",
         ],
     )
+
+    if len(tools) > DEFAULT_LIMITS.max_tools:
+        raise CollectorError(
+            f"Discovered tool count ({len(tools)}) exceeds limit ({DEFAULT_LIMITS.max_tools})."
+        )
+    if len(resources) + len(resource_templates) > DEFAULT_LIMITS.max_resources:
+        raise CollectorError(
+            f"Discovered resource count exceeds limit ({DEFAULT_LIMITS.max_resources})."
+        )
+    if len(prompts) > DEFAULT_LIMITS.max_prompts:
+        raise CollectorError(
+            f"Discovered prompt count ({len(prompts)}) exceeds limit "
+            f"({DEFAULT_LIMITS.max_prompts})."
+        )
 
     bundle = EvidenceBundle(
         target_id=target.target_id,
