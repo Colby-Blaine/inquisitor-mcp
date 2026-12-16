@@ -4,7 +4,7 @@ Architectural invariant (runtime enforcer isolation):
 This module exports purely declarative, versioned JSON recommendations
 (``inquisitor.policy_recommendation/v1``) derived deterministically from
 INQUISITOR assessment artifacts. It has ZERO imports from external runtime
-external runtime enforcer and makes zero assumptions about external APIs.
+enforcers and makes zero assumptions about external APIs.
 """
 
 from __future__ import annotations

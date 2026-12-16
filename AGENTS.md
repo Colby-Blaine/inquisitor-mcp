@@ -7,7 +7,7 @@ This document defines the standing engineering, security, and operational rules 
 **INQUISITOR** is an open-source, deterministic security assessment, capability inventory, and security regression detection framework for Model Context Protocol (MCP) infrastructure.
 
 - **Core functionality MUST NOT require an LLM, GPU, hosted inference provider, or paid API.**
-- **Runtime Enforcer Isolation:** Keep INQUISITOR strictly decoupled from external runtime authorization or execution governance systems. Never couple to or import external enforcement implementations. Interoperability is strictly through documented, versioned JSON data schemas.
+- **Runtime Enforcer Isolation:** Keep INQUISITOR strictly decoupled from external runtime authorization or execution governance systems. Never couple to or import external enforcement implementations; interoperability is strictly through documented, versioned JSON data schemas.
 
 ## 2. Security & Epistemic Principles
 

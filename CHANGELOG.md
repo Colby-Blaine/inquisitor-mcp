@@ -24,7 +24,7 @@ All notable changes to INQUISITOR are documented in this file.
 - **Release Packaging & Clean Install Verification:** Bumped version to `0.5.0rc1`, refreshed `.venv` package metadata, and verified non-editable wheel (`inquisitor_mcp-0.5.0rc1-py3-none-any.whl`) installation and CLI execution inside a clean isolated virtualenv.
 - **Single-Command Flagship Demonstration (`scripts/run_demo.py`):** Expanded to generate the full Meridian Helpdesk lifecycle (approved baseline, coverage-aware gate pass/fail/remediated JSONs, structural diff HTML/SARIF, composite capability graph HTML/SVG, advisory policy recommendations with graph controls, and assessment history SVG).
 - **Public Documentation & Reviews:** Added `CONTRIBUTING.md`, `SECURITY.md`, `docs/CLI_REFERENCE.md`, `docs/CI_CD_GUIDE.md`, `docs/LICENSING_REVIEW.md`, updated `README.md`, `docs/ROADMAP.md`, and `docs/DECISIONS.md`.
-- **Future Research & Interoperability:** Added Prospective Phase XI external runtime governance interoperability proposal (`docs/PHASE_XI_external runtime governance_PROPOSAL.md`) and prioritized post-release research backlog (`docs/RESEARCH_BACKLOG.md`).
+- **Future Research:** Added prioritized post-release research backlog (`docs/RESEARCH_BACKLOG.md`).
 
 ## [0.5.0-dev] — 2026-12-15 (Phase IX Vigilance, Tag `research-phase-ix-vigilance`)
 
