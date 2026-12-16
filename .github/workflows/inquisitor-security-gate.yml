@@ -155,7 +155,7 @@ jobs:
 
       - name: Upload MCP assessment SARIF to GitHub Code Scanning
         if: always() && hashFiles('inquisitor-out/mcp-assessment.sarif.json') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: inquisitor-out/mcp-assessment.sarif.json
           category: inquisitor-mcp-metadata
@@ -178,7 +178,7 @@ jobs:
 
       - name: Upload source audit SARIF to GitHub Code Scanning
         if: always() && hashFiles('inquisitor-out/mcp-source.sarif.json') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: inquisitor-out/mcp-source.sarif.json
           category: inquisitor-mcp-source

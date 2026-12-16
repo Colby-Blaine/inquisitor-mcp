@@ -65,6 +65,18 @@ def _rule_descriptor(meta: RuleMetadata) -> dict[str, Any]:
     }
 
 
+def _sanitize_sarif_artifact_uri(uri: str) -> str:
+    """Normalize a SARIF artifactLocation.uri into a valid RFC 3986 relative path URI.
+
+    GitHub Code Scanning rejects relative URIs whose first path segment contains a colon
+    (such as ``approved_target:reference-c`` or Windows drive prefixes like ``C:/...``).
+    """
+    cleaned = redact_sensitive_text(uri).replace("\\", "/").lstrip("/")
+    if ":" in cleaned:
+        cleaned = cleaned.replace(":", "/")
+    return cleaned or "mcp-assessment.json"
+
+
 def _finding_to_sarif_result(finding: Finding, artifact_uri: str) -> dict[str, Any]:
     comp = finding.affected_component
     logical_fqn = (
@@ -92,7 +104,7 @@ def _finding_to_sarif_result(finding: Finding, artifact_uri: str) -> dict[str, A
         "locations": [
             {
                 "physicalLocation": {
-                    "artifactLocation": {"uri": redact_sensitive_text(artifact_uri)},
+                    "artifactLocation": {"uri": _sanitize_sarif_artifact_uri(artifact_uri)},
                 },
                 "logicalLocations": [
                     {

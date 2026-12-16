@@ -243,7 +243,15 @@ def test_defense_in_depth_canary_redaction_and_ansi_stripping_across_outputs() -
         disclaimer="d",
         footer_note="f",
     )
-    sarif = render_findings_sarif([finding], artifact_uri="test.json", rules_metadata=[])
+    sarif = render_findings_sarif(
+        [finding], artifact_uri="approved_target:reference-c", rules_metadata=[]
+    )
+    sarif_obj = json.loads(sarif)
+    loc_uri = sarif_obj["runs"][0]["results"][0]["locations"][0]["physicalLocation"][
+        "artifactLocation"
+    ]["uri"]
+    assert ":" not in loc_uri
+    assert loc_uri == "approved_target/reference-c"
 
     for rendered in (term, html_out, sarif):
         assert canary_aws not in rendered
