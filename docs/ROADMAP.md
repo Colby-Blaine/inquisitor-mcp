@@ -21,13 +21,14 @@
 
 - **Post-`CAPISPECT-002` Isolation & Empirical Closure:** Live-verified `isolated_runner.py` AND end-to-end interactive stdio-over-container MCP discovery (`capispect discover --require-isolation`) on Podman `5.8.10` / WSL2 Linux cgroupv2 (`tests/security/test_live_container_isolation.py` — 7 tests covering non-root UID, host env/FS confinement, `--read-only`, `--network=none`, kernel OOM/PID caps, `kill`-before-`rm` timeout cleanup, and `anyio` `ExceptionGroup` timeout unwrapping), and executed the pinned 5-peer W5/W6/W7 competitor benchmark strictly inside hardened `--network=none` Podman containers (`benchmarks/run_isolated_competitor_benchmark.py`, `benchmarks/results/phase2_isolated_competitor_benchmark.json`).
 
+- **Post-`v0.7.0rc1` Real-World Empirical Study & `CS-003 v1.1.0` Unicode Hardening:** Hardened `CS-003` (`1.1.0`) with deterministic Variation-Selector smuggling detection, Unicode Tag ASCII decoding, NFKC folding, and mixed-script homoglyph de-obfuscation (`tests/unit/test_cs003_unicode_hardening.py`). Executed a live isolated Podman study across 8 real open-source MCP servers (`80` tools, `8` resources, `7` prompts; `0/80` `CS-003` FPs), preserved the pre-calibration real-world blind spot (`real_oss_mcp_study_baseline.json`), and calibrated `graph/builder.py` for generic local file/repo reads, URL-fetch/browser egress, and JS evaluation (`docs/REAL_WORLD_STUDY.md`).
+
 ---
 
 ## Prioritized Next Objectives
 
 1. **Two-Tier Advisory Policy Synthesis (`CAPISPECT-003`):** Implement built-in Weighted Hitting Set + optional `[synthesis]` Z3/MaxSAT solver with UNSAT-core counterexamples verified closed-loop via `capispect simulate` (`docs/POLICY_SYNTHESIS_RESEARCH.md`).
-2. **Deterministic Unicode De-Obfuscation in `CS-003`:** Harden lexical prompt-injection checks against Variation-Selector, Unicode-Tag, and homoglyph smuggling.
-3. **PyPI Distribution & Next Public Release:** Pending explicit human authorization.
+2. **PyPI Distribution & Next Public Release (`v0.7.0`):** Pending explicit human authorization.
 
 ### Explicitly Out of Scope (Avoided Redundant Directions)
 - Multi-language CFG/taint SAST compilers, 14-client workstation/binary-signing agents, general-purpose functional YAML `tools/call` test runners, raw YARA/Sigma/fuzzing signature races, and online CVE/SIEM platforms (see `docs/STRATEGIC_RECOMMENDATION.md` §3).

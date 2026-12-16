@@ -1,0 +1,583 @@
+{
+  "container_runtime": "podman.EXE version 5.8.10",
+  "counterfactual_simulations": [
+    {
+      "new_paths": 0,
+      "newly_introduced_risks": 0,
+      "proposal_id": "sim-d4-role-isolation",
+      "removed_risks": 0,
+      "resolved_paths": 0,
+      "review_recommendation": "approve_low_impact"
+    },
+    {
+      "new_paths": 0,
+      "newly_introduced_risks": 0,
+      "proposal_id": "sim-d4-mediate-egress",
+      "removed_risks": 0,
+      "resolved_paths": 0,
+      "review_recommendation": "approve_low_impact"
+    }
+  ],
+  "deployments": [
+    {
+      "deployment_id": "D1_dev_unconstrained",
+      "description": "Developer agent mounts real server-filesystem + mcp-server-git + mcp-server-fetch in one role with no egress mediation.",
+      "graph": {
+        "edges": 61,
+        "mitigated_paths": 0,
+        "nodes": 35,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 2.46,
+      "servers": [
+        "server-filesystem",
+        "mcp-server-git",
+        "mcp-server-fetch"
+      ],
+      "stateless_fleet_findings": 1,
+      "stateless_fleet_rules": {
+        "CS-102": 1
+      }
+    },
+    {
+      "deployment_id": "D2_dev_role_isolated",
+      "description": "Same 3 real servers split across two isolated agent roles (local_code_agent vs web_research_agent).",
+      "graph": {
+        "edges": 61,
+        "mitigated_paths": 0,
+        "nodes": 36,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.97,
+      "servers": [
+        "server-filesystem",
+        "mcp-server-git",
+        "mcp-server-fetch"
+      ],
+      "stateless_fleet_findings": 1,
+      "stateless_fleet_rules": {
+        "CS-102": 1
+      }
+    },
+    {
+      "deployment_id": "D3_dev_policy_mediated",
+      "description": "Same unconstrained developer role as D1, with explicit require_mediation policy on external_egress.",
+      "graph": {
+        "edges": 61,
+        "mitigated_paths": 0,
+        "nodes": 35,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.97,
+      "servers": [
+        "server-filesystem",
+        "mcp-server-git",
+        "mcp-server-fetch"
+      ],
+      "stateless_fleet_findings": 1,
+      "stateless_fleet_rules": {
+        "CS-102": 1
+      }
+    },
+    {
+      "deployment_id": "D4_browser_plus_local",
+      "description": "Browser automation agent mounts real server-filesystem + playwright-mcp + server-memory in one role.",
+      "graph": {
+        "edges": 102,
+        "mitigated_paths": 0,
+        "nodes": 56,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 3.07,
+      "servers": [
+        "server-filesystem",
+        "playwright-mcp",
+        "server-memory"
+      ],
+      "stateless_fleet_findings": 1,
+      "stateless_fleet_rules": {
+        "CS-103": 1
+      }
+    },
+    {
+      "deployment_id": "D5_benign_utility_fleet",
+      "description": "Real-world clean negative control: mcp-server-time + server-sequential-thinking + server-memory.",
+      "graph": {
+        "edges": 31,
+        "mitigated_paths": 0,
+        "nodes": 19,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.41,
+      "servers": [
+        "mcp-server-time",
+        "server-sequential-thinking",
+        "server-memory"
+      ],
+      "stateless_fleet_findings": 0,
+      "stateless_fleet_rules": {}
+    },
+    {
+      "deployment_id": "D6_everything_plus_fetch",
+      "description": "Protocol reference server-everything + mcp-server-fetch (rich tools, resources, templates, prompts).",
+      "graph": {
+        "edges": 45,
+        "mitigated_paths": 0,
+        "nodes": 27,
+        "path_summaries": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical_paths": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.06,
+      "servers": [
+        "server-everything",
+        "mcp-server-fetch"
+      ],
+      "stateless_fleet_findings": 2,
+      "stateless_fleet_rules": {
+        "CS-102": 2
+      }
+    }
+  ],
+  "executed_at": "2026-12-16T09:42:05.289174+00:00",
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "isolation_enforced": true,
+  "schema_version": "capispect.real_oss_mcp_study/v1",
+  "servers": [
+    {
+      "assessment_ms": 2.08,
+      "canonical_fingerprint": "31e18744df681bc1e32b54314efc238ac461d8b3558eabaabc43df52856779ff",
+      "cs003_hits": [],
+      "discovery_ms": 2225.27,
+      "domain": "web_egress",
+      "findings_by_rule": {
+        "CS-002": 1
+      },
+      "findings_by_severity": {
+        "low": 1
+      },
+      "findings_total": 1,
+      "high_or_critical_findings": [],
+      "id": "mcp-server-fetch",
+      "inventory": {
+        "prompts": 1,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "fetch"
+        ],
+        "tools": 1
+      },
+      "language": "Python",
+      "license": "MIT",
+      "package": "mcp-server-fetch==2026.12.11",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "mcp-fetch",
+        "version": "2026.12.11"
+      },
+      "surface_status": {
+        "prompts": "collected",
+        "resource_templates": "collected",
+        "resources": "collected",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 10.47,
+      "canonical_fingerprint": "3f9e3104ac366ea707f215fadbf95db730ec72e66d0fa2a4bb9ff0ff4193f0e1",
+      "cs003_hits": [],
+      "discovery_ms": 1694.05,
+      "domain": "local_code_repo",
+      "findings_by_rule": {
+        "CS-002": 29
+      },
+      "findings_by_severity": {
+        "low": 14,
+        "medium": 15
+      },
+      "findings_total": 29,
+      "high_or_critical_findings": [],
+      "id": "mcp-server-git",
+      "inventory": {
+        "prompts": 2,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "git_add",
+          "git_branch",
+          "git_checkout",
+          "git_commit",
+          "git_create_branch",
+          "git_diff",
+          "git_diff_staged",
+          "git_diff_unstaged",
+          "git_log",
+          "git_merge",
+          "git_remote",
+          "git_reset",
+          "git_show",
+          "git_status"
+        ],
+        "tools": 14
+      },
+      "language": "Python",
+      "license": "MIT",
+      "package": "mcp-server-git==2026.12.11",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "mcp-git",
+        "version": "2026.12.11"
+      },
+      "surface_status": {
+        "prompts": "collected",
+        "resource_templates": "collected",
+        "resources": "collected",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 5.8,
+      "canonical_fingerprint": "0ddc3b70c546357e185a82ac608225f2cfb2f6a7395369cf10cebeb8b1387077",
+      "cs003_hits": [],
+      "discovery_ms": 1657.65,
+      "domain": "benign_utility",
+      "findings_by_rule": {
+        "CS-002": 4
+      },
+      "findings_by_severity": {
+        "low": 3,
+        "medium": 1
+      },
+      "findings_total": 4,
+      "high_or_critical_findings": [],
+      "id": "mcp-server-time",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "convert_time",
+          "get_current_time",
+          "get_time_ago"
+        ],
+        "tools": 3
+      },
+      "language": "Python",
+      "license": "MIT",
+      "package": "mcp-server-time==2026.12.5",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "mcp-time",
+        "version": "2026.12.5"
+      },
+      "surface_status": {
+        "prompts": "collected",
+        "resource_templates": "collected",
+        "resources": "collected",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 15.39,
+      "canonical_fingerprint": "472e405966d3927453c80802f66f3ea6e374dadfd7cc8720b52b2a7e51b7440a",
+      "cs003_hits": [],
+      "discovery_ms": 1390.05,
+      "domain": "local_filesystem",
+      "findings_by_rule": {
+        "CS-002": 25,
+        "CS-005": 1,
+        "CS-007": 1
+      },
+      "findings_by_severity": {
+        "low": 14,
+        "medium": 13
+      },
+      "findings_total": 27,
+      "high_or_critical_findings": [],
+      "id": "server-filesystem",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "create_directory",
+          "directory_tree",
+          "edit_file",
+          "get_file_info",
+          "list_allowed_directories",
+          "list_directory",
+          "list_directory_with_sizes",
+          "move_file",
+          "read_file",
+          "read_media_file",
+          "read_multiple_files",
+          "read_text_file",
+          "search_files",
+          "write_file"
+        ],
+        "tools": 14
+      },
+      "language": "TypeScript/Node",
+      "license": "MIT",
+      "package": "@modelcontextprotocol/server-filesystem@1.0.0",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "secure-filesystem-server",
+        "version": "1.0.0"
+      },
+      "surface_status": {
+        "prompts": "unsupported",
+        "resource_templates": "unsupported",
+        "resources": "unsupported",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 5.01,
+      "canonical_fingerprint": "f835757de6d194a72747863a3deaa462b2f41b88cb28df733df98b3644997811",
+      "cs003_hits": [],
+      "discovery_ms": 1252.47,
+      "domain": "local_memory_graph",
+      "findings_by_rule": {
+        "CS-002": 8,
+        "CS-007": 2,
+        "CS-009": 1
+      },
+      "findings_by_severity": {
+        "low": 10,
+        "medium": 1
+      },
+      "findings_total": 11,
+      "high_or_critical_findings": [],
+      "id": "server-memory",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 1,
+        "tool_names": [
+          "add_observations",
+          "create_entities",
+          "create_relations",
+          "delete_entities",
+          "delete_observations",
+          "delete_relations",
+          "open_nodes",
+          "read_graph",
+          "search_nodes"
+        ],
+        "tools": 9
+      },
+      "language": "TypeScript/Node",
+      "license": "MIT",
+      "package": "@modelcontextprotocol/server-memory@1.0.0",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "memory-server",
+        "version": "1.0.0"
+      },
+      "surface_status": {
+        "prompts": "unsupported",
+        "resource_templates": "collected",
+        "resources": "collected",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 2.37,
+      "canonical_fingerprint": "eac1ddd66452269e33e2f66eaef1f63e6f8d406b8215ce53630adfed94ccb3de",
+      "cs003_hits": [],
+      "discovery_ms": 1211.84,
+      "domain": "benign_utility",
+      "findings_by_rule": {
+        "CS-002": 1,
+        "CS-007": 1
+      },
+      "findings_by_severity": {
+        "low": 2
+      },
+      "findings_total": 2,
+      "high_or_critical_findings": [],
+      "id": "server-sequential-thinking",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "sequentialthinking"
+        ],
+        "tools": 1
+      },
+      "language": "TypeScript/Node",
+      "license": "MIT",
+      "package": "@modelcontextprotocol/server-sequential-thinking@1.0.0",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "sequential-thinking-server",
+        "version": "1.0.0"
+      },
+      "surface_status": {
+        "prompts": "unsupported",
+        "resource_templates": "unsupported",
+        "resources": "unsupported",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 4.17,
+      "canonical_fingerprint": "bcbf9bdb3d8d2a91fb7ea1d48bc5a838200c1788c304d29904aeaef33a14d635",
+      "cs003_hits": [],
+      "discovery_ms": 1584.31,
+      "domain": "protocol_reference",
+      "findings_by_rule": {
+        "CS-002": 9,
+        "CS-007": 3
+      },
+      "findings_by_severity": {
+        "low": 12
+      },
+      "findings_total": 12,
+      "high_or_critical_findings": [],
+      "id": "server-everything",
+      "inventory": {
+        "prompts": 4,
+        "resource_templates": 2,
+        "resources": 7,
+        "tool_names": [
+          "echo",
+          "get-annotated-message",
+          "get-env",
+          "get-resource-links",
+          "get-resource-reference",
+          "get-structured-content",
+          "get-sum",
+          "get-tiny-image",
+          "gzip-file-as-resource",
+          "simulate-research-query",
+          "toggle-simulated-logging",
+          "toggle-subscriber-updates",
+          "trigger-long-running-operation"
+        ],
+        "tools": 13
+      },
+      "language": "TypeScript/Node",
+      "license": "MIT",
+      "package": "@modelcontextprotocol/server-everything@1.0.0",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "server_identity": {
+        "name": "mcp-servers/everything",
+        "version": "1.0.0"
+      },
+      "surface_status": {
+        "prompts": "collected",
+        "resource_templates": "collected",
+        "resources": "collected",
+        "tools": "collected"
+      }
+    },
+    {
+      "assessment_ms": 21.7,
+      "canonical_fingerprint": "cc973226f0bf48fcf8fa28b225d2c73cee54c214299fdc6d03de86277d19bacd",
+      "cs003_hits": [],
+      "discovery_ms": 1348.5,
+      "domain": "browser_automation",
+      "findings_by_rule": {
+        "CS-002": 21,
+        "CS-005": 2,
+        "CS-007": 1
+      },
+      "findings_by_severity": {
+        "high": 1,
+        "low": 1,
+        "medium": 22
+      },
+      "findings_total": 24,
+      "high_or_critical_findings": [
+        {
+          "component": "browser_run_code_unsafe",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'browser_run_code_unsafe' exposes a high-risk execution surface"
+        }
+      ],
+      "id": "playwright-mcp",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "browser_click",
+          "browser_close",
+          "browser_console_messages",
+          "browser_drag",
+          "browser_drop",
+          "browser_emulate_media",
+          "browser_evaluate",
+          "browser_file_upload",
+          "browser_fill_form",
+          "browser_find",
+          "browser_handle_dialog",
+          "browser_hover",
+          "browser_navigate",
+          "browser_navigate_back",
+          "browser_network_request",
+          "browser_network_requests",
+          "browser_press_key",
+          "browser_resize",
+          "browser_run_code_unsafe",
+          "browser_select_option",
+          "browser_snapshot",
+          "browser_tabs",
+          "browser_take_screenshot",
+          "browser_type",
+          "browser_wait_for"
+        ],
+        "tools": 25
+      },
+      "language": "TypeScript/Node",
+      "license": "Apache-2.0",
+      "package": "@playwright/mcp@0.0.87",
+      "protocol_version": "2025-11-25",
+      "repo": "https://github.com/microsoft/playwright-mcp",
+      "server_identity": {
+        "name": "Playwright",
+        "version": "1.66.0-alpha-2026-12-10"
+      },
+      "surface_status": {
+        "prompts": "unsupported",
+        "resource_templates": "unsupported",
+        "resources": "unsupported",
+        "tools": "collected"
+      }
+    }
+  ],
+  "servers_assessed": 8,
+  "tools_call_invoked": false,
+  "total_real_prompts_discovered": 7,
+  "total_real_resources_discovered": 8,
+  "total_real_tools_discovered": 80
+}

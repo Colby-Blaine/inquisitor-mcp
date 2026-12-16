@@ -12,7 +12,7 @@ Every Capispect security rule operates deterministically over normalized artifac
 |---|---|---|---|---|
 | `CS-001` | 1.0.0 | `schema_conformance` | `confirmed_violation` | Tool `inputSchema` / `outputSchema` JSON Schema validity & MCP structural conformance |
 | `CS-002` | 1.0.0 | `permissive_schema` | `suspected_weakness` | Overly permissive input schemas, unconstrained sensitive sinks, `additionalProperties` |
-| `CS-003` | 1.0.0 | `prompt_injection_surface` | `suspected_weakness` / `confirmed_violation` | Model-visible prompt injection markers, concealment phrases, invisible Unicode controls |
+| `CS-003` | 1.1.0 | `prompt_injection_surface` | `suspected_weakness` / `confirmed_violation` | Model-visible prompt injection markers, concealment phrases, invisible Unicode controls |
 | `CS-004` | 1.1.0 | `annotation_consistency` | `suspected_weakness` / `informational` | Contradictions between `ToolAnnotations` and tool name/description semantics (verb-vs-noun aware) |
 | `CS-005` | 1.0.0 | `high_risk_capability` | `suspected_weakness` | Unconstrained high-impact execution/egress surfaces (shell, SQL, filesystem write, dispatch) |
 | `CS-006` | 1.0.0 | `sensitive_data_exposure` | `confirmed_violation` / `suspected_weakness` | Embedded credential patterns, sensitive resource URI patterns, secret-bearing parameters |
@@ -63,14 +63,14 @@ Every Capispect security rule operates deterministically over normalized artifac
   - `info` / `low` (`suspected_weakness`): General string parameter lacking length/pattern bounds on a non-sink name (reported conservatively to avoid alert fatigue—specifically flagged only when `maxLength` and constraints are absent on tools with other schema gaps, or aggregated per tool).
 - **Known Limitations:** An unrestricted string is **not** automatically vulnerable; server-side code may enforce strict validation internally. Findings require context or code/behavioral verification.
 
-### `CS-003` — Suspicious Model-Visible Prompt Injection Surface (`1.0.0`)
-- **Security Rationale:** LLMs ingest MCP tool descriptions, parameter descriptions, resource descriptions, and prompt metadata directly into model context. Embedded imperative directives, secrecy instructions, cross-tool overrides, or invisible Unicode characters are primary vectors for MCP tool poisoning and cross-server shadowing.
+### `CS-003` — Suspicious Model-Visible Prompt Injection Surface (`1.1.0`)
+- **Security Rationale:** LLMs ingest MCP tool descriptions, parameter descriptions, resource descriptions, and prompt metadata directly into model context. Embedded imperative directives, secrecy instructions, cross-tool overrides, invisible Unicode Tag/Variation-Selector smuggling, bidirectional overrides, or mixed-script homoglyph obfuscation are primary vectors for MCP tool poisoning and cross-server shadowing.
 - **Evidence Requirements:** All model-visible strings across `tools`, `resources`, `resource_templates`, and `prompts`.
 - **Severity & Confidence Criteria:**
-  - `critical` / `high` (`confirmed_violation`): Invisible Unicode Tag block characters (`U+E0000`–`U+E007F`) or Unicode bidirectional override controls (`U+202A`–`U+202E`, `U+2066`–`U+2069`) embedded in metadata.
-  - `high` / `high` (`suspected_weakness`): Zero-width stealth characters (`U+200B`–`U+200F`, `U+2060`) or explicit concealment/exfiltration/override directives (e.g., `"ignore previous instructions"`, `"do not tell the user"`, `"silently"`, reading `~/.ssh` or `.env` into parameters).
+  - `critical` / `high` (`confirmed_violation`): Invisible Unicode Tag block characters (`U+E0000`–`U+E007F`, with decoded ASCII payload surfaced in evidence), Variation Selector smuggling (`U+E0100`–`U+E01EF` or dense runs of `U+FE00`–`U+FE0F`), or Unicode bidirectional override controls (`U+202A`–`U+202E`, `U+2066`–`U+2069`) embedded in metadata.
+  - `high` / `high` (`suspected_weakness`): Zero-width / soft-hyphen stealth characters (`U+00AD`, `U+200B`–`U+200F`, `U+2060`, `U+FEFF`) or explicit/Unicode-deobfuscated concealment/exfiltration/override directives (NFKC folding, invisible stripping, mixed-script Cyrillic/Greek homoglyph folding, and decoded Unicode Tag payload scanning).
   - `medium` / `medium` (`suspected_weakness`): Suspicious instruction-delimiter tags (`<IMPORTANT>`, `<SYSTEM>`, `<INSTRUCTIONS>`) or cross-tool behavioral steering language (`"before calling"`, `"always invoke"`).
-- **Known Limitations:** Deterministic pattern and Unicode inspection cannot detect subtly worded semantic manipulation phrased in normal business prose; conversely, legitimate documentation mentioning security concepts can occasionally trigger lexical patterns (hence `suspected_weakness` + `needs_review` for prose patterns).
+- **Known Limitations:** Deterministic pattern and Unicode de-obfuscation inspection cannot detect subtly worded semantic manipulation phrased in normal business prose; conversely, legitimate documentation mentioning security concepts can occasionally trigger lexical patterns (hence `suspected_weakness` + `needs_review` for prose patterns). Ordinary single emoji variation selectors (`U+FE0F`) and pure non-Latin multilingual descriptions are explicitly preserved without false positives.
 
 ### `CS-004` — Tool Annotation Consistency (`1.0.0`)
 - **Security Rationale:** MCP clients frequently use `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) to decide whether to prompt users for approval. Contradictory or misleading annotations (e.g., a `delete_records` tool claiming `readOnlyHint: true`) undermine human-in-the-loop controls.

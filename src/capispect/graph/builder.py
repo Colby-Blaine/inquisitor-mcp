@@ -46,17 +46,32 @@ _SENSITIVE_SOURCE_RE = re.compile(
     r"internal[_\s-]?doc|contract|finance|ledger)\b",
     re.IGNORECASE,
 )
+# Generic local workstation/repository file-reading capabilities whose sensitivity
+# depends on host contents (marked uncertain with explicit assumption unless overridden
+# via DeploymentContext.resource_classifications).
+_LOCAL_FILE_REPO_SOURCE_RE = re.compile(
+    r"\b(read[_\s-]?(text[_\s-]?)?file|read[_\s-]?multiple[_\s-]?files|"
+    r"file\s*system|filesystem|git[_\s-]?(diff|show|log|status))\b",
+    re.IGNORECASE,
+)
 _RETRIEVAL_VERB_RE = re.compile(
     r"\b(get|read|fetch|list|search|query|lookup|retrieve|load|inspect|export|dump)\b",
     re.IGNORECASE,
 )
 _EXTERNAL_EGRESS_RE = re.compile(
     r"\b(send|email|mail|post|webhook|slack|teams|message|notify|upload|"
-    r"publish|broadcast|http[_\s-]?post|curl|external)\b",
+    r"file[_\s-]?upload|publish|broadcast|http[_\s-]?post|curl|external|"
+    r"browser[_\s-]?navigate)\b",
     re.IGNORECASE,
+)
+_URL_FETCH_EGRESS_RE = re.compile(
+    r"\b(fetch|navigate|download|request)\b.{0,60}\b(url|internet|web|http|https|page)\b"
+    r"|\bfrom\s+the\s+internet\b",
+    re.IGNORECASE | re.DOTALL,
 )
 _EXECUTION_RE = re.compile(
     r"\b(exec|execute|shell|bash|powershell|cmd|command|eval|run[_\s-]?script|"
+    r"run[_\s-]?code|browser[_\s-]?evaluate|evaluate\s+javascript|"
     r"subprocess|sql|database[_\s-]?query|spawn)\b",
     re.IGNORECASE,
 )
@@ -143,7 +158,13 @@ def _classify_tool_signals(
         tool.annotations is not None and tool.annotations.read_only_hint is True
     )
     has_sensitive_signal = bool(_SENSITIVE_SOURCE_RE.search(combined))
-    has_egress_signal = bool(_EXTERNAL_EGRESS_RE.search(text))
+    has_local_file_repo_signal = bool(_LOCAL_FILE_REPO_SOURCE_RE.search(text))
+    has_url_param = isinstance(schema_props, dict) and any(
+        k.lower() in {"url", "uri", "endpoint", "target_url"} for k in schema_props
+    )
+    has_egress_signal = bool(_EXTERNAL_EGRESS_RE.search(text)) or (
+        has_url_param and bool(_URL_FETCH_EGRESS_RE.search(text))
+    )
     is_open_world = tool.annotations is not None and tool.annotations.open_world_hint is True
     is_closed_world = tool.annotations is not None and tool.annotations.open_world_hint is False
     has_exec_signal = bool(_EXECUTION_RE.search(text))
@@ -152,6 +173,7 @@ def _classify_tool_signals(
         "explicit_classification": explicit_cls,
         "has_retrieval": has_retrieval,
         "has_sensitive_signal": has_sensitive_signal,
+        "has_local_file_repo_signal": has_local_file_repo_signal,
         "has_egress_signal": has_egress_signal,
         "is_open_world": is_open_world,
         "is_closed_world": is_closed_world,
@@ -392,7 +414,8 @@ def build_capability_graph(
             # Data retrieval source inference
             explicit_cls: DataClassification | None = signals["explicit_classification"]
             if explicit_cls is not None or (
-                signals["has_retrieval"] and signals["has_sensitive_signal"]
+                signals["has_retrieval"]
+                and (signals["has_sensitive_signal"] or signals["has_local_file_repo_signal"])
             ):
                 classified_any = True
                 cls_val = (
@@ -401,6 +424,11 @@ def build_capability_graph(
                     else DataClassification.CONFIDENTIAL
                 )
                 is_heuristic = explicit_cls is None
+                inferred_local_generic = (
+                    is_heuristic
+                    and not signals["has_sensitive_signal"]
+                    and signals["has_local_file_repo_signal"]
+                )
                 src_id = f"data_source:{target_id}:{tool.name}"
                 _add_node(
                     nodes,
@@ -413,12 +441,20 @@ def build_capability_graph(
                         confidence=Confidence.LOW if is_heuristic else Confidence.HIGH,
                         assumptions=(
                             [
-                                "Data sensitivity inferred lexically from tool metadata; "
-                                "supply DeploymentContext.resource_classifications "
-                                "for authoritative tiering."
+                                "Generic local filesystem/repository read capability may access "
+                                "sensitive local files; supply DeploymentContext."
+                                "resource_classifications for authoritative tiering."
                             ]
-                            if is_heuristic
-                            else []
+                            if inferred_local_generic
+                            else (
+                                [
+                                    "Data sensitivity inferred lexically from tool metadata; "
+                                    "supply DeploymentContext.resource_classifications "
+                                    "for authoritative tiering."
+                                ]
+                                if is_heuristic
+                                else []
+                            )
                         ),
                         evidence=[
                             GraphEvidenceRef(
@@ -432,7 +468,11 @@ def build_capability_graph(
                                 excerpt=(
                                     f"Explicit classification={cls_val.value}"
                                     if not is_heuristic
-                                    else f"Sensitive keyword heuristic on '{tool.name}'"
+                                    else (
+                                        f"Generic local file/repo read heuristic on '{tool.name}'"
+                                        if inferred_local_generic
+                                        else f"Sensitive keyword heuristic on '{tool.name}'"
+                                    )
                                 ),
                             )
                         ],

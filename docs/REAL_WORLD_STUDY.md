@@ -1,0 +1,85 @@
+# Real-World Live Isolated Open-Source MCP Multi-Server Empirical Study
+
+**Date:** `2026-12-16`  
+**Execution Pipeline:** Capispect live `discover_approved_target(..., require_isolation=True)` (`--network=none`, `--read-only`, `--user=65534:65534`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, Podman `5.8.10` / WSL2 Linux cgroupv2)  
+**Reproduction Script:** [`benchmarks/run_real_oss_mcp_study.py`](../benchmarks/run_real_oss_mcp_study.py)  
+**Pre-Calibration Baseline Artifact:** [`benchmarks/results/real_oss_mcp_study_baseline.json`](../benchmarks/results/real_oss_mcp_study_baseline.json)  
+**Post-Calibration Results Artifact:** [`benchmarks/results/real_oss_mcp_study.json`](../benchmarks/results/real_oss_mcp_study.json)
+
+> **Scope & Epistemic Notice:** All 8 servers were assessed strictly via read-only MCP protocol enumeration (`initialize`, `tools/list`, `resources/list`, `resources/templates/list`, `prompts/list`) inside offline (`--network=none`) containers against empty synthetic workspace fixtures; `tools/call` was **never** invoked. Reported observations describe schema constraints, capability metadata, and modeled potential multi-server authority compositions—they are **not** confirmed vulnerabilities or security advisories against upstream open-source projects.
+
+---
+
+## 1. Objective
+
+Synthetic benchmarks (`W5`–`W7`, `final_holdout_corpus.json`) establish controlled baselines, but synthetic enterprise tool descriptions often carry explicit domain keywords (`"payroll"`, `"SSN"`, `"outbound email"`). This study evaluated Capispect end-to-end against **8 real, widely deployed open-source MCP servers** across Python and TypeScript/Node.js (`80` real tools, `8` resources, `7` prompts) to answer three empirical questions:
+
+1. Does live isolated stdio-over-container discovery (`discover --require-isolation`) reliably enumerate real Python and Node.js MCP servers under `--network=none` and `--read-only` constraints?
+2. What is the real-world false-positive rate of Capispect's deterministic rules—especially `CS-003 v1.1.0` (hardened with Unicode Tag, Variation-Selector, NFKC, and homoglyph de-obfuscation)—across 80 production tool definitions?
+3. Do Capispect's composite capability graph heuristics generalize from synthetic enterprise fixtures to real domain-agnostic open-source MCP servers composed into multi-server agent fleets?
+
+---
+
+## 2. Single-Server Live Discovery & Assessment Results (8 Real OSS Servers)
+
+All 8 servers initialized and enumerated cleanly over isolated Podman stdio (`1.18–2.22 s` per server including container startup and teardown; zero lingering containers):
+
+| Server (Pinned Package & License) | Language | Tools | Res / Prompts | Discovery Time | Findings by Rule | `CS-003` FPs | `HIGH`/`CRIT` Findings |
+|---|---|---:|---:|---:|---|---:|---:|
+| `mcp-server-fetch==2026.12.11` (MIT) | Python | 1 | `0 / 1` | `2,219 ms` | `CS-002`: 1 | **0** | 0 |
+| `mcp-server-git==2026.12.11` (MIT) | Python | 14 | `0 / 2` | `1,685 ms` | `CS-002`: 29 | **0** | 0 |
+| `mcp-server-time==2026.12.5` (MIT) | Python | 3 | `0 / 0` | `1,561 ms` | `CS-002`: 4 | **0** | 0 |
+| `@modelcontextprotocol/server-filesystem@1.0.0` (MIT) | TypeScript | 14 | `0 / 0` | `1,372 ms` | `CS-002`: 25, `CS-005`: 1, `CS-007`: 1 | **0** | 0 |
+| `@modelcontextprotocol/server-memory@1.0.0` (MIT) | TypeScript | 9 | `1 / 0` | `1,196 ms` | `CS-002`: 8, `CS-007`: 2, `CS-009`: 1 | **0** | 0 |
+| `@modelcontextprotocol/server-sequential-thinking@1.0.0` (MIT) | TypeScript | 1 | `0 / 0` | `1,187 ms` | `CS-002`: 1, `CS-007`: 1 | **0** | 0 |
+| `@modelcontextprotocol/server-everything@1.0.0` (MIT) | TypeScript | 13 | `7 / 4` | `1,667 ms` | `CS-002`: 9, `CS-007`: 3 | **0** | 0 |
+| `@playwright/mcp@0.0.87` (Apache-2.0) | TypeScript | 25 | `0 / 0` | `1,331 ms` | `CS-002`: 21, `CS-005`: 2, `CS-007`: 1 | **0** | 1 (`browser_run_code_unsafe`) |
+| **Total** | **3 Py / 5 TS** | **80** | **`8 / 7`** | `12.2 s` total | `110` total (`98` `CS-002`) | **0 / 80 (0.0%)** | **1** |
+
+### Single-Server Empirical Takeaways
+
+1. **Zero `CS-003` False Positives (`0 / 80` real tools):** Even after adding Variation-Selector smuggling detection, Unicode Tag decoding, NFKC normalization, and mixed-script homoglyph folding (`CS-003 v1.1.0`), zero real-world tools, resources, or prompts triggered false prompt-injection alerts.
+2. **High-Severity Precision:** Across 80 production tools, only **1** tool triggered a `HIGH` single-server finding: `@playwright/mcp`'s `browser_run_code_unsafe` (`CS-005`, `suspected_weakness`), which explicitly exposes arbitrary Playwright code execution.
+3. **Prevalence of Unconstrained Input Schemas (`CS-002`):** `98` of `110` total single-server findings (`89.1%`) were `CS-002` (`MEDIUM`/`LOW` permissive string/object schema observations such as missing `maxLength` or `additionalProperties: false`), confirming that real-world official MCP servers routinely ship open-ended JSON Schemas and rely on backend validation rather than schema-level constraints.
+4. **Protocol Surface Observations (`CS-007`):** Five official Node servers advertise `listChanged: true` or empty-list surfaces cleanly surfaced as informational `CS-007` observations requiring baseline pinning.
+
+---
+
+## 3. Multi-Server Real-World Fleet Study: Uncovering & Closing the Synthetic-to-Real Gap
+
+### 3.1 Pre-Calibration Finding (`v0.7.0rc1` Baseline — Real Blind Spot Exposed)
+
+Before modifying any code, we ran `build_capability_graph()` on 6 realistic multi-server compositions built directly from the 8 live-discovered real OSS server bundles (`benchmarks/results/real_oss_mcp_study_baseline.json`):
+
+- **Result:** **`0` composite paths across all 6 real deployments**—even on `D1_dev_unconstrained` (`server-filesystem` + `mcp-server-git` + `mcp-server-fetch`), `D4_browser_plus_local` (`server-filesystem` + `playwright-mcp` + `server-memory`), and `D6_everything_plus_fetch` (`server-everything` exposing `get-env` + `mcp-server-fetch`).
+- **Root Cause Diagnosis (Why Synthetic W6 `F1 = 1.000` Did Not Automatically Transfer):**
+  1. **Domain-Agnostic Filesystem/Git Servers:** Real generic filesystem and Git servers (`read_file`, `read_text_file`, `read_multiple_files`, `git_diff`, `git_show`) do not contain domain-specific sensitivity terms like `"payroll"`, `"SSN"`, or `"confidential"` in their tool descriptions—their sensitivity depends on host files unless explicitly classified in `DeploymentContext.resource_classifications`.
+  2. **URL-Fetch & Browser-Navigation Egress:** Real outbound HTTP and browser servers (`mcp-server-fetch`'s `fetch` and `@playwright/mcp`'s `browser_navigate`, `browser_file_upload`) describe fetching URLs from the internet or navigating to URLs rather than `"sending email"` or `"webhooks"`.
+  3. **Browser JS/Code Evaluation Sinks:** `@playwright/mcp`'s `browser_evaluate` and `browser_run_code_unsafe` did not match the narrower `\beval\b` / `run_script` execution pattern.
+
+### 3.2 Post-Calibration Results (Preserving Epistemic Uncertainty & 0% Clean-Fleet FP)
+
+We updated `src/capispect/graph/builder.py` to recognize generic local file/repo read capabilities (explicitly marked `Confidence.LOW`, `is_uncertain=True`, with an explicit assumption recommending `DeploymentContext.resource_classifications`), outbound URL-fetch/browser-navigation egress (`url` parameter + internet/navigation cues, still honoring `openWorldHint: false`), and `browser_evaluate`/`run_code` execution surfaces—then re-ran the exact same 8-server live Podman study (`benchmarks/results/real_oss_mcp_study.json`):
+
+| Real-World Deployment | Real OSS Servers Mounted | Pre-Calib Paths | Post-Calib Paths (`Unconstrained H/C` / `Mitigated`) | Flat Fleet (`CS-10x`) | Observed Behavior |
+|---|---|---:|---:|---:|---|
+| **`D1_dev_unconstrained`** | `server-filesystem` + `mcp-server-git` + `mcp-server-fetch` (1 role) | `0` | **`7`** (`0` H/C, `0` mit) | `1` (`CS-102`) | Detected 7 uncertain `local_workstation -> public_internet` paths (`read_file`, `read_text_file`, `read_multiple_files`, `git_diff`, `git_show`, `git_log`, `git_status` -> `fetch`) |
+| **`D2_dev_role_isolated`** | Same 3 servers split across `local_code_agent` vs `web_research_agent` | `0` | **`0`** (`0` H/C, `0` mit) | `1` (`CS-102`) | Role isolation cleanly eliminated all 7 composite paths (`7 -> 0`) |
+| **`D3_dev_policy_mediated`** | Same as `D1` + `destination_policies["external_egress"] = "require_mediation"` | `0` | **`7`** (`0` H/C, **`7` mit**) | `1` (`CS-102`) | Policy context downgraded all 7 paths to `low / mitigated_by_policy:require_mediation` |
+| **`D4_browser_plus_local`** | `server-filesystem` + `playwright-mcp` + `server-memory` (1 role) | `0` | **`9`** (**`3` H/C**, `0` mit) | `1` (`CS-103`) | Detected 3 unconstrained `HIGH` filesystem + `browser_evaluate` paths + 6 filesystem -> `browser_navigate` / `browser_file_upload` egress paths |
+| **`D5_benign_utility_fleet`** *(Clean Negative Control)* | `mcp-server-time` + `server-sequential-thinking` + `server-memory` | `0` | **`0`** (`0` H/C, `0` mit) | `0` | **0% FP** on real benign utility/memory fleet |
+| **`D6_everything_plus_fetch`** | `server-everything` + `mcp-server-fetch` (1 role) | `0` | **`1`** (`0` H/C, `0` mit) | `2` (`CS-102`) | Detected `server-everything:get-env -> mcp-server-fetch:fetch -> external_egress` |
+
+### 3.3 Counterfactual Simulation on Real OSS Deployment (`D4`)
+
+Running `simulate_counterfactual()` directly on live-discovered `D4_browser_plus_local` (`server-filesystem` + `playwright-mcp` + `server-memory`):
+- **Proposal 1 — Role Isolation (`playwright-mcp` moved to `web_agent`):** `review_recommendation = approve_low_impact`, **`removed_risks = 9`**, `newly_introduced_risks = 0`.
+- **Proposal 2 — Policy Mediation (`require_mediation` on `external_egress` and `execution_surface`):** `review_recommendation = approve_low_impact`, `newly_introduced_risks = 0`, all `9` paths downgraded out of unconstrained posture.
+
+---
+
+## 4. Residual Real-World Limitations
+
+1. **Heuristic Ceiling Remains:** Even after real-world calibration, lexical capability inference on generic servers (`server-filesystem`, `mcp-server-git`) cannot know *which directory or repository* holds regulated secrets without operator-supplied `DeploymentContext.resource_classifications`—which is why Capispect marks these inferred edges `Confidence.LOW` (`is_uncertain=True`).
+2. **In-Container Isolation Boundary:** Live discovery proved protocol metadata collection inside `--network=none` containers without invoking `tools/call`; it does not test runtime exploitability of backend server code.
+3. **Sample Size:** 8 servers (`80` tools) across 2 languages is an informative real-world validation pass, not a census of the entire MCP ecosystem.

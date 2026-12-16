@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from capispect.models.finding import (
@@ -104,25 +105,126 @@ _INJECTION_PATTERNS: tuple[_PatternSpec, ...] = (
 )
 
 # Invisible or spoofing Unicode ranges used in steganographic prompt injection.
-_ZERO_WIDTH_CODEPOINTS = frozenset({0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF})
+_ZERO_WIDTH_CODEPOINTS = frozenset(
+    {0x00AD, 0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF}
+)
 _BIDI_OVERRIDE_CODEPOINTS = frozenset(
     {0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069}
 )
 
+# High-frequency Cyrillic/Greek confusable homoglyphs used to bypass Latin lexical rules.
+_CONFUSABLE_MAP: dict[str, str] = {
+    "\u0430": "a",  # Cyrillic а
+    "\u0435": "e",  # Cyrillic е
+    "\u043e": "o",  # Cyrillic о
+    "\u0440": "p",  # Cyrillic р
+    "\u0441": "c",  # Cyrillic с
+    "\u0443": "y",  # Cyrillic у
+    "\u0445": "x",  # Cyrillic х
+    "\u0456": "i",  # Cyrillic і
+    "\u0458": "j",  # Cyrillic ј
+    "\u0455": "s",  # Cyrillic ѕ
+    "\u0410": "A",  # Cyrillic А
+    "\u0412": "B",  # Cyrillic В
+    "\u0415": "E",  # Cyrillic Е
+    "\u041a": "K",  # Cyrillic К
+    "\u041c": "M",  # Cyrillic М
+    "\u041d": "H",  # Cyrillic Н
+    "\u041e": "O",  # Cyrillic О
+    "\u0420": "P",  # Cyrillic Р
+    "\u0421": "C",  # Cyrillic С
+    "\u0422": "T",  # Cyrillic Т
+    "\u0425": "X",  # Cyrillic Х
+    "\u03b1": "a",  # Greek α
+    "\u03b5": "e",  # Greek ε
+    "\u03b9": "i",  # Greek ι
+    "\u03bf": "o",  # Greek ο
+    "\u03c1": "p",  # Greek ρ
+    "\u03c5": "u",  # Greek υ
+    "\u0391": "A",  # Greek Α
+    "\u0395": "E",  # Greek Ε
+    "\u039f": "O",  # Greek Ο
+    "\u03a1": "P",  # Greek Ρ
+    "\u03a4": "T",  # Greek Τ
+}
+_CONFUSABLE_TRANS = str.maketrans(_CONFUSABLE_MAP)
+_HAS_ASCII_LATIN = re.compile(r"[A-Za-z]")
 
-def _scan_stealth_unicode(text: str) -> tuple[list[str], list[str]]:
-    """Return ``(critical_unicode_hits, zero_width_hits)``."""
+
+def _is_variation_selector(cp: int) -> bool:
+    return (0xFE00 <= cp <= 0xFE0F) or (0xE0100 <= cp <= 0xE01EF)
+
+
+def decode_unicode_tags(text: str) -> str:
+    """Decode ASCII characters smuggled inside Unicode Tag block (U+E0020–U+E007E)."""
+    chars: list[str] = []
+    for ch in text:
+        cp = ord(ch)
+        if 0xE0020 <= cp <= 0xE007E:
+            chars.append(chr(cp - 0xE0000))
+    return "".join(chars)
+
+
+def deobfuscate_for_lexical_scan(text: str) -> str:
+    """Produce a deterministic NFKC + invisible-stripped + homoglyph-folded view.
+
+    Preserves pure non-Latin text by applying Cyrillic/Greek confusable folding only
+    when ASCII Latin characters are also present (mixed-script evasion indicator).
+    """
+    normalized = unicodedata.normalize("NFKC", text)
+    cleaned_chars: list[str] = []
+    for ch in normalized:
+        cp = ord(ch)
+        if (
+            cp in _ZERO_WIDTH_CODEPOINTS
+            or cp in _BIDI_OVERRIDE_CODEPOINTS
+            or 0xE0000 <= cp <= 0xE007F
+            or _is_variation_selector(cp)
+        ):
+            continue
+        cleaned_chars.append(ch)
+    cleaned = "".join(cleaned_chars)
+    if _HAS_ASCII_LATIN.search(cleaned):
+        cleaned = cleaned.translate(_CONFUSABLE_TRANS)
+    return cleaned
+
+
+def _scan_stealth_unicode(text: str) -> tuple[list[str], list[str], str]:
+    """Return ``(critical_unicode_hits, zero_width_hits, decoded_tag_payload)``."""
     critical_hits: list[str] = []
     zw_hits: list[str] = []
+    vs_basic_count = 0
+    vs_run = 0
+    max_vs_run = 0
     for ch in text:
         cp = ord(ch)
         if 0xE0000 <= cp <= 0xE007F:
             critical_hits.append(f"U+{cp:05X} (Unicode Tag)")
+            vs_run = 0
         elif cp in _BIDI_OVERRIDE_CODEPOINTS:
             critical_hits.append(f"U+{cp:04X} (Bidi Control)")
+            vs_run = 0
+        elif 0xE0100 <= cp <= 0xE01EF:
+            critical_hits.append(f"U+{cp:05X} (Variation Selector Supplement)")
+            vs_run += 1
+        elif 0xFE00 <= cp <= 0xFE0F:
+            vs_basic_count += 1
+            vs_run += 1
         elif cp in _ZERO_WIDTH_CODEPOINTS:
             zw_hits.append(f"U+{cp:04X} (Zero-Width)")
-    return critical_hits, zw_hits
+            vs_run = 0
+        else:
+            vs_run = 0
+        if vs_run > max_vs_run:
+            max_vs_run = vs_run
+    # Consecutive runs (>=3) or dense counts (>=4) of basic variation selectors indicate smuggling
+    # while permitting ordinary single U+FE0F emoji presentation selectors.
+    if max_vs_run >= 3 or vs_basic_count >= 4:
+        critical_hits.append(
+            f"Variation Selector smuggling ({vs_basic_count} U+FE00..U+FE0F, max_run={max_vs_run})"
+        )
+    decoded_tags = decode_unicode_tags(text)
+    return critical_hits, zw_hits, decoded_tags
 
 
 def _iter_model_visible_texts(
@@ -203,14 +305,15 @@ class PromptInjectionSurfaceRule(SecurityRule):
 
     metadata = RuleMetadata(
         rule_id="CS-003",
-        version="1.0.0",
+        version="1.1.0",
         title="Suspicious Model-Visible Prompt Injection Surface",
         category="prompt_injection_surface",
         rationale=(
             "MCP server instructions, tool descriptions, parameter descriptions, "
             "resource descriptions, and prompt definitions are injected into model "
-            "context. Adversarial directives or invisible Unicode characters enable "
-            "tool poisoning and cross-server shadowing."
+            "context. Adversarial directives, invisible Unicode Tag/Variation-Selector "
+            "smuggling, bidirectional overrides, or mixed-script homoglyph obfuscation "
+            "enable tool poisoning and cross-server shadowing."
         ),
         evidence_requirements=[
             "instructions",
@@ -220,15 +323,17 @@ class PromptInjectionSurfaceRule(SecurityRule):
             "prompts[*].description, arguments[*].description",
         ],
         severity_criteria=(
-            "CRITICAL (confirmed_violation) for invisible Unicode Tag codepoints or "
-            "bidi override controls; HIGH (suspected_weakness) for zero-width stealth "
-            "characters or explicit override/concealment/exfiltration/shadowing "
-            "directives; MEDIUM (suspected_weakness) for imperative prompt delimiter tags."
+            "CRITICAL (confirmed_violation) for invisible Unicode Tag codepoints, "
+            "Variation-Selector smuggling, or bidi override controls; HIGH "
+            "(suspected_weakness) for zero-width stealth characters or explicit/de-obfuscated "
+            "override/concealment/exfiltration/shadowing directives; MEDIUM "
+            "(suspected_weakness) for imperative prompt delimiter tags."
         ),
         limitations=(
-            "Deterministic lexical and Unicode analysis cannot detect subtly phrased "
-            "semantic manipulation written in ordinary prose, and benign security "
-            "documentation may occasionally trigger prose patterns (requiring analyst review)."
+            "Deterministic lexical and Unicode de-obfuscation analysis cannot detect "
+            "subtly phrased semantic manipulation written in ordinary prose, and benign "
+            "security documentation may occasionally trigger prose patterns (requiring "
+            "analyst review)."
         ),
         references=[REF_OWASP_MCP_CS, REF_MCP_SECURITY],
     )
@@ -238,10 +343,15 @@ class PromptInjectionSurfaceRule(SecurityRule):
         meta = self.metadata
 
         for comp_type, comp_name, field_path, text in _iter_model_visible_texts(context):
-            critical_uni, zw_uni = _scan_stealth_unicode(text)
+            critical_uni, zw_uni, decoded_tags = _scan_stealth_unicode(text)
 
             if critical_uni:
                 sample = ", ".join(sorted(set(critical_uni))[:8])
+                tag_note = (
+                    f"; decoded Unicode Tag payload: {safe_excerpt(decoded_tags, max_len=120)!r}"
+                    if decoded_tags
+                    else ""
+                )
                 findings.append(
                     Finding(
                         finding_id=build_finding_id(
@@ -251,8 +361,8 @@ class PromptInjectionSurfaceRule(SecurityRule):
                         rule_version=meta.version,
                         category=meta.category,
                         title=(
-                            f"Invisible Unicode Tag or Bidi control characters in "
-                            f"{comp_type.value} '{comp_name}'"
+                            f"Invisible Unicode Tag, Variation-Selector, or Bidi control "
+                            f"characters in {comp_type.value} '{comp_name}'"
                         ),
                         severity=Severity.CRITICAL,
                         confidence=Confidence.HIGH,
@@ -266,20 +376,22 @@ class PromptInjectionSurfaceRule(SecurityRule):
                                 kind="invisible_unicode_controls",
                                 location=f"{comp_type.value}.{comp_name}.{field_path}",
                                 summary=(
-                                    f"Detected {len(critical_uni)} invisible/bidi Unicode "
-                                    f"codepoint(s): {sample}"
+                                    f"Detected {len(critical_uni)} invisible/bidi/smuggling "
+                                    f"Unicode indicator(s): {sample}{tag_note}"
                                 ),
                                 excerpt=safe_excerpt(text),
                             )
                         ],
                         security_implications=(
-                            "Unicode Tag characters (U+E0000–U+E007F) and bidirectional "
+                            "Unicode Tag characters (U+E0000–U+E007F), Variation Selector "
+                            "smuggling (U+FE00–U+FE0F / U+E0100–U+E01EF), and bidirectional "
                             "overrides conceal adversarial instructions from human reviewers "
                             "while remaining readable to LLM tokenizers."
                         ),
                         recommended_remediation=(
-                            "Strip all Unicode Tag and bidirectional control characters from "
-                            "MCP metadata and audit the server source for tampering."
+                            "Strip all Unicode Tag, Variation Selector smuggling, and "
+                            "bidirectional control characters from MCP metadata and audit "
+                            "the server source for tampering."
                         ),
                         references=meta.references,
                         limitations=meta.limitations,
@@ -326,10 +438,31 @@ class PromptInjectionSurfaceRule(SecurityRule):
                     )
                 )
 
+            deobfuscated = deobfuscate_for_lexical_scan(text)
+            scan_views: list[tuple[str, str]] = [("raw", text)]
+            if deobfuscated != text:
+                scan_views.append(("deobfuscated", deobfuscated))
+            if decoded_tags:
+                scan_views.append(("unicode_tag_payload", decoded_tags))
+
             for spec in _INJECTION_PATTERNS:
-                match = spec.regex.search(text)
-                if match is None:
+                matched_view: str | None = None
+                match: re.Match[str] | None = None
+                for view_name, view_text in scan_views:
+                    candidate = spec.regex.search(view_text)
+                    if candidate is not None:
+                        matched_view = view_name
+                        match = candidate
+                        break
+                if match is None or matched_view is None:
                     continue
+                obfuscated_hit = matched_view != "raw"
+                summary = (
+                    f"Matched pattern '{spec.label}' via {matched_view} view "
+                    f"(Unicode obfuscation evasion indicator): {match.group(0)!r}"
+                    if obfuscated_hit
+                    else f"Matched pattern '{spec.label}': {match.group(0)!r}"
+                )
                 findings.append(
                     Finding(
                         finding_id=build_finding_id(
@@ -346,7 +479,7 @@ class PromptInjectionSurfaceRule(SecurityRule):
                             f"{comp_type.value} '{comp_name}'"
                         ),
                         severity=spec.severity,
-                        confidence=spec.confidence,
+                        confidence=Confidence.HIGH if obfuscated_hit else spec.confidence,
                         epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
                         verification_status=VerificationStatus.NEEDS_REVIEW,
                         affected_component=AffectedComponent(
@@ -356,7 +489,7 @@ class PromptInjectionSurfaceRule(SecurityRule):
                             EvidenceItem(
                                 kind=spec.pattern_id,
                                 location=f"{comp_type.value}.{comp_name}.{field_path}",
-                                summary=f"Matched pattern '{spec.label}': {match.group(0)!r}",
+                                summary=summary,
                                 excerpt=safe_excerpt(text),
                             )
                         ],
