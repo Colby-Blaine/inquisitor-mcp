@@ -69,7 +69,7 @@ Reproduce the complete **Meridian Helpdesk MCP** end-to-end narrative in a singl
 .\.venv\Scripts\python.exe scripts/run_demo.py
 ```
 
-Observed results on the controlled Meridian Helpdesk fixtures (`v0.5.0rc2`, MCP protocol `2025-11-25`):
+Observed results on the controlled Meridian Helpdesk fixtures (`v0.6.0rc1`, MCP protocol `2025-11-25`):
 
 | Stage | Observed Findings / Changes | Gate Outcome | Representative Artifacts (`examples/`) |
 |---|---|---|---|
@@ -113,7 +113,13 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 - **Deterministic lexical ceiling:** Polite social-engineering prompt injection without trigger syntax remains a known false negative of `CS-003`.
 - **Static analysis boundaries:** Indirect TypeScript handler registration (`0` handlers detected on 2 real TS repos) and monorepo root lockfile layouts remain known limitations.
 - **Pattern-based secret redaction:** Centralized redaction catches common token formats (AWS, GitHub, API keys, PEM blocks, Bearer headers), but cannot guarantee removal of arbitrary unstructured confidential data; treat raw evidence bundles as sensitive.
-- **Unverified live container isolation & pending hosted CI:** Live Linux container execution requires a Linux Docker/Podman host; GitHub branch protection and `CODEOWNERS` apply only after hosted repository setup.
+- **Unverified live container isolation:** Live Linux container execution (`isolated_container`) requires a Linux Docker/Podman host and remains experimental/unverified on the Windows validation environment.
+
+---
+
+## Ecosystem Context & Prior Art
+
+Capispect operates within a growing open-source MCP security ecosystem alongside established scanners and testing tools (including `mcpradar`, `mcpsec`, `MCTS`, `mcpscc`, `cisco-ai-defense/mcp-scanner`, `snyk/agent-scan`, and functional test harnesses such as `mcp-aegis`). Capispect focuses specifically on **offline-first, deployment-aware composite capability graphs, structural graph regression detection, and continuous assurance governance** backed by versioned JSON Schema contracts—intended to run standalone on MCP metadata/snapshots or complement deeper multi-language SAST, workstation discovery, and functional testing tools. See [Prior Art](docs/PRIOR_ART.md), [Comparative Analysis](docs/COMPARATIVE_ANALYSIS.md), [Differentiation](docs/DIFFERENTIATION.md), and [Strategic Recommendation](docs/STRATEGIC_RECOMMENDATION.md) for source-level analysis.
 
 ---
 
@@ -121,7 +127,8 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 
 - [CLI Reference](docs/CLI_REFERENCE.md) | [CI/CD Integration Guide](docs/CI_CD_GUIDE.md) | [Contributing](CONTRIBUTING.md) | [Security Policy](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md) | [Threat Model](docs/THREAT_MODEL.md) | [Rule Catalog (30 Rules)](docs/RULE_CATALOG.md) | [Capability Graph Guide](docs/CAPABILITY_GRAPH.md) | [Baseline Governance](docs/BASELINE_GOVERNANCE.md)
-- [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Research & Prior Art](docs/RESEARCH.md)
+- [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Prior Art](docs/PRIOR_ART.md) | [Comparative Analysis](docs/COMPARATIVE_ANALYSIS.md) | [Differentiation](docs/DIFFERENTIATION.md) | [Development Provenance](docs/DEVELOPMENT_PROVENANCE.md)
+- [Comparative Benchmark Plan](docs/COMPARATIVE_BENCHMARK_PLAN.md) | [Strategic Recommendation](docs/STRATEGIC_RECOMMENDATION.md) | [Campaign 001 Review](docs/CAMPAIGN_001_REVIEW.md)
 - [Licensing Review](docs/LICENSING_REVIEW.md) | [Rebranding & Migration](docs/REBRANDING.md) | [Name Clearance](docs/NAME_CLEARANCE.md) | [ADRs](docs/DECISIONS.md) | [Roadmap](docs/ROADMAP.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
 
 ## License
