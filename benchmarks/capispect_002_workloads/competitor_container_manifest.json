@@ -1,0 +1,103 @@
+{
+  "schema_version": "capispect.competitor_isolation_manifest/v1",
+  "created_at": "2026-12-16",
+  "execution_status": "DEFERRED_NO_HOST_ISOLATION",
+  "blocker": "Windows 11 host has no Docker, Podman, or WSL2 runtime installed; executing untrusted third-party software directly on the host is prohibited by CAPISPECT-002 Section 4.2.",
+  "container_isolation_requirements": {
+    "user": "65534:65534",
+    "network": "none",
+    "read_only_rootfs": true,
+    "cap_drop": ["ALL"],
+    "security_opt": ["no-new-privileges:true"],
+    "memory_limit": "1g",
+    "cpus": "1.0",
+    "pids_limit": 128,
+    "timeout_seconds": 120,
+    "mount_fixtures_readonly": true,
+    "host_docker_socket_mounted": false,
+    "real_credentials_present": false
+  },
+  "pinned_competitors": [
+    {
+      "id": "mcpradar",
+      "repo": "https://github.com/yatuk/mcpradar",
+      "commit": "7f9e610f19ca49fe0bc096e16df49675b9f9ed3f",
+      "license": "MIT",
+      "eligible_workloads": ["W5", "W6", "W7"],
+      "external_inference_required": false,
+      "notes": "Offline-capable deterministic peer; run with --network none on local synthetic fixtures."
+    },
+    {
+      "id": "mcts",
+      "repo": "https://github.com/MCP-Audit/MCTS",
+      "commit": "a058130e5628ecf5ba80d96b01f3da241f93df53",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W5", "W6", "W7"],
+      "external_inference_required": false,
+      "notes": "Run static/snapshot mode without --enable-llm or --enable-cloud-inspect."
+    },
+    {
+      "id": "mcpscc",
+      "repo": "https://github.com/gensecaihq/mcpscc",
+      "commit": "c71ecf04e65a23e9538114673d803eeb14d4d1dc",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W5", "W6", "W7"],
+      "external_inference_required": false,
+      "notes": "Local config/exposure/lock/verify only; --network none."
+    },
+    {
+      "id": "mcpsec",
+      "repo": "https://github.com/pfrederiksen/mcpsec",
+      "commit": "fbc96bc5c2243e787b06b44a3ff6b687c54a1185",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W5", "W7"],
+      "external_inference_required": false,
+      "notes": "No cross-server capability graph (W6 N/A — report as unsupported, not FN)."
+    },
+    {
+      "id": "mcp-lattice",
+      "repo": "https://github.com/panavinsingh/MCP-Lattice",
+      "commit": "e9e4bace6c92d8f8b288673db65a8a4b2b9e4f5a",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W6", "W7"],
+      "external_inference_required": false,
+      "notes": "No baseline/drift support (W5 N/A); execute strictly inside isolated container sandbox."
+    },
+    {
+      "id": "agentshield",
+      "repo": "https://github.com/affaan-m/agentshield",
+      "commit": "b0891303bd",
+      "license": "MIT",
+      "eligible_workloads": ["W5", "W7"],
+      "external_inference_required": false,
+      "notes": "Static config/policy-exception baseline only; no live MCP or capability graph (W6 N/A)."
+    },
+    {
+      "id": "cisco-mcp-scanner",
+      "repo": "https://github.com/cisco-ai-defense/mcp-scanner",
+      "commit": "2c9f29a2265ae99c6e6d56f761adca0eba9b64bc",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W7"],
+      "external_inference_required": false,
+      "notes": "Local-only --analyzers yara,schema,readiness track without API/LLM keys; W5/W6 N/A."
+    },
+    {
+      "id": "snyk-agent-scan",
+      "repo": "https://github.com/snyk/agent-scan",
+      "commit": "154947d6cd9e0be514826ed6d3b2193f23acd857",
+      "license": "Apache-2.0",
+      "eligible_workloads": ["W7"],
+      "external_inference_required": true,
+      "notes": "Local inspect/redaction track only; vulnerability scan requires Snyk cloud API (excluded from offline track)."
+    },
+    {
+      "id": "mcp-aegis",
+      "repo": "https://github.com/taurgis/mcp-aegis",
+      "commit": "3d18308450c5d322a68afef10f3b08d30299a1f0",
+      "license": "MIT",
+      "eligible_workloads": [],
+      "external_inference_required": false,
+      "notes": "Evaluated separately as an adjacent functional QA harness (not a security scanner)."
+    }
+  ]
+}
