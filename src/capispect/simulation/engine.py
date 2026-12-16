@@ -116,6 +116,50 @@ def _apply_change(
             servers.add(g.split(":", 1)[0])
         return (f"change_role_bindings:{change.role}={change.grants}", servers, roles, domains)
 
+    if op == ChangeOperationType.SPLIT_ROLE:
+        if not change.role or not change.new_role or not change.grants:
+            raise CounterfactualError(
+                "SPLIT_ROLE requires 'role', 'new_role', and non-empty 'grants'."
+            )
+        if change.role == change.new_role:
+            raise CounterfactualError("SPLIT_ROLE requires distinct 'role' and 'new_role'.")
+        existing = list(
+            ctx.agent_roles.get(change.role, sorted(bundles_by_id.keys()))
+        )
+        moved_grants = list(change.grants)
+        for g in moved_grants:
+            if ":" in g:
+                srv_id, t_name = g.split(":", 1)
+                if srv_id in existing and srv_id in bundles_by_id:
+                    rem = [
+                        f"{srv_id}:{t.name}"
+                        for t in bundles_by_id[srv_id].tools
+                        if t.name != t_name
+                    ]
+                    existing = [item for item in existing if item != srv_id] + rem
+                existing = [item for item in existing if item != g]
+            else:
+                existing = [
+                    item
+                    for item in existing
+                    if item != g and not item.startswith(f"{g}:")
+                ]
+        ctx.agent_roles[change.role] = existing
+        target_role_grants = list(ctx.agent_roles.get(change.new_role, []))
+        for g in moved_grants:
+            if g not in target_role_grants:
+                target_role_grants.append(g)
+            servers.add(g.split(":", 1)[0])
+        ctx.agent_roles[change.new_role] = target_role_grants
+        roles.add(change.role)
+        roles.add(change.new_role)
+        return (
+            f"split_role:{change.role}->{change.new_role}({moved_grants})",
+            servers,
+            roles,
+            domains,
+        )
+
     if op == ChangeOperationType.MOVE_TRUST_DOMAIN:
         if not change.target_id or not change.trust_domain:
             raise CounterfactualError("MOVE_TRUST_DOMAIN requires 'target_id' and 'trust_domain'.")

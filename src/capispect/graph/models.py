@@ -157,6 +157,14 @@ class DeploymentContext(BaseModel):
             "('allow', 'deny', 'require_mediation')."
         ),
     )
+    required_workflows: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "Optional declared required workflows mapping agent role name to list of "
+            "required target_ids or 'target_id:tool_name' capabilities that policy "
+            "synthesis must preserve."
+        ),
+    )
 
 
 class FlowPathType(StrEnum):

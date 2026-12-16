@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SolverBackend": {
+      "description": "Selectable policy synthesis solver backends.",
+      "enum": [
+        "auto",
+        "builtin_hitting_set",
+        "z3_maxsat"
+      ],
+      "title": "SolverBackend",
+      "type": "string"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.synthesis_constraints.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Explicit constraints, workflow preservation rules, and cost weights for synthesis.",
+  "properties": {
+    "allow_policy_deny": {
+      "default": true,
+      "title": "Allow Policy Deny",
+      "type": "boolean"
+    },
+    "allow_policy_mediation": {
+      "default": true,
+      "title": "Allow Policy Mediation",
+      "type": "boolean"
+    },
+    "allow_role_split": {
+      "default": true,
+      "title": "Allow Role Split",
+      "type": "boolean"
+    },
+    "allow_server_removal": {
+      "default": false,
+      "title": "Allow Server Removal",
+      "type": "boolean"
+    },
+    "allow_tool_revocation": {
+      "default": true,
+      "title": "Allow Tool Revocation",
+      "type": "boolean"
+    },
+    "cost_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Operational disruption cost weights by mitigation action kind.",
+      "title": "Cost Weights",
+      "type": "object"
+    },
+    "max_atomic_mitigations": {
+      "default": 50,
+      "maximum": 200,
+      "minimum": 5,
+      "title": "Max Atomic Mitigations",
+      "type": "integer"
+    },
+    "max_candidates": {
+      "default": 5,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Max Candidates",
+      "type": "integer"
+    },
+    "max_mitigations_per_plan": {
+      "default": 6,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Max Mitigations Per Plan",
+      "type": "integer"
+    },
+    "min_path_severity": {
+      "$ref": "#/$defs/Severity",
+      "default": "medium"
+    },
+    "required_workflows": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "Hard workflow preservation constraints mapping agent role name to required server target_ids or 'target_id:tool_name' identifiers.",
+      "title": "Required Workflows",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": "capispect.synthesis_constraints/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "solver_backend": {
+      "$ref": "#/$defs/SolverBackend",
+      "default": "auto"
+    }
+  },
+  "title": "SynthesisConstraints",
+  "type": "object"
+}

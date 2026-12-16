@@ -1,7 +1,7 @@
 # Automated Candidate Security Policy Synthesis — Research Study
 
-**Campaign:** `CAPISPECT-002` (Phase VII — Section 9)  
-**Status:** Preliminary research & architectural design study (no production synthesis engine implemented in this campaign)  
+**Campaign:** `CAPISPECT-002` (design) & `CAPISPECT-003` (implementation)  
+**Status:** **IMPLEMENTED** (`src/capispect/synthesis/`, CLI `capispect synthesize`, `capispect.synthesis_constraints/v1`, `capispect.synthesis_result/v1`)  
 **Date:** `2026-12-16`
 
 ---

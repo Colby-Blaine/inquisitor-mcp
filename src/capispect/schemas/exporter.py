@@ -33,6 +33,8 @@ from capispect import (
     SOURCE_AUDIT_SCHEMA_VERSION,
     SUPPLY_CHAIN_SCHEMA_VERSION,
     SUPPRESSION_SCHEMA_VERSION,
+    SYNTHESIS_CONSTRAINTS_SCHEMA_VERSION,
+    SYNTHESIS_RESULT_SCHEMA_VERSION,
     TARGET_MANIFEST_SCHEMA_VERSION,
     TRUST_ROOT_SCHEMA_VERSION,
     TRUSTED_STATE_SCHEMA_VERSION,
@@ -53,6 +55,7 @@ from capispect.rules.cross_server import FleetAssessmentReport
 from capispect.simulation import CounterfactualImpactReport, CounterfactualProposal
 from capispect.source_audit import SourceAuditReport
 from capispect.supply_chain import SupplyChainReport
+from capispect.synthesis import SynthesisConstraints, SynthesisReport
 
 CONTRACT_MODELS: dict[str, type[BaseModel]] = {
     EVIDENCE_SCHEMA_VERSION: EvidenceBundle,
@@ -77,6 +80,8 @@ CONTRACT_MODELS: dict[str, type[BaseModel]] = {
     CORRELATION_REPORT_SCHEMA_VERSION: EvidenceCorrelationReport,
     COUNTERFACTUAL_PROPOSAL_SCHEMA_VERSION: CounterfactualProposal,
     SIMULATION_RESULT_SCHEMA_VERSION: CounterfactualImpactReport,
+    SYNTHESIS_CONSTRAINTS_SCHEMA_VERSION: SynthesisConstraints,
+    SYNTHESIS_RESULT_SCHEMA_VERSION: SynthesisReport,
 }
 
 

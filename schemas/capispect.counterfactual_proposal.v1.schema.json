@@ -54,6 +54,7 @@
         "grant_tool_access",
         "revoke_tool_access",
         "change_role_bindings",
+        "split_role",
         "move_trust_domain",
         "change_destination_policy",
         "modify_capability_declaration",
@@ -266,6 +267,18 @@
           ],
           "default": null,
           "title": "Input Schema"
+        },
+        "new_role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Role"
         },
         "operation": {
           "$ref": "#/$defs/ChangeOperationType"

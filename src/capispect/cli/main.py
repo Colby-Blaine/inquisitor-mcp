@@ -144,6 +144,13 @@ from capispect.supply_chain import (
     SupplyChainReport,
     audit_supply_chain,
 )
+from capispect.synthesis import (
+    SolverBackend,
+    SolverUnavailableError,
+    SynthesisConstraints,
+    render_synthesis_terminal,
+    synthesize_policies,
+)
 
 EXIT_OK = 0
 EXIT_THRESHOLD_OR_POLICY_FAIL = 1
@@ -1048,6 +1055,51 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _cmd_synthesize(args: argparse.Namespace) -> int:
+    bundles = [load_offline_snapshot(Path(p)) for p in args.baselines]
+    ctx = (
+        DeploymentContext.model_validate(_load_bounded_json(Path(args.deployment_context)))
+        if args.deployment_context
+        else None
+    )
+    try:
+        constraints = (
+            SynthesisConstraints.model_validate(_load_bounded_json(Path(args.constraints)))
+            if args.constraints
+            else SynthesisConstraints()
+        )
+    except ValidationError as exc:
+        raise InvalidSnapshotError(f"Invalid synthesis constraints: {exc}") from exc
+
+    updates: dict[str, Any] = {}
+    if args.solver:
+        updates["solver_backend"] = SolverBackend(args.solver)
+    if args.max_candidates is not None:
+        updates["max_candidates"] = int(args.max_candidates)
+    if args.min_severity:
+        updates["min_path_severity"] = Severity(args.min_severity)
+    if updates:
+        constraints = constraints.model_copy(update=updates)
+
+    report = synthesize_policies(
+        bundles,
+        deployment_context=ctx,
+        constraints=constraints,
+    )
+
+    if args.emit_proposal and report.plans:
+        _write_or_print(render_json(report.plans[0].proposal), Path(args.emit_proposal))
+
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(report), out)
+    else:
+        _write_or_print(render_synthesis_terminal(report), out)
+    if args.fail_on_unsat:
+        return report.exit_code
+    return EXIT_OK
+
+
 def _cmd_rules_list(args: argparse.Namespace) -> int:
     rules = list_rule_metadata(include_extended=True)
     if args.format == "json":
@@ -1418,6 +1470,50 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_sim.set_defaults(handler=_cmd_simulate)
 
+    # synthesize (advisory two-tier policy synthesis)
+    p_synth = subparsers.add_parser(
+        "synthesize",
+        help="Synthesize ranked, closed-loop verified advisory remediation proposals",
+    )
+    p_synth.add_argument(
+        "--baselines",
+        nargs="+",
+        required=True,
+        help="One or more SecurityBaseline or EvidenceBundle snapshot JSON files",
+    )
+    p_synth.add_argument("--deployment-context", help="Optional DeploymentContext JSON")
+    p_synth.add_argument(
+        "--constraints",
+        help="Optional SynthesisConstraints JSON (capispect.synthesis_constraints/v1)",
+    )
+    p_synth.add_argument(
+        "--solver",
+        choices=("auto", "builtin_hitting_set", "z3_maxsat"),
+        help="Solver backend (default: auto)",
+    )
+    p_synth.add_argument(
+        "--max-candidates",
+        type=int,
+        help="Maximum ranked advisory plans to return (1..20)",
+    )
+    p_synth.add_argument(
+        "--min-severity",
+        choices=("critical", "high", "medium", "low", "info"),
+        help="Minimum unconstrained path severity treated as prohibited (default: medium)",
+    )
+    p_synth.add_argument(
+        "--emit-proposal",
+        help="Write the top-ranked CounterfactualProposal JSON to file for `capispect simulate`",
+    )
+    p_synth.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_synth.add_argument("--output", help="Write SynthesisReport to file")
+    p_synth.add_argument(
+        "--fail-on-unsat",
+        action="store_true",
+        help="Return synthesis exit code (0=ok, 1=unsat/limit, 4=insufficient_coverage)",
+    )
+    p_synth.set_defaults(handler=_cmd_synthesize)
+
     # rules
     p_rules = subparsers.add_parser("rules", help="Inspect built-in security rules")
     rules_sub = p_rules.add_subparsers(dest="rules_command", required=True)
@@ -1456,7 +1552,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ) as exc:
         sys.stderr.write(f"Input/Authorization Error: {redact_sensitive_text(str(exc))}\n")
         return EXIT_INVALID_INPUT
-    except (CollectorError, IsolationUnavailableError, OSError) as exc:
+    except (CollectorError, IsolationUnavailableError, SolverUnavailableError, OSError) as exc:
         sys.stderr.write(f"Execution Error: {redact_sensitive_text(str(exc))}\n")
         return EXIT_EXECUTION_ERROR
 

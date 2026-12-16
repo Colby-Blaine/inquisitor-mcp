@@ -23,12 +23,14 @@
 
 - **Post-`v0.7.0rc1` Real-World Empirical Study & `CS-003 v1.1.0` Unicode Hardening:** Hardened `CS-003` (`1.1.0`) with deterministic Variation-Selector smuggling detection, Unicode Tag ASCII decoding, NFKC folding, and mixed-script homoglyph de-obfuscation (`tests/unit/test_cs003_unicode_hardening.py`). Executed a live isolated Podman study across 8 real open-source MCP servers (`80` tools, `8` resources, `7` prompts; `0/80` `CS-003` FPs), preserved the pre-calibration real-world blind spot (`real_oss_mcp_study_baseline.json`), and calibrated `graph/builder.py` for generic local file/repo reads, URL-fetch/browser egress, and JS evaluation (`docs/REAL_WORLD_STUDY.md`).
 
+- **Campaign `CAPISPECT-003` (Two-Tier Advisory Policy Synthesis):** Implemented `src/capispect/synthesis/` and `capispect synthesize` with Tier 1 built-in exact bounded Weighted Hitting Set (`zero` external solver deps), Tier 2 optional `[synthesis]` Z3 Weighted Partial MaxSAT with native UNSAT-core counterexample extraction, `DeploymentContext.required_workflows` preservation, `ChangeOperationType.SPLIT_ROLE`, fail-closed `INSUFFICIENT_COVERAGE` refusal on incomplete evidence, Pareto frontier ranking, closed-loop verification via `simulate_counterfactual()`, and `24` exported Draft 2020-12 JSON Schemas (`tests/unit/test_policy_synthesis.py`).
+
 ---
 
 ## Prioritized Next Objectives
 
-1. **Two-Tier Advisory Policy Synthesis (`CAPISPECT-003`):** Implement built-in Weighted Hitting Set + optional `[synthesis]` Z3/MaxSAT solver with UNSAT-core counterexamples verified closed-loop via `capispect simulate` (`docs/POLICY_SYNTHESIS_RESEARCH.md`).
-2. **PyPI Distribution & Next Public Release (`v0.7.0`):** Pending explicit human authorization.
+1. **Expanded Real-World OSS MCP Study (15+ Servers) & Real-World Competitor Comparison:** Run live isolated discovery + closed-loop `discover -> graph -> simulate -> synthesize` and the 5 containerized competitors across a diverse real-world open-source MCP corpus, culminating in a public technical article.
+2. **Flagship Release Polish & Distribution (`v0.8.0` / Optional PyPI):** Visual README showcase, unified release notes, wheel/sdist + checksums, and optional PyPI Trusted Publishing pending explicit human authorization.
 
 ### Explicitly Out of Scope (Avoided Redundant Directions)
 - Multi-language CFG/taint SAST compilers, 14-client workstation/binary-signing agents, general-purpose functional YAML `tools/call` test runners, raw YARA/Sigma/fuzzing signature races, and online CVE/SIEM platforms (see `docs/STRATEGIC_RECOMMENDATION.md` §3).

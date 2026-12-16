@@ -25,6 +25,7 @@ class ChangeOperationType(StrEnum):
     GRANT_TOOL_ACCESS = "grant_tool_access"
     REVOKE_TOOL_ACCESS = "revoke_tool_access"
     CHANGE_ROLE_BINDINGS = "change_role_bindings"
+    SPLIT_ROLE = "split_role"
     MOVE_TRUST_DOMAIN = "move_trust_domain"
     CHANGE_DESTINATION_POLICY = "change_destination_policy"
     MODIFY_CAPABILITY_DECLARATION = "modify_capability_declaration"
@@ -39,6 +40,7 @@ class HypotheticalChange(BaseModel):
     operation: ChangeOperationType
     target_id: str | None = None
     role: str | None = None
+    new_role: str | None = None
     tool_name: str | None = None
     grants: list[str] | None = None
     trust_domain: str | None = None
