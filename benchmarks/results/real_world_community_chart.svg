@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="415" viewBox="0 0 920 415">
+<rect width="100%" height="100%" fill="#0f172a"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Real-World Community MCP Fleet Study (11 Indie Servers, 144 Tools, Isolated Podman)</text>
+<text x="24" y="54" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Capispect closed-loop discovery + graph + Tier-1/Z3 synthesis vs. 4 isolated peers (--network=none, 0/224 CS-003 FPs across 19 servers).</text>
+<text x="24" y="88" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Community Fleet</text>
+<text x="235" y="88" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Capispect Graph + Synth</text>
+<text x="455" y="88" fill="#a78bfa" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">MCPRadar</text>
+<text x="565" y="88" fill="#f472b6" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">MCTS</text>
+<text x="665" y="88" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">MSCC</text>
+<text x="770" y="88" fill="#fb7185" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">MCP-Lattice</text>
+<line x1="24" y1="96" x2="896" y2="96" stroke="#334155" stroke-width="1"/>
+<text x="24" y="126" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C1: Obsidian+Excel+DDG</text>
+<rect x="235" y="110" width="200" height="24" rx="5" fill="#0284c7"/><text x="335.0" y="126" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">11 paths | 4 verified plans</text>
+<rect x="450" y="110" width="95" height="24" rx="5" fill="#6d28d9"/><text x="497.5" y="126" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">4 rules</text>
+<rect x="558" y="110" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="126" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="110" width="92" height="24" rx="5" fill="#1e293b"/><text x="708.0" y="126" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths</text>
+<rect x="766" y="110" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="126" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">197 L3 alerts</text>
+<text x="24" y="168" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C2: Excel+DDG (TS)</text>
+<rect x="235" y="152" width="200" height="24" rx="5" fill="#334155"/><text x="335.0" y="168" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths (lexical FN)</text>
+<rect x="450" y="152" width="95" height="24" rx="5" fill="#6d28d9"/><text x="497.5" y="168" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">1 rules</text>
+<rect x="558" y="152" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="168" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="152" width="92" height="24" rx="5" fill="#1e293b"/><text x="708.0" y="168" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths</text>
+<rect x="766" y="152" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="168" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">149 L3 alerts</text>
+<text x="24" y="210" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C3: Obsidian+Shell</text>
+<rect x="235" y="194" width="200" height="24" rx="5" fill="#0369a1"/><text x="335.0" y="210" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">2 paths | 5 verified plans</text>
+<rect x="450" y="194" width="95" height="24" rx="5" fill="#1e293b"/><text x="497.5" y="210" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 (miss)</text>
+<rect x="558" y="194" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="210" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="194" width="92" height="24" rx="5" fill="#1e293b"/><text x="708.0" y="210" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths</text>
+<rect x="766" y="194" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="210" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">49 L3 alerts</text>
+<text x="24" y="252" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C4: DesktopCmd+Excel+DDG</text>
+<rect x="235" y="236" width="200" height="24" rx="5" fill="#0369a1"/><text x="335.0" y="252" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">182 paths | 5 verified plans</text>
+<rect x="450" y="236" width="95" height="24" rx="5" fill="#6d28d9"/><text x="497.5" y="252" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">3 rules</text>
+<rect x="558" y="236" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="252" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="236" width="92" height="24" rx="5" fill="#b45309"/><text x="708.0" y="252" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">1 path</text>
+<rect x="766" y="236" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="252" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">233 L3 alerts</text>
+<text x="24" y="294" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C5: Wiki+ArXiv+PyPI</text>
+<rect x="235" y="278" width="200" height="24" rx="5" fill="#0284c7"/><text x="335.0" y="294" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">5 paths | 4 verified plans</text>
+<rect x="450" y="278" width="95" height="24" rx="5" fill="#6d28d9"/><text x="497.5" y="294" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">1 rules</text>
+<rect x="558" y="278" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="294" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="278" width="92" height="24" rx="5" fill="#1e293b"/><text x="708.0" y="294" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths</text>
+<rect x="766" y="278" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="294" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">50 L3 alerts</text>
+<text x="24" y="336" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">C6: Obsidian+Commands</text>
+<rect x="235" y="320" width="200" height="24" rx="5" fill="#334155"/><text x="335.0" y="336" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths (lexical FN)</text>
+<rect x="450" y="320" width="95" height="24" rx="5" fill="#1e293b"/><text x="497.5" y="336" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 (miss)</text>
+<rect x="558" y="320" width="92" height="24" rx="5" fill="#1e293b"/><text x="604.0" y="336" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 chains</text>
+<rect x="662" y="320" width="92" height="24" rx="5" fill="#1e293b"/><text x="708.0" y="336" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">0 paths</text>
+<rect x="766" y="320" width="128" height="24" rx="5" fill="#be123c"/><text x="830.0" y="336" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">45 L3 alerts</text>
+<line x1="24" y1="368" x2="896" y2="368" stroke="#334155" stroke-width="1"/>
+<text x="24" y="388" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11">Tier-1 Built-in Hitting Set &amp; Tier-2 Z3 MaxSAT achieved 6/6 (100%) exact optimal-cost parity; every returned plan closed-loop verified via `capispect simulate`.</text>
+<text x="24" y="404" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="11">All 19 real OSS servers (8 official + 11 community) assessed read-only over stdio inside Podman 5.8.10 --network=none containers (tools/call never invoked).</text>
+</svg>

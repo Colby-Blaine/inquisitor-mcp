@@ -1184,7 +1184,7 @@
       "type": "integer"
     },
     "capispect_version": {
-      "default": "0.7.0rc1",
+      "default": "0.8.0",
       "title": "Capispect Version",
       "type": "string"
     },

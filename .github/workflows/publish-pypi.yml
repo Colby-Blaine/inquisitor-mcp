@@ -1,0 +1,109 @@
+name: Publish to PyPI (OIDC Trusted Publishing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git tag to build and publish (e.g. v0.8.0)"
+        required: true
+        type: string
+      target_repository:
+        description: "Publish target (testpypi for dry-run, pypi for production)"
+        required: true
+        default: "pypi"
+        type: choice
+        options:
+          - testpypi
+          - pypi
+
+permissions: {}
+
+jobs:
+  build-and-verify:
+    name: Build & verify wheel/sdist
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout requested tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dev and build dependencies
+        run: python -m pip install -e ".[dev]" build twine
+
+      - name: Run quality gates before packaging
+        run: |
+          ruff check src tests fixtures scripts benchmarks
+          mypy src
+          pytest -q
+
+      - name: Build sdist and wheel
+        run: python -m build --outdir dist
+
+      - name: Validate distribution metadata (twine check)
+        run: twine check --strict dist/*
+
+      - name: Generate SHA-256 checksums
+        run: (cd dist && sha256sum * > SHA256SUMS.txt) && cat dist/SHA256SUMS.txt
+
+      - name: Upload verified distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: capispect-dist
+          path: dist/
+          retention-days: 7
+
+  publish-pypi:
+    name: Publish to PyPI via OIDC
+    needs: build-and-verify
+    if: inputs.target_repository == 'pypi'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/capispect
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: capispect-dist
+          path: dist/
+
+      - name: Remove checksum file before PyPI upload
+        run: rm -f dist/SHA256SUMS.txt
+
+      - name: Publish distribution to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-testpypi:
+    name: Publish to TestPyPI via OIDC
+    needs: build-and-verify
+    if: inputs.target_repository == 'testpypi'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/capispect
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: capispect-dist
+          path: dist/
+
+      - name: Remove checksum file before TestPyPI upload
+        run: rm -f dist/SHA256SUMS.txt
+
+      - name: Publish distribution to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/

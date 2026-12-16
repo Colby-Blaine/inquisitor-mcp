@@ -1,4 +1,4 @@
-# Capispect (`v0.7.0rc1`)
+# Capispect (`v0.8.0`)
 
 *Formerly **INQUISITOR** — renamed in `v0.6.0rc1` to avoid existing package namespace conflicts (see [Rebranding & Migration Guide](docs/REBRANDING.md)).*
 
@@ -10,7 +10,7 @@
 
 Capispect is an open-source, deterministic, zero-LLM security assessment and continuous assurance framework for **Model Context Protocol (MCP)** servers and multi-server agent deployments. It inventories exposed MCP capabilities, evaluates metadata, configs, static source, and dependencies against 30 auditable rules, models role-, trust-domain-, and policy-aware composite capability graphs, verifies optional Ed25519-signed baselines and TUF-inspired rollback state, ingests and correlates external SARIF/scanner evidence, simulates proposed deployment changes counterfactually (`capispect simulate`), synthesizes minimal-disruption remediation plans (`capispect synthesize`), and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and `24` Draft 2020-12 JSON Schema artifacts.
 
-> **Experimental Release Notice:** Capispect `v0.7.0rc1` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
+> **Release Scope Notice:** Capispect `v0.8.0` is an **open-source security assessment and assurance instrument** (MIT License), not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure—and synthesized policies remain advisory candidates until enforced by an external gateway or MCP host.
 
 ---
 
@@ -34,11 +34,11 @@ MCP servers expose local filesystems, internal APIs, databases, and external mes
 
 ---
 
-## Operational Support Matrix (`v0.7.0rc1`)
+## Operational Support Matrix (`v0.8.0`)
 
 | Operational Mode | Release Status | Notes |
 |---|---|---|
-| **Offline assessment** (`scan`, `audit-config`, `audit-source`, `audit-deps`, `graph`, `simulate`, `gate`) | **Supported & verified** | Default mode; zero target execution, zero network I/O |
+| **Offline assessment & synthesis** (`scan`, `audit-config`, `audit-source`, `audit-deps`, `graph`, `simulate`, `synthesize`, `gate`) | **Supported & verified** | Default mode; zero target execution, zero network I/O |
 | **Trusted local discovery** (`discover` on `stdio` approved targets) | **Supported (explicit manifest)** | Allowlisted sanitized env, `shell=False`, read-only `list_*` only (never `tools/call`); subprocess is **not** a sandbox |
 | **Approved remote discovery** (`discover` on Streamable HTTP + OAuth) | **Supported (socket-bound SSRF guard)** | HTTPS default, `follow_redirects=False`, `trust_env=False`, `retries=0`, single-resolution IP socket binding, unauthenticated bounded OAuth probes |
 | **Isolated container execution** (`discover --require-isolation`, `isolated_container`) | **Supported (live-verified on Podman 5.8 / Linux cgroupv2)** | `--network=none`, `--read-only`, `--user=65534:65534`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, kernel OOM/PID limits, immediate `kill`+`rm -f` teardown; fails closed when runtime or delegated cgroupv2 is unavailable |
@@ -49,20 +49,37 @@ MCP servers expose local filesystems, internal APIs, databases, and external mes
 
 ## Installation (Python 3.12+)
 
-From source checkout or downloaded GitHub Release wheel:
+From source checkout or downloaded GitHub Release wheel (or `pip install capispect` once published via OIDC):
 
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
+.venv/bin/pip install .
+# Optional Tier-2 Z3 MaxSAT solver for `capispect synthesize --solver z3_maxsat`:
+.venv/bin/pip install ".[synthesis]"
 # Or for development & tests:
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev]"
 
-.\.venv\Scripts\capispect.exe --version
+capispect --version
 ```
 
 ---
 
-## Quickstart & Flagship Demonstration
+## 30-Second Quickstart & Flagship Demonstration
+
+```bash
+# 1. Assess an offline MCP snapshot against all built-in rules
+capispect scan --snapshot fixtures/snapshots/reference-b.json
+
+# 2. Synthesize ranked, closed-loop verified remediation proposals
+capispect synthesize \
+  --baselines fixtures/snapshots/reference-b.json \
+  --emit-proposal top_plan.json
+
+# 3. Independently simulate the synthesized proposal before merge
+capispect simulate \
+  --baselines fixtures/snapshots/reference-b.json \
+  --changes top_plan.json --fail-on-regression
+```
 
 Reproduce the complete **Meridian Helpdesk MCP** end-to-end narrative in a single command (approved baseline -> passing gate -> regressed update -> structural diff + HTML + SARIF -> composite capability graph regression -> gate rejection -> remediation -> inline SVG history trend):
 
@@ -91,10 +108,10 @@ flowchart TD
     Target["MCP Infrastructure (Offline Snapshots / Configs / Source / Approved Targets)"]
     Target --> Assess["Assessment Engine (30 Rules, AST/TS, Supply Chain, Socket-Bound SSRF & Limits)"]
     Assess --> Norm["Canonical Normalization & SHA-256 Fingerprinting"]
-    Norm --> Graph["Capability Intelligence (Role/Policy Graph & Potential Flow Analysis)"]
-    Norm --> Assurance["Assurance Engine (Approved Baselines, Expiring Suppressions, 5-State Gate)"]
+    Norm --> Graph["Capability Intelligence (Role/Policy Graph, Counterfactual Simulation & Policy Synthesis)"]
+    Norm --> Assurance["Assurance Engine (Ed25519 Baselines, Expiring Suppressions, 5-State Gate)"]
     Graph --> Assurance
-    Assurance --> Reports["Analyst Interface (Terminal / JSON / Zero-JS HTML+SVG / SARIF 2.1.0 / 16 Schemas)"]
+    Assurance --> Reports["Analyst Interface (Terminal / JSON / Zero-JS HTML+SVG / SARIF 2.1.0 / 24 Schemas)"]
 ```
 
 ---
@@ -108,6 +125,12 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 - **7-Scenario Controlled Composite Capability Graph Comparison:** Role- and policy-aware capability graphs achieved `TP=2/2`, `FP=0/3` vs. `TP=2/2`, `FP=2/3` for stateless flat fleet rules (`0.11–0.39 ms` per scenario).
 - **Isolated Container Comparative Benchmark (W5–W7, 36 Cases, `SHA-256: 140b688c9529`):** Five pinned deterministic peers (`MCPRadar`, `MCPSec`, `MSCC`, `MCTS`, `MCP-Lattice`) were executed strictly inside hardened `--network=none` Podman 5.8.10 containers against synthetic fixtures (unsupported capabilities reported as `N/A`, never FN). On custom enterprise composite capability analysis (`W6`), Capispect achieved `F1 = 1.000` across `12/12` cases (with `2/2` uncertainty tracking) vs. `0.000–0.333` across peers ([docs/EMPIRICAL_COMPARISON.md](docs/EMPIRICAL_COMPARISON.md)).
 - **Real-World Live Isolated Open-Source MCP Study (`19` Real Servers, `224` Tools — Official + Community Cohorts):** Live-discovered 8 official reference servers (`80` tools) and **11 independent community-authored PyPI/npm MCP servers** (`144` tools: `duckduckgo-mcp-server`, `excel-mcp-server`, `mcp-obsidian`, `mcp-pypi`, `mcp-shell-server`, `wikipedia-mcp`, `@wonderwhy-er/desktop-commander`, `@mauricio.wolff/mcp-obsidian`, `@cyanheads/arxiv-mcp-server`, `duckduckgo-websearch`, `mcp-server-commands`) strictly inside `--network=none` Podman containers (`0/224` `CS-003` false positives). Evaluated closed-loop Tier-1 & Tier-2 Z3 policy synthesis (`6/6` solver parity, `100%` closed-loop verified) alongside 4 isolated peers (`MCPRadar`, `MCTS`, `MSCC`, `MCP-Lattice`) on real community fleets, exposing real-world prose boilerplate inflation and domain-verb gaps ([docs/REAL_WORLD_STUDY.md](docs/REAL_WORLD_STUDY.md), [docs/TECHNICAL_ARTICLE.md](docs/TECHNICAL_ARTICLE.md)).
+
+### Empirical Visuals
+
+![Real-World Community MCP Fleet Study (11 Indie Servers, 144 Tools)](benchmarks/results/real_world_community_chart.svg)
+
+![Isolated Podman W5-W7 Comparative Benchmark (5 Pinned Peers)](benchmarks/results/phase2_isolated_competitor_chart.svg)
 
 ---
 

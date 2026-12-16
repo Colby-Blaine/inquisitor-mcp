@@ -163,7 +163,7 @@
       "type": "array"
     },
     "inquisitor_version": {
-      "default": "0.7.0rc1",
+      "default": "0.8.0",
       "title": "Inquisitor Version",
       "type": "string"
     },

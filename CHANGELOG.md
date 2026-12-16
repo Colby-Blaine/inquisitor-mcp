@@ -2,6 +2,23 @@
 
 All notable changes to Capispect (formerly INQUISITOR) are documented in this file.
 
+## [0.8.0] — 2026-12-16 (Two-Tier Policy Synthesis, Community OSS Study & PyPI OIDC, Tag `v0.8.0`)
+
+### Added
+- **Two-Tier Advisory Policy Synthesis (`CAPISPECT-003`, `capispect synthesize`, `src/capispect/synthesis/`):**
+  - **Tier 1 (`builtin_hitting_set`, zero external deps):** Exact MRV branch-and-bound Weighted Hitting Set returning a Pareto-optimal remediation frontier across `(disruption_cost, human_friction, change_count)` with minimal UNSAT-core conflict diagnostics.
+  - **Tier 2 (`z3_maxsat`, optional `pip install 'capispect[synthesis]'`):** Weighted Partial MaxSAT via `z3.Optimize` with native Z3 `unsat_core()` extraction and exact optimal-cost parity with Tier 1.
+  - **Closed-Loop Verification & Hard Workflow Preservation:** Every synthesized candidate `CounterfactualProposal` is independently verified via `simulate_counterfactual()`, preserves declared `DeploymentContext.required_workflows`, supports least-privilege `ChangeOperationType.SPLIT_ROLE`, refuses completeness on incomplete evidence (`INSUFFICIENT_COVERAGE`, exit `4`), and exports `24` Draft 2020-12 JSON Schemas (`capispect.synthesis_constraints/v1`, `capispect.synthesis_result/v1`).
+- **`CS-003 v1.1.0` Deterministic Unicode De-Obfuscation (`src/capispect/rules/checks/cs003_prompt_injection.py`):** Added Variation-Selector smuggling detection (`U+E0100..U+E01EF` and dense `U+FE00..U+FE0F` runs while preserving normal emoji), Unicode Tag ASCII payload decoding (`U+E0020..U+E007E`), NFKC normalization, invisible/soft-hyphen stripping, and mixed-script Cyrillic/Greek homoglyph folding (`0/224` false positives across 19 real OSS servers).
+- **Live Isolated 19-Server Real-World Open-Source MCP Study (`docs/REAL_WORLD_STUDY.md`, `docs/TECHNICAL_ARTICLE.md`):**
+  - **Cohort 1 (8 Official Reference Servers, `80` Tools):** Exposed and closed a real synthetic-to-real lexical blind spot in `graph/builder.py` (calibrating uncertain local file/repo reads, URL-fetch/browser egress, and JS evaluation while keeping `0%` FP on benign utility fleets).
+  - **Cohort 2 (11 Independent Community-Authored PyPI/npm Servers, `144` Tools):** Evaluated closed-loop `discover -> graph -> simulate -> synthesize` (`6/6` Tier-1/Z3 parity, `100%` closed-loop verified) alongside 4 isolated peers (`MCPRadar`, `MCTS`, `MSCC`, `MCP-Lattice`) on real community fleets (`benchmarks/run_community_mcp_study.py`).
+- **PyPI OIDC Trusted Publishing Workflow (`.github/workflows/publish-pypi.yml`):** Least-privilege `workflow_dispatch` release pipeline for TestPyPI and PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`) with pre-publish quality gates and `twine check --strict`.
+- **Visual Showcase (`README.md`):** Embedded zero-JS SVG empirical comparison and real-world community fleet study charts directly on the repository landing page.
+
+### Fixed
+- **Closed-Loop Synthesis Multi-Change Interaction Filter (`src/capispect/synthesis/engine.py`):** Filtered out unverified candidate plans where combining `SPLIT_ROLE` and `REVOKE_TOOL_ACCESS` on the same server left a same-server path active in the newly created role—caught directly by closed-loop simulation during the community MCP study.
+
 ## [0.7.0rc1] — 2026-12-16 (Specialization, Live Container Isolation & Empirical Benchmark, Tag `v0.7.0rc1`)
 
 ### Added
