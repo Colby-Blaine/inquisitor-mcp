@@ -1,0 +1,8 @@
+# Ensure deterministic LF line endings across platforms for SHA-256 digests & schema sync
+* text=auto eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf

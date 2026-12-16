@@ -35,7 +35,8 @@ def test_frozen_final_holdout_digest_and_reproducibility() -> None:
     cal = _load_calibration_module()
     corpus_path = BENCHMARKS_DIR / "final_holdout_corpus.json"
     assert corpus_path.exists()
-    digest = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
+    raw_lf = corpus_path.read_bytes().replace(b"\r\n", b"\n")
+    digest = hashlib.sha256(raw_lf).hexdigest()
     assert digest == "be5dd4a52e13649f9aa53965edc0f8d6eb4da6d84fb5f31681f3bf32c0ba8d72"
 
     result, queue = cal._evaluate_controlled_corpus(

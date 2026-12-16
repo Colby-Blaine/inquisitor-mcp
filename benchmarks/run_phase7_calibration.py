@@ -106,7 +106,7 @@ def _evaluate_controlled_corpus(
     population_role: str,
     repeat_runs: int = 3,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    digest = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(corpus_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
     cases: list[dict[str, Any]] = corpus["cases"]
 
