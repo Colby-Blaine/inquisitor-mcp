@@ -5,8 +5,8 @@
 **Former Designation:** INQUISITOR (`inquisitor-mcp`, `inquisitor`, `IQ-*`, `inquisitor.*/v1`)  
 **Current Designation:** Capispect (`capispect`, `capispect`, `CS-*`, `capispect.*/v1`)  
 **Migration Release:** `v0.6.0rc1` (Commit `07d77c4b484c2cba948c2f6a1d4d96cad7cbf2b4`)  
-**Public Repository:** `https://github.com/Colby-Blaine/capispect`  
-**Public Release URL:** `https://github.com/Colby-Blaine/capispect/releases/tag/v0.6.0rc1`
+**Public Repository:** `https://github.com/ParkerFoundry/capispect`  
+**Public Release URL:** `https://github.com/ParkerFoundry/capispect/releases/tag/v0.6.0rc1`
 
 ---
 
@@ -23,7 +23,7 @@ To avoid namespace collision and establish an unambiguous, conflict-free project
 | Interface | Former (`<= v0.5.0rc3`) | Current (`>= v0.6.0rc1`) |
 |---|---|---|
 | Display Name | INQUISITOR | Capispect |
-| GitHub Repository | `Colby-Blaine/inquisitor-mcp` | `Colby-Blaine/capispect` |
+| GitHub Repository | `ParkerFoundry/inquisitor-mcp` | `ParkerFoundry/capispect` |
 | Python Distribution | `inquisitor-mcp` | `capispect` |
 | Python Import Namespace | `import inquisitor` | `import capispect` |
 | CLI Executable | `inquisitor` | `capispect` |
@@ -57,7 +57,7 @@ To avoid silently invalidating historical security evidence:
 
 ## 4. Preservation of Development History & Research Artifacts
 
-- **Git history intact:** The existing repository was renamed **in place** via `PATCH /repos/Colby-Blaine/inquisitor-mcp` with zero commit squashing, rebasing, or history rewriting.
+- **Git history intact:** The existing repository was renamed **in place** via `PATCH /repos/ParkerFoundry/inquisitor-mcp` with zero commit squashing, rebasing, or history rewriting.
 - **Historical tags preserved:** All historical phase and release tags (`research-phase-v-baseline`, `research-phase-vi-fortification`, `research-phase-vii-calibration`, `research-phase-viii-convergence`, `research-phase-ix-vigilance`, `v0.5.0rc1`, `v0.5.0rc2`, `v0.5.0rc3`) remain unmodified.
 - **Frozen research corpora untouched:** `benchmarks/corpus.json` (`c7385580435a`), `benchmarks/holdout_corpus.json` (`9aa886102d5d`), `benchmarks/final_holdout_corpus.json` (`be5dd4a52e13`), and historical result JSONs in `benchmarks/results/` were preserved without alteration.
 
@@ -88,9 +88,9 @@ Sdist archive inspection verified `198` packaged entries with `0` excluded local
 
 ### Public GitHub Migration Verification
 
-- **In-place rename:** Confirmed `Colby-Blaine/inquisitor-mcp` -> `Colby-Blaine/capispect` (`PUBLIC`).
-- **HTTP redirect:** Verified `https://github.com/Colby-Blaine/inquisitor-mcp` returns `HTTP 301` -> `https://github.com/Colby-Blaine/capispect`.
+- **In-place rename:** Confirmed `ParkerFoundry/inquisitor-mcp` -> `ParkerFoundry/capispect` (`PUBLIC`).
+- **HTTP redirect:** Verified `https://github.com/ParkerFoundry/inquisitor-mcp` returns `HTTP 301` -> `https://github.com/ParkerFoundry/capispect`.
 - **Branch protection & topics:** Confirmed all 10 repository topics and `main` branch protection (requiring PR review + all 4 OS/Python status checks) remained intact after rename.
 - **Hosted CI (`Capispect CI`, Run `49744076885` on `07d77c4`):** **SUCCESS** across all 4 matrix jobs (`ubuntu-latest` / `windows-latest` × Python `3.12` / `3.13`).
 - **Hosted Security Gate & SARIF Upload (`Capispect MCP Security Gate`, Run `49744142047` on `07d77c4`):** **SUCCESS** (30s), including live `upload-sarif@v4` submission to GitHub Code Scanning.
-- **Pre-Release Published:** `https://github.com/Colby-Blaine/capispect/releases/tag/v0.6.0rc1`.
+- **Pre-Release Published:** `https://github.com/ParkerFoundry/capispect/releases/tag/v0.6.0rc1`.

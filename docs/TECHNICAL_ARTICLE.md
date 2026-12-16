@@ -95,4 +95,4 @@ Testing Capispect against 19 real-world open-source MCP servers—especially 11 
 - Lexical capability heuristics have real ceilings against both verbose boilerplate prose and non-standard tool verbs; authoritative deployments should supply explicit `DeploymentContext.resource_classifications` and pair metadata analysis with static source and supply-chain checks.
 - Synthesized policy proposals remain advisory candidates until enforced by an external runtime gateway or MCP host approval layer.
 
-All code, schemas, frozen benchmarks, and containerized study harnesses are open-source (MIT License) at `https://github.com/Colby-Blaine/capispect`.
+All code, schemas, frozen benchmarks, and containerized study harnesses are open-source (MIT License) at `https://github.com/ParkerFoundry/capispect`.

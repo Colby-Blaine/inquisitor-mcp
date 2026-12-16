@@ -22,7 +22,7 @@
 | **MCPRadar** | `yatuk/mcpradar` | `2026-05-25` | `1eaed07d5c` (`2026-05-25`) — *Initial commit: MCPRadar v0.1.0* | `v1.0.0-rc4` (pkg `1.1.0-rc1`) | `7f9e610f19` (`2026-12-02`) |
 | **MCTS** | `MCP-Audit/MCTS` | `2026-06-03` | `e817760ecc` (`2026-06-03`) — *Initial commit* | `v0.1.4` (`2026-06-11`) | `a058130e56` (`2026-06-18`) |
 
-### 1.2 Capispect Preserved Chronology (`Colby-Blaine/capispect`, formerly `inquisitor-mcp`)
+### 1.2 Capispect Preserved Chronology (`ParkerFoundry/capispect`, formerly `inquisitor-mcp`)
 
 All 7 comparison repositories **predate Capispect's initial commit (`2026-12-15`)** by 6 to 20 months. Capispect's preserved Git history records its phased engineering progression without squashing or backdating:
 
@@ -40,7 +40,7 @@ All 7 comparison repositories **predate Capispect's initial commit (`2026-12-15`
 | `43e979a` | `2026-12-15 16:48` | `v0.5.0rc1` | Phase X: Initial release candidate, flagship Meridian Helpdesk demo, docs |
 | `cb8a1b4` | `2026-12-15 18:39` | `v0.5.0rc2` | Consecration: MIT license, socket-bound IP-pinned SSRF, unauthenticated OAuth discovery, defense-in-depth hardening |
 | `44d1c61` | `2026-12-15 23:52` | `v0.5.0rc3` | Cross-platform LF determinism, SARIF URI normalization (`37c8060`), initial public release |
-| `07d77c4` | `2026-12-16 00:28` | `v0.6.0rc1` | `CAPISPECT-001` Stage B: In-place rebrand & namespace migration to `Capispect` (`Colby-Blaine/capispect`) |
+| `07d77c4` | `2026-12-16 00:28` | `v0.6.0rc1` | `CAPISPECT-001` Stage B: In-place rebrand & namespace migration to `Capispect` (`ParkerFoundry/capispect`) |
 
 ### 1.3 Prior-Art Awareness During Initial Development
 

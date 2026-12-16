@@ -52,6 +52,12 @@ dev = [
     "types-jsonschema>=4.21.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/ParkerFoundry/capispect"
+Repository = "https://github.com/ParkerFoundry/capispect"
+Issues = "https://github.com/ParkerFoundry/capispect/issues"
+Changelog = "https://github.com/ParkerFoundry/capispect/blob/main/CHANGELOG.md"
+
 [project.scripts]
 capispect = "capispect.cli.main:main"
 

@@ -12,11 +12,11 @@
 |---|---|
 | **Final Project Designation** | **Capispect** (formerly *INQUISITOR* / `inquisitor-mcp`) |
 | **Nomenclature Due Diligence** | [`docs/NAME_CLEARANCE.md`](NAME_CLEARANCE.md) — `0` exact conflicts on PyPI, npm, and GitHub (`2026-12-16`); formal trademark registries unverified and noted |
-| **Public Repository URL** | `https://github.com/Colby-Blaine/capispect` (in-place rename; old URL `inquisitor-mcp` verified returning `HTTP 301`) |
+| **Public Repository URL** | `https://github.com/ParkerFoundry/capispect` (in-place rename; old URL `inquisitor-mcp` verified returning `HTTP 301`) |
 | **Package & Import Namespace** | `capispect` (`import capispect`) |
 | **CLI Namespace** | `capispect` (`capispect --version` -> `capispect 0.6.0rc1`) |
 | **Schema & Rule Namespaces** | `capispect.<kind>/v1` (16 schemas) and `CS-001`..`CS-503` |
-| **Latest Release Version** | `v0.6.0rc1` Pre-Release (`https://github.com/Colby-Blaine/capispect/releases/tag/v0.6.0rc1`; PyPI deferred) |
+| **Latest Release Version** | `v0.6.0rc1` Pre-Release (`https://github.com/ParkerFoundry/capispect/releases/tag/v0.6.0rc1`; PyPI deferred) |
 | **Rebranding Commit** | `07d77c4b484c2cba948c2f6a1d4d96cad7cbf2b4` (full Git history, `research-phase-*` tags, `v0.5.0rc1`–`v0.5.0rc3`, and frozen benchmark corpora preserved unmodified) |
 | **Compatibility Status** | Automatic read compatibility via `src/capispect/compat.py` for legacy `inquisitor.*/v1` snapshots/reports and `IQ-*` rule IDs; baselines containing non-zero findings require re-creation/re-approval due to `CS-` finding ID prefixes (documented in [`docs/REBRANDING.md`](REBRANDING.md)) |
 | **Local Verification** | `pytest`: **73 passed**; `ruff`: **0 errors**; `mypy src`: **0 errors** (73 files); `run_benchmark.py --check`: **PASS** (identical metrics: Primary F1 `0.923`, Holdout F1 `0.957`); clean-venv wheel smoke test: **PASS** |

@@ -8,7 +8,7 @@
 
 ## 1. Decision Summary
 
-**Result: CLEAR TO PROCEED** with canonical designation **Capispect** (`github.com/Colby-Blaine/capispect`, Python distribution & import namespace `capispect`, CLI `capispect`, schema namespace `capispect.*`, rule prefix `CS-*`).
+**Result: CLEAR TO PROCEED** with canonical designation **Capispect** (`github.com/ParkerFoundry/capispect`, Python distribution & import namespace `capispect`, CLI `capispect`, schema namespace `capispect.*`, rule prefix `CS-*`).
 
 No exact relevant naming conflict or occupied required package namespace was found across PyPI, npm, GitHub repositories/organizations, or indexed web searches for cybersecurity/MCP tooling.
 

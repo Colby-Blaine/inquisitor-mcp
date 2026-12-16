@@ -1,5 +1,5 @@
 # Security-critical governance and CI workflow ownership
-/.github/workflows/ @Colby-Blaine
-/SECURITY.md @Colby-Blaine
-/schemas/ @Colby-Blaine
-/fixtures/configurations/ @Colby-Blaine
+/.github/workflows/ @ParkerFoundry
+/SECURITY.md @ParkerFoundry
+/schemas/ @ParkerFoundry
+/fixtures/configurations/ @ParkerFoundry
