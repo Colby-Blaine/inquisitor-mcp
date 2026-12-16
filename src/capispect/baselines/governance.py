@@ -21,6 +21,13 @@ from datetime import UTC, datetime, timedelta
 from pydantic import BaseModel, ConfigDict, Field
 
 from capispect.baselines.manager import verify_baseline_integrity
+from capispect.baselines.signing import (
+    MAX_FUTURE_CLOCK_SKEW_SECONDS,
+    TrustedBaselineState,
+    TrustRootConfig,
+    verify_baseline_signature,
+    verify_trusted_state,
+)
 from capispect.models.baseline import BaselineStatus, SecurityBaseline
 from capispect.models.policy import AssessmentPolicy
 from capispect.normalization import compute_sha256
@@ -105,6 +112,9 @@ class BaselineAuthenticityResult(BaseModel):
     approval_binding_ok: bool
     external_digest_checked: bool = False
     external_digest_ok: bool | None = None
+    signature_checked: bool = False
+    signature_ok: bool | None = None
+    trusted_state_checked: bool = False
     policy_binding_ok: bool = True
     rollback_check_ok: bool = True
     freshness_ok: bool = True
@@ -126,12 +136,16 @@ def verify_baseline_authenticity(
     *,
     expected_digest: str | None = None,
     expected_policy: AssessmentPolicy | None = None,
+    trust_root: TrustRootConfig | None = None,
+    trusted_state: TrustedBaselineState | None = None,
+    require_signature: bool = False,
+    require_trusted_state: bool = False,
     min_sequence: int = 1,
     max_age_days: int | None = None,
     require_approved: bool = True,
     now: datetime | None = None,
 ) -> BaselineAuthenticityResult:
-    """Verify representation integrity, approval binding, external digest pin, and freshness."""
+    """Verify integrity, approval binding, Ed25519 signature, digest, and rollback state."""
     reasons: list[str] = []
     integrity_ok = verify_baseline_integrity(baseline)
     if not integrity_ok:
@@ -192,9 +206,14 @@ def verify_baseline_authenticity(
         )
 
     freshness_ok = True
+    ref_now = now or datetime.now(UTC)
+    ref_ts = _parse_iso(baseline.approved_at or baseline.created_at)
+    if ref_ts is not None and ref_ts - ref_now > timedelta(seconds=MAX_FUTURE_CLOCK_SKEW_SECONDS):
+        freshness_ok = False
+        reasons.append(
+            "Baseline timestamp is in the future beyond allowed clock skew."
+        )
     if max_age_days is not None:
-        ref_now = now or datetime.now(UTC)
-        ref_ts = _parse_iso(baseline.approved_at or baseline.created_at)
         if ref_ts is None:
             freshness_ok = False
             reasons.append("Unable to parse baseline timestamp for freshness verification.")
@@ -204,10 +223,42 @@ def verify_baseline_authenticity(
                 f"Baseline is stale: older than maximum allowed {max_age_days} day(s)."
             )
 
+    sig_checked = False
+    sig_ok: bool | None = None
+    must_verify_sig = require_signature or (
+        trust_root is not None and (trust_root.require_signature or baseline.signature is not None)
+    )
+    if must_verify_sig:
+        sig_checked = True
+        if trust_root is None:
+            sig_ok = False
+            reasons.append("Signature verification required, but no TrustRootConfig was provided.")
+        else:
+            ok, sig_reasons = verify_baseline_signature(baseline, trust_root, now=ref_now)
+            sig_ok = ok
+            reasons.extend(sig_reasons)
+
+    ts_checked = False
+    if trusted_state is not None:
+        ts_checked = True
+        ts_rollback_ok, ts_fresh_ok, ts_reasons = verify_trusted_state(
+            baseline, trusted_state, now=ref_now
+        )
+        rollback_ok = rollback_ok and ts_rollback_ok
+        freshness_ok = freshness_ok and ts_fresh_ok
+        reasons.extend(ts_reasons)
+    elif require_trusted_state:
+        ts_checked = True
+        rollback_ok = False
+        reasons.append(
+            "Trusted external baseline state required for rollback resistance, but none provided."
+        )
+
     all_ok = (
         integrity_ok
         and approval_ok
         and (ext_ok is not False)
+        and (sig_ok is not False)
         and policy_ok
         and rollback_ok
         and freshness_ok
@@ -218,6 +269,9 @@ def verify_baseline_authenticity(
         approval_binding_ok=approval_ok,
         external_digest_checked=ext_checked,
         external_digest_ok=ext_ok,
+        signature_checked=sig_checked,
+        signature_ok=sig_ok,
+        trusted_state_checked=ts_checked,
         policy_binding_ok=policy_ok,
         rollback_check_ok=rollback_ok,
         freshness_ok=freshness_ok,

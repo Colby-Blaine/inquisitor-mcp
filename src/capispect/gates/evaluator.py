@@ -25,6 +25,12 @@ from capispect.baselines.governance import (
     verify_baseline_authenticity,
 )
 from capispect.baselines.regression import compare_against_baseline
+from capispect.baselines.signing import TrustedBaselineState, TrustRootConfig
+from capispect.external import (
+    CorrelationSummary,
+    ExternalEvidenceBundle,
+    correlate_evidence,
+)
 from capispect.models.baseline import SecurityBaseline
 from capispect.models.evidence import EvidenceBundle, SurfaceStatus
 from capispect.models.finding import EpistemicClass, Severity
@@ -71,6 +77,8 @@ class GatePolicy(BaseModel):
     required_rules_executed: list[str] = Field(default_factory=list)
     require_approved_baseline: bool = False
     require_external_baseline_digest: bool = False
+    require_baseline_signature: bool = False
+    require_trusted_state: bool = False
     min_baseline_sequence: int = Field(default=1, ge=1)
     max_baseline_age_days: int | None = Field(default=None, ge=1)
     fail_on_regression: bool = True
@@ -107,6 +115,7 @@ class GateEvaluationResult(BaseModel):
     suppressed_findings: list[SuppressedFindingRecord] = Field(default_factory=list)
     expired_suppression_ids: list[str] = Field(default_factory=list)
     regression_policy_passed: bool | None = None
+    external_evidence_summary: CorrelationSummary | None = None
     reasons: list[str] = Field(default_factory=list)
     assurance_disclaimer: str = ASSURANCE_DISCLAIMER
 
@@ -119,6 +128,9 @@ def evaluate_security_gate(
     regression_policy: RegressionPolicy | None = None,
     baseline: SecurityBaseline | None = None,
     expected_baseline_digest: str | None = None,
+    trust_root: TrustRootConfig | None = None,
+    trusted_state: TrustedBaselineState | None = None,
+    external_bundles: list[ExternalEvidenceBundle] | None = None,
     suppressions: SuppressionManifest | None = None,
     now: datetime | None = None,
 ) -> GateEvaluationResult:
@@ -212,6 +224,10 @@ def evaluate_security_gate(
             baseline,
             expected_digest=expected_baseline_digest,
             expected_policy=assessment_policy if baseline.policy_digest else None,
+            trust_root=trust_root,
+            trusted_state=trusted_state,
+            require_signature=gp.require_baseline_signature,
+            require_trusted_state=gp.require_trusted_state,
             min_sequence=gp.min_baseline_sequence,
             max_age_days=gp.max_baseline_age_days,
             require_approved=gp.require_approved_baseline,
@@ -254,6 +270,13 @@ def evaluate_security_gate(
         if gp.fail_on_regression and not reg_passed:
             for v in comp.policy_violations:
                 reasons.append(f"Regression violation ({v.policy_rule}): {v.message}")
+
+    # 5b. External evidence correlation (informational/corroborative only;
+    #     imported data never controls policies, approvals, or suppressions)
+    ext_summary: CorrelationSummary | None = None
+    if external_bundles:
+        corr = correlate_evidence([report], external_bundles)
+        ext_summary = corr.summary
 
     # 6. Determine final structured GateState (priority: INVALID > INCOMPLETE > FAILED > PASSED)
     coverage_failed = [c for c in cov_checks if not c.satisfied]
@@ -298,5 +321,6 @@ def evaluate_security_gate(
         suppressed_findings=sup_eval.suppressed_findings,
         expired_suppression_ids=sup_eval.expired_suppression_ids,
         regression_policy_passed=reg_passed,
+        external_evidence_summary=ext_summary,
         reasons=reasons,
     )

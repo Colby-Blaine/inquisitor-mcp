@@ -91,7 +91,7 @@ def load_offline_snapshot(
 
     try:
         raw_obj = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise InvalidSnapshotError(f"Failed to parse JSON snapshot {path}: {exc}") from exc
 
     try:

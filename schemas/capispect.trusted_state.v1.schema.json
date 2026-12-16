@@ -1,0 +1,63 @@
+{
+  "$id": "https://capispect.mcp.local/schemas/capispect.trusted_state.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Externally stored TUF-inspired state establishing the latest authorized baseline.\n\nA valid signature proves an artifact was authorized at some point in time; it\ncannot alone prevent an attacker from replaying an older validly signed baseline.\nRetaining ``TrustedBaselineState`` outside the PR changeset (e.g. protected CI\nartifact, GitHub Environment variable, or signed release ledger) closes the\nrollback and freeze-attack gap.",
+  "properties": {
+    "allow_rollback": {
+      "default": false,
+      "title": "Allow Rollback",
+      "type": "boolean"
+    },
+    "latest_approved_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Approved At"
+    },
+    "latest_baseline_fingerprint": {
+      "title": "Latest Baseline Fingerprint",
+      "type": "string"
+    },
+    "latest_sequence": {
+      "minimum": 1,
+      "title": "Latest Sequence",
+      "type": "integer"
+    },
+    "max_age_days": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Age Days"
+    },
+    "schema_version": {
+      "default": "capispect.trusted_state/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target_id",
+    "latest_sequence",
+    "latest_baseline_fingerprint"
+  ],
+  "title": "TrustedBaselineState",
+  "type": "object"
+}

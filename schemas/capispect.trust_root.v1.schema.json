@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "TrustedKeyEntry": {
+      "additionalProperties": false,
+      "description": "Single Ed25519 verification key in an external TrustRootConfig.",
+      "properties": {
+        "allowed_signers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Signers",
+          "type": "array"
+        },
+        "key_id": {
+          "title": "Key Id",
+          "type": "string"
+        },
+        "not_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not After"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "public_key_pem": {
+          "title": "Public Key Pem",
+          "type": "string"
+        },
+        "revoked": {
+          "default": false,
+          "title": "Revoked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key_id",
+        "public_key_pem"
+      ],
+      "title": "TrustedKeyEntry",
+      "type": "object"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.trust_root.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Externally managed trust root authorizing Ed25519 baseline signing keys.",
+  "properties": {
+    "require_signature": {
+      "default": true,
+      "title": "Require Signature",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "default": "capispect.trust_root/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "trusted_keys": {
+      "items": {
+        "$ref": "#/$defs/TrustedKeyEntry"
+      },
+      "title": "Trusted Keys",
+      "type": "array"
+    }
+  },
+  "title": "TrustRootConfig",
+  "type": "object"
+}

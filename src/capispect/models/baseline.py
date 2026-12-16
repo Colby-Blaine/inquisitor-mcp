@@ -55,6 +55,23 @@ class BaselineStatus(StrEnum):
     INVALID = "invalid"
 
 
+class SignatureEnvelope(BaseModel):
+    """Optional domain-separated Ed25519 signature binding a SecurityBaseline."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: str = "ed25519-v1"
+    domain: str = "capispect.signature.ed25519.v1"
+    artifact_type: str = "security_baseline"
+    schema_version: str = BASELINE_SCHEMA_VERSION
+    key_id: str
+    signer_identity: str
+    signed_at: str
+    expires_at: str | None = None
+    payload_sha256: str
+    signature_b64: str
+
+
 class SecurityBaseline(BaseModel):
     """Versioned, deterministically fingerprinted security baseline for an MCP server."""
 
@@ -77,6 +94,7 @@ class SecurityBaseline(BaseModel):
     evidence: EvidenceBundle
     findings: list[Finding] = Field(default_factory=list)
     finding_ids: list[str] = Field(default_factory=list)
+    signature: SignatureEnvelope | None = None
     assurance_disclaimer: str = ASSURANCE_DISCLAIMER
 
 

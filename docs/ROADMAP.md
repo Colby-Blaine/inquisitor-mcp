@@ -16,20 +16,18 @@
 - **Phase VIII — Convergence (`research-phase-viii-convergence`):** Role- & policy-aware composite capability graph (`capispect.capability_graph/v1`), bounded potential information-flow analysis, graph-based composite regression detection (`capispect.graph_diff/v1`), static zero-JS SVG/HTML visualizer, advisory graph policy export, 7-scenario comparative evaluation (`FP 2/3 -> 0/3`).
 - **Phase IX — Vigilance (`research-phase-ix-vigilance`):** Baseline lifecycle & external-digest authenticity verification, scoped expiring suppression governance (`capispect.suppressions/v1`), 5-state coverage-aware security gate (`capispect.gate_result/v1`, exit `0/1/2/3/4`), hardened reusable CI workflow.
 - **Phase X & Consecration (`v0.5.0rc1`–`v0.5.0rc3`):** MIT License conversion (`Copyright (c) 2026 Colby Parker`), socket-bound DNS SSRF pinning & OAuth Bearer token isolation, experimental container restriction, defense-in-depth SARIF/HTML/SVG/terminal redaction, cross-platform LF determinism, live SARIF upload to GitHub Code Scanning, public GitHub publication.
-- **Campaign `CAPISPECT-001` (`v0.6.0rc1`):** Nomenclature due diligence (`docs/NAME_CLEARANCE.md`), in-place public repository rename (`Colby-Blaine/capispect`), package/CLI/schema/rule namespace migration with backward read compatibility (`capispect.compat`), `v0.6.0rc1` Pre-Release, and read-only source-level comparative reconnaissance across 7 public MCP security repositories (`docs/PRIOR_ART.md`, `docs/COMPARATIVE_ANALYSIS.md`, `docs/DIFFERENTIATION.md`, `docs/DEVELOPMENT_PROVENANCE.md`, `docs/COMPARATIVE_BENCHMARK_PLAN.md`, `docs/STRATEGIC_RECOMMENDATION.md`, `docs/CAMPAIGN_001_REVIEW.md`).
+- **Campaign `CAPISPECT-001` (`v0.6.0rc1`):** Nomenclature due diligence (`docs/NAME_CLEARANCE.md`), in-place public repository rename (`Colby-Blaine/capispect`), package/CLI/schema/rule namespace migration with backward read compatibility (`capispect.compat`), `v0.6.0rc1` Pre-Release, and read-only source-level comparative reconnaissance across 7 public MCP security repositories.
+- **Campaign `CAPISPECT-002` (Specialization & Empirical Assurance):** Expanded source-level corpus to 9 repositories (`MCP-Lattice`, `AgentShield`) + adjacent research synthesis (`docs/RESEARCH_LANDSCAPE.md`); froze W5/W6/W7 calibration suite (`140b688c9529`); fortified with branch coverage, Hypothesis property invariants, binary/text fuzzing, and an exhaustive reference graph oracle (`docs/ASSURANCE_VERIFICATION.md`); implemented optional Ed25519 baseline signing + TUF-inspired `TrustedBaselineState` (`docs/CRYPTOGRAPHIC_ASSURANCE.md`), SARIF/MCPRadar/Cisco/MCP-Aegis external ingestion & 6-relation correlation (`docs/EXTERNAL_EVIDENCE.md`), counterfactual change simulation (`capispect simulate`, `docs/COUNTERFACTUAL_ANALYSIS.md`), and policy synthesis research (`docs/POLICY_SYNTHESIS_RESEARCH.md`); `22` exported JSON Schemas, `110` passing tests.
 
 ---
 
-## Prioritized Next Objectives (Direction B Specialize + Direction C Complement + Direction E Research)
+## Prioritized Next Objectives (Post-`CAPISPECT-002`)
 
-Grounded in `docs/STRATEGIC_RECOMMENDATION.md`:
-
-1. **Optional Asymmetric Cryptographic Signing (Ed25519 / Sigstore):** Add optional asymmetric signing for baselines and capability graphs to complement external SHA-256 digest anchors.
-2. **Linux Container Live Verification:** Exercise `isolated_container` mode on a Linux host/runner with Podman or Docker installed.
-3. **Read-Only External Evidence Importers:** Add schema-validated offline adapters to ingest standard SARIF 2.1.0 outputs and external MCP inventory JSONs into Capispect's composite capability graph and continuous-assurance gate.
-4. **Scoped Empirical Comparative Benchmark (Workloads W5, W6, W7):** Execute [`docs/COMPARATIVE_BENCHMARK_PLAN.md`](COMPARATIVE_BENCHMARK_PLAN.md) in isolated Linux containers to measure composite-graph precision, regression recall, and scanner self-protection across deterministic peers.
-5. **Deterministic Unicode De-Obfuscation in `CS-003`:** Harden lexical prompt-injection checks against Variation-Selector, Unicode-Tag, and homoglyph smuggling.
-6. **PyPI Distribution:** Deferred until post-RC stabilization; currently distributed via GitHub Releases (`v0.6.0rc1`).
+1. **Linux Container Live Verification & Isolated Competitor Benchmark:** Execute `isolated_runner.py` and the pinned W5/W6/W7 competitor container manifest on a Linux Docker/Podman host.
+2. **Two-Tier Advisory Policy Synthesis (`CAPISPECT-003`):** Implement built-in Weighted Hitting Set + optional `[synthesis]` Z3/MaxSAT solver with UNSAT-core counterexamples verified closed-loop via `capispect simulate` (`docs/POLICY_SYNTHESIS_RESEARCH.md`).
+3. **Interactive Stdio-over-Container Bridging:** Wire `isolated_runner.py` stdio bridging into `mcp_discovery.py` so `discover --require-isolation` operates end-to-end on Linux.
+4. **Deterministic Unicode De-Obfuscation in `CS-003`:** Harden lexical prompt-injection checks against Variation-Selector, Unicode-Tag, and homoglyph smuggling.
+5. **PyPI Distribution & Next Public Release:** Pending explicit human authorization.
 
 ### Explicitly Out of Scope (Avoided Redundant Directions)
 - Multi-language CFG/taint SAST compilers, 14-client workstation/binary-signing agents, general-purpose functional YAML `tools/call` test runners, raw YARA/Sigma/fuzzing signature races, and online CVE/SIEM platforms (see `docs/STRATEGIC_RECOMMENDATION.md` §3).

@@ -41,6 +41,13 @@ from capispect.baselines import (
     save_baseline,
     verify_baseline_authenticity,
 )
+from capispect.baselines.signing import (
+    TrustedBaselineState,
+    TrustedKeyEntry,
+    TrustRootConfig,
+    generate_ed25519_keypair,
+    sign_baseline,
+)
 from capispect.behavioral import (
     BEHAVIORAL_RULES,
     BehavioralAuthorizationError,
@@ -56,6 +63,13 @@ from capispect.collectors import (
 from capispect.compat import normalize_schema_version
 from capispect.config_audit import CONFIG_AUDIT_RULES, ConfigAuditReport, audit_mcp_config
 from capispect.execution import IsolationUnavailableError
+from capispect.external import (
+    ExternalEvidenceBundle,
+    ExternalIngestionError,
+    ExternalSourceFormat,
+    correlate_evidence,
+    ingest_external_file,
+)
 from capispect.gates import GateEvaluationResult, GatePolicy, evaluate_security_gate
 from capispect.graph import (
     CapabilityGraph,
@@ -114,6 +128,12 @@ from capispect.rules import (
     run_fleet_assessment,
 )
 from capispect.schemas import export_all_schemas
+from capispect.simulation import (
+    CounterfactualError,
+    CounterfactualProposal,
+    render_simulation_terminal,
+    simulate_counterfactual,
+)
 from capispect.source_audit import (
     SOURCE_AUDIT_RULES,
     SourceAuditReport,
@@ -778,19 +798,97 @@ def _cmd_baseline_approve(args: argparse.Namespace) -> int:
         sys.stdout.write(render_json(approved))
     else:
         sys.stdout.write(
-            f"Approved baseline '{approved.baseline_id}' (seq={approved.baseline_sequence}, "
-            f"approved_by={approved.approved_by}, approval_digest={approved.approval_digest})\n"
+            sanitize_terminal_text(
+                f"Approved baseline '{approved.baseline_id}' (seq={approved.baseline_sequence}, "
+                f"approved_by={approved.approved_by}, approval_digest={approved.approval_digest})"
+            )
+            + "\n"
         )
     return EXIT_OK
+
+
+def _cmd_baseline_keygen(args: argparse.Namespace) -> int:
+    priv_pem, pub_pem, key_id = generate_ed25519_keypair()
+    priv_path = Path(args.private_key_out)
+    pub_path = Path(args.public_key_out)
+    priv_path.parent.mkdir(parents=True, exist_ok=True)
+    pub_path.parent.mkdir(parents=True, exist_ok=True)
+    priv_path.write_text(priv_pem, encoding="utf-8", newline="\n")
+    pub_path.write_text(pub_pem, encoding="utf-8", newline="\n")
+    if args.trust_root_out:
+        signers = [s.strip() for s in (args.allowed_signers or "").split(",") if s.strip()]
+        root = TrustRootConfig(
+            trusted_keys=[
+                TrustedKeyEntry(
+                    key_id=key_id,
+                    public_key_pem=pub_pem,
+                    allowed_signers=signers,
+                )
+            ]
+        )
+        Path(args.trust_root_out).write_text(render_json(root), encoding="utf-8", newline="\n")
+    sys.stdout.write(
+        f"Generated Ed25519 keypair: key_id={key_id} private={priv_path} public={pub_path}\n"
+    )
+    return EXIT_OK
+
+
+def _cmd_baseline_sign(args: argparse.Namespace) -> int:
+    baseline = load_baseline_or_snapshot(Path(args.baseline), verify_integrity=True)
+    priv_pem = Path(args.private_key).read_text(encoding="utf-8")
+    signed = sign_baseline(
+        baseline,
+        priv_pem,
+        signer_identity=args.signer,
+        expires_at=args.expires_at,
+    )
+    out = Path(args.output) if args.output else Path(args.baseline)
+    save_baseline(signed, out)
+    if args.format == "json":
+        sys.stdout.write(render_json(signed))
+    else:
+        assert signed.signature is not None
+        sys.stdout.write(
+            sanitize_terminal_text(
+                f"Signed baseline '{signed.baseline_id}' with key_id={signed.signature.key_id} "
+                f"signer={signed.signature.signer_identity}"
+            )
+            + "\n"
+        )
+    return EXIT_OK
+
+
+def _load_trust_root(path: str | None) -> TrustRootConfig | None:
+    if not path:
+        return None
+    try:
+        return TrustRootConfig.model_validate(_load_bounded_json(Path(path)))
+    except (InvalidSnapshotError, ValidationError) as exc:
+        raise PolicyLoadError(f"Invalid trust root config: {exc}") from exc
+
+
+def _load_trusted_state(path: str | None) -> TrustedBaselineState | None:
+    if not path:
+        return None
+    try:
+        return TrustedBaselineState.model_validate(_load_bounded_json(Path(path)))
+    except (InvalidSnapshotError, ValidationError) as exc:
+        raise PolicyLoadError(f"Invalid trusted baseline state: {exc}") from exc
 
 
 def _cmd_baseline_verify(args: argparse.Namespace) -> int:
     baseline = load_baseline_or_snapshot(Path(args.baseline), verify_integrity=False)
     policy = load_assessment_policy(Path(args.policy)) if args.policy else None
+    trust_root = _load_trust_root(args.trust_root)
+    trusted_state = _load_trusted_state(args.trusted_state)
     res = verify_baseline_authenticity(
         baseline,
         expected_digest=args.expected_digest,
         expected_policy=policy,
+        trust_root=trust_root,
+        trusted_state=trusted_state,
+        require_signature=args.require_signature,
+        require_trusted_state=args.require_trusted_state,
         min_sequence=args.min_sequence,
         max_age_days=args.max_age_days,
         require_approved=not args.allow_candidate,
@@ -800,12 +898,16 @@ def _cmd_baseline_verify(args: argparse.Namespace) -> int:
     else:
         status = "VALID" if res.valid else "INVALID"
         sys.stdout.write(
-            f"Baseline authenticity: {status} (lifecycle={res.lifecycle_status.value}, "
-            f"seq={res.baseline_sequence}, integrity={res.integrity_ok}, "
-            f"approval={res.approval_binding_ok}, ext_pin={res.external_digest_ok})\n"
+            sanitize_terminal_text(
+                f"Baseline authenticity: {status} (lifecycle={res.lifecycle_status.value}, "
+                f"seq={res.baseline_sequence}, integrity={res.integrity_ok}, "
+                f"approval={res.approval_binding_ok}, ext_pin={res.external_digest_ok}, "
+                f"sig={res.signature_ok}, rollback_ok={res.rollback_check_ok})"
+            )
+            + "\n"
         )
         for reason in res.reasons:
-            sys.stdout.write(f"  - {reason}\n")
+            sys.stdout.write(f"  - {sanitize_terminal_text(reason)}\n")
     return EXIT_OK if res.valid else EXIT_INVALID_INPUT
 
 
@@ -821,6 +923,12 @@ def _cmd_gate(args: argparse.Namespace) -> int:
         gp = gp.model_copy(update={"fail_on_severity": Severity(args.fail_on)})
     if args.require_approved_baseline:
         gp = gp.model_copy(update={"require_approved_baseline": True})
+    if args.require_signature:
+        gp = gp.model_copy(update={"require_baseline_signature": True})
+    if args.min_sequence is not None:
+        gp = gp.model_copy(update={"min_baseline_sequence": args.min_sequence})
+    if args.max_age_days is not None:
+        gp = gp.model_copy(update={"max_baseline_age_days": args.max_age_days})
 
     a_pol = (
         load_assessment_policy(Path(args.assessment_policy)) if args.assessment_policy else None
@@ -833,6 +941,8 @@ def _cmd_gate(args: argparse.Namespace) -> int:
         if args.baseline
         else None
     )
+    trust_root = _load_trust_root(args.trust_root)
+    trusted_state = _load_trusted_state(args.trusted_state)
     sup = load_suppression_manifest(Path(args.suppressions)) if args.suppressions else None
 
     result = evaluate_security_gate(
@@ -842,6 +952,8 @@ def _cmd_gate(args: argparse.Namespace) -> int:
         regression_policy=r_pol,
         baseline=base,
         expected_baseline_digest=args.expected_baseline_digest,
+        trust_root=trust_root,
+        trusted_state=trusted_state,
         suppressions=sup,
     )
     out = Path(args.output) if args.output else None
@@ -850,6 +962,90 @@ def _cmd_gate(args: argparse.Namespace) -> int:
     else:
         _write_or_print(_render_gate_terminal(result), out)
     return result.exit_code
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    fmt_map = {
+        "sarif": ExternalSourceFormat.SARIF_2_1_0,
+        "mcpradar": ExternalSourceFormat.MCPRADAR_JSON,
+        "cisco": ExternalSourceFormat.CISCO_MCP_SCANNER_JSON,
+        "mcp-aegis": ExternalSourceFormat.MCP_AEGIS_JSON,
+    }
+    try:
+        bundle = ingest_external_file(
+            Path(args.input_file),
+            fmt_map[args.source_format],
+            default_target_id=args.target_id,
+        )
+    except ExternalIngestionError as exc:
+        raise InvalidSnapshotError(str(exc)) from exc
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(bundle), out)
+    else:
+        lines = [
+            f"Ingested evidence from '{bundle.source_tool}' ({bundle.source_format.value}):",
+            f"  observations={len(bundle.observations)} duplicates={bundle.duplicate_count}",
+        ]
+        for lim in bundle.coverage_limitations:
+            lines.append(f"  limitation: {sanitize_terminal_text(lim)}")
+        _write_or_print("\n".join(lines) + "\n", out)
+    return EXIT_OK
+
+
+def _cmd_correlate(args: argparse.Namespace) -> int:
+    reports = [
+        AssessmentReport.model_validate(_load_bounded_json(Path(p))) for p in args.assessments
+    ]
+    externals = [
+        ExternalEvidenceBundle.model_validate(_load_bounded_json(Path(p)))
+        for p in args.externals
+    ]
+    graph = (
+        CapabilityGraph.model_validate(_load_bounded_json(Path(args.graph)))
+        if args.graph
+        else None
+    )
+    ctx = (
+        DeploymentContext.model_validate(_load_bounded_json(Path(args.deployment_context)))
+        if args.deployment_context
+        else None
+    )
+    corr = correlate_evidence(reports, externals, capability_graph=graph, deployment_context=ctx)
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(corr), out)
+    else:
+        lines = [
+            f"Evidence correlation: native={corr.summary.total_native_findings} "
+            f"external={corr.summary.total_external_observations}",
+            f"  relations={corr.summary.by_relation}",
+        ]
+        _write_or_print("\n".join(lines) + "\n", out)
+    return EXIT_OK
+
+
+def _cmd_simulate(args: argparse.Namespace) -> int:
+    bundles = [load_offline_snapshot(Path(p)) for p in args.baselines]
+    ctx = (
+        DeploymentContext.model_validate(_load_bounded_json(Path(args.deployment_context)))
+        if args.deployment_context
+        else None
+    )
+    try:
+        proposal = CounterfactualProposal.model_validate(_load_bounded_json(Path(args.changes)))
+        report = simulate_counterfactual(bundles, proposal, deployment_context=ctx)
+    except (ValidationError, CounterfactualError) as exc:
+        raise InvalidSnapshotError(f"Invalid counterfactual proposal: {exc}") from exc
+
+    out = Path(args.output) if args.output else None
+    if args.format == "json":
+        _write_or_print(render_json(report), out)
+    else:
+        _write_or_print(render_simulation_terminal(report), out)
+    if args.fail_on_regression:
+        return report.exit_code
+    return EXIT_OK
 
 
 def _cmd_rules_list(args: argparse.Namespace) -> int:
@@ -1090,15 +1286,39 @@ def build_parser() -> argparse.ArgumentParser:
     p_bapp.add_argument("--format", choices=("terminal", "json"), default="terminal")
     p_bapp.set_defaults(handler=_cmd_baseline_approve)
 
+    p_bkey = base_sub.add_parser(
+        "keygen", help="Generate an Ed25519 keypair and optional TrustRootConfig JSON"
+    )
+    p_bkey.add_argument("--private-key-out", required=True, help="Output PEM file for private key")
+    p_bkey.add_argument("--public-key-out", required=True, help="Output PEM file for public key")
+    p_bkey.add_argument("--trust-root-out", help="Optional capispect.trust_root/v1 JSON output")
+    p_bkey.add_argument("--allowed-signers", help="Comma-separated authorized signer identities")
+    p_bkey.set_defaults(handler=_cmd_baseline_keygen)
+
+    p_bsign = base_sub.add_parser(
+        "sign", help="Attach a domain-separated Ed25519 signature to an approved baseline"
+    )
+    p_bsign.add_argument("baseline", help="Path to approved SecurityBaseline JSON")
+    p_bsign.add_argument("--private-key", required=True, help="Path to Ed25519 private key PEM")
+    p_bsign.add_argument("--signer", required=True, help="Signer identity bound into signature")
+    p_bsign.add_argument("--expires-at", help="Optional ISO-8601 expiration timestamp")
+    p_bsign.add_argument("--output", help="Output path (defaults to overwriting baseline path)")
+    p_bsign.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_bsign.set_defaults(handler=_cmd_baseline_sign)
+
     p_bver = base_sub.add_parser(
         "verify",
-        help="Verify baseline integrity, approval binding, authenticity pin, and freshness",
+        help="Verify baseline integrity, approval binding, Ed25519 signature, and rollback state",
     )
     p_bver.add_argument("baseline", help="Path to SecurityBaseline JSON")
     p_bver.add_argument(
         "--expected-digest",
         help="Externally retained SHA-256 baseline_fingerprint or approval_digest trust anchor",
     )
+    p_bver.add_argument("--trust-root", help="External capispect.trust_root/v1 JSON")
+    p_bver.add_argument("--trusted-state", help="External capispect.trusted_state/v1 JSON")
+    p_bver.add_argument("--require-signature", action="store_true")
+    p_bver.add_argument("--require-trusted-state", action="store_true")
     p_bver.add_argument("--policy", help="Expected AssessmentPolicy JSON")
     p_bver.add_argument("--min-sequence", type=int, default=1)
     p_bver.add_argument("--max-age-days", type=int)
@@ -1120,6 +1340,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--expected-baseline-digest",
         help="Externally retained SHA-256 digest authenticating the baseline",
     )
+    p_gate.add_argument("--trust-root", help="External capispect.trust_root/v1 JSON")
+    p_gate.add_argument("--trusted-state", help="External capispect.trusted_state/v1 JSON")
+    p_gate.add_argument("--require-signature", action="store_true")
+    p_gate.add_argument("--min-sequence", type=int)
+    p_gate.add_argument("--max-age-days", type=int)
     p_gate.add_argument("--suppressions", help="Optional capispect.suppressions/v1 JSON")
     p_gate.add_argument("--fail-on", choices=("critical", "high", "medium", "low", "info"))
     p_gate.add_argument("--require-approved-baseline", action="store_true")
@@ -1135,6 +1360,63 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep.add_argument("--format", choices=_REPORT_FORMATS, default="html")
     p_rep.add_argument("--output")
     p_rep.set_defaults(handler=_cmd_report)
+
+    # ingest
+    p_ing = subparsers.add_parser(
+        "ingest",
+        help="Ingest external SARIF 2.1.0 or scanner JSON into capispect.external_evidence/v1",
+    )
+    p_ing.add_argument("input_file", help="Path to untrusted external SARIF/JSON file")
+    p_ing.add_argument(
+        "--source-format",
+        required=True,
+        choices=("sarif", "mcpradar", "cisco", "mcp-aegis"),
+    )
+    p_ing.add_argument("--target-id", default="external:unknown")
+    p_ing.add_argument("--format", choices=("terminal", "json"), default="json")
+    p_ing.add_argument("--output", help="Write capispect.external_evidence/v1 JSON to file")
+    p_ing.set_defaults(handler=_cmd_ingest)
+
+    # correlate
+    p_corr = subparsers.add_parser(
+        "correlate",
+        help="Correlate native Capispect assessments and graphs with ingested external evidence",
+    )
+    p_corr.add_argument("--assessments", nargs="+", required=True, help="AssessmentReport JSON(s)")
+    p_corr.add_argument(
+        "--externals", nargs="+", required=True, help="ExternalEvidenceBundle JSON file(s)"
+    )
+    p_corr.add_argument("--graph", help="Optional CapabilityGraph JSON")
+    p_corr.add_argument("--deployment-context", help="Optional DeploymentContext JSON")
+    p_corr.add_argument("--format", choices=("terminal", "json"), default="json")
+    p_corr.add_argument("--output", help="Write capispect.correlation/v1 JSON to file")
+    p_corr.set_defaults(handler=_cmd_correlate)
+
+    # simulate (Phase VI counterfactual analysis)
+    p_sim = subparsers.add_parser(
+        "simulate",
+        help="Simulate hypothetical deployment changes against approved snapshots/baselines",
+    )
+    p_sim.add_argument(
+        "--baselines",
+        nargs="+",
+        required=True,
+        help="One or more approved SecurityBaseline or EvidenceBundle snapshot JSON files",
+    )
+    p_sim.add_argument(
+        "--changes",
+        required=True,
+        help="CounterfactualProposal JSON (capispect.counterfactual_proposal/v1)",
+    )
+    p_sim.add_argument("--deployment-context", help="Optional DeploymentContext JSON")
+    p_sim.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    p_sim.add_argument("--output", help="Write CounterfactualImpactReport to file")
+    p_sim.add_argument(
+        "--fail-on-regression",
+        action="store_true",
+        help="Return simulation exit code (1 on regression/review, 4 on insufficient coverage)",
+    )
+    p_sim.set_defaults(handler=_cmd_simulate)
 
     # rules
     p_rules = subparsers.add_parser("rules", help="Inspect built-in security rules")

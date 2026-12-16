@@ -741,6 +741,73 @@
       "title": "Severity",
       "type": "string"
     },
+    "SignatureEnvelope": {
+      "additionalProperties": false,
+      "description": "Optional domain-separated Ed25519 signature binding a SecurityBaseline.",
+      "properties": {
+        "artifact_type": {
+          "default": "security_baseline",
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "domain": {
+          "default": "capispect.signature.ed25519.v1",
+          "title": "Domain",
+          "type": "string"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        },
+        "key_id": {
+          "title": "Key Id",
+          "type": "string"
+        },
+        "payload_sha256": {
+          "title": "Payload Sha256",
+          "type": "string"
+        },
+        "schema_version": {
+          "default": "capispect.baseline/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "signature_b64": {
+          "title": "Signature B64",
+          "type": "string"
+        },
+        "signed_at": {
+          "title": "Signed At",
+          "type": "string"
+        },
+        "signer_identity": {
+          "title": "Signer Identity",
+          "type": "string"
+        },
+        "version": {
+          "default": "ed25519-v1",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "signer_identity",
+        "signed_at",
+        "payload_sha256",
+        "signature_b64"
+      ],
+      "title": "SignatureEnvelope",
+      "type": "object"
+    },
     "SurfaceStatus": {
       "description": "Explicit collection outcome for an MCP capability surface.",
       "enum": [
@@ -1122,6 +1189,17 @@
       "default": "capispect.baseline/v1",
       "title": "Schema Version",
       "type": "string"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SignatureEnvelope"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "supersedes_baseline_fingerprint": {
       "anyOf": [

@@ -55,17 +55,36 @@ def _dedupe_strs(items: list[str]) -> list[str]:
     return sorted({s for s in items if s})
 
 
+_POLICY_PRECEDENCE: dict[str, int] = {
+    "deny": 3,
+    "require_mediation": 2,
+    "allow": 1,
+}
+
+
 def _policy_posture_for_destination(
     dest_node: GraphNode,
     context: DeploymentContext | None,
 ) -> str:
+    """Resolve destination/execution policy with deterministic strictness precedence.
+
+    When multiple patterns match (e.g. wildcard '*' and an explicit destination key),
+    the strictest posture wins: ``deny > require_mediation > allow``.
+    """
     if context is None or not context.destination_policies:
         return "unconstrained"
     dest_key = str(dest_node.metadata.get("destination_key", dest_node.label))
-    for pattern, posture in context.destination_policies.items():
-        if pattern in {dest_key, dest_node.node_id, dest_node.label, "*"}:
-            return posture
-    return "unconstrained"
+    candidates = {dest_key, dest_node.node_id, dest_node.label, "*"}
+    if dest_node.kind == NodeKind.EXECUTION_SURFACE:
+        candidates.add("execution_surface")
+    matched_postures = [
+        posture
+        for pattern, posture in sorted(context.destination_policies.items())
+        if pattern in candidates
+    ]
+    if not matched_postures:
+        return "unconstrained"
+    return max(matched_postures, key=lambda p: _POLICY_PRECEDENCE.get(p, 0))
 
 
 def analyze_potential_paths(
@@ -336,6 +355,14 @@ def analyze_potential_paths(
                 is_uncertain = any(
                     e.is_uncertain for e in (ret_edge, ret_role_edge, ex_role_edge, ex_edge)
                 )
+                exec_posture = _policy_posture_for_destination(ex_surface, deployment_context)
+                if exec_posture in {"deny", "require_mediation"}:
+                    exec_policy_status = f"mitigated_by_policy:{exec_posture}"
+                    exec_severity = Severity.LOW
+                else:
+                    exec_policy_status = "unconstrained"
+                    exec_severity = Severity.HIGH
+
                 paths.append(
                     PotentialFlowPath(
                         path_id=pid,
@@ -349,10 +376,10 @@ def analyze_potential_paths(
                         edge_ids=edge_seq,
                         participating_servers=servers,
                         trust_domains_crossed=domains,
-                        severity=Severity.HIGH,
+                        severity=exec_severity,
                         confidence=Confidence.LOW if is_uncertain else Confidence.MEDIUM,
                         epistemic_class=EpistemicClass.SUSPECTED_WEAKNESS,
-                        policy_status="unconstrained",
+                        policy_status=exec_policy_status,
                         supporting_evidence=_dedupe_evidence(
                             [
                                 *src_node.evidence,

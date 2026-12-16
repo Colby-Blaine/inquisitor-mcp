@@ -36,7 +36,7 @@ from capispect.graph.models import (
     NodeKind,
 )
 from capispect.limits import DEFAULT_LIMITS, AssessmentLimits, ResourceLimitExceededError
-from capispect.models.evidence import EvidenceBundle, ToolEvidence
+from capispect.models.evidence import EvidenceBundle, SurfaceStatus, ToolEvidence
 from capispect.models.finding import Confidence
 from capispect.normalization.normalizer import normalize_evidence
 
@@ -243,6 +243,16 @@ def build_capability_graph(
 
     for bundle in normalized:
         target_id = bundle.target_id
+        if bundle.collection_status.tools != SurfaceStatus.COLLECTED:
+            unknown_relationships.append(
+                f"Server '{target_id}' tool surface status is "
+                f"'{bundle.collection_status.tools.value}'; uncollected tools cannot be modeled."
+            )
+        if bundle.collection_status.resources == SurfaceStatus.ERROR:
+            unknown_relationships.append(
+                f"Server '{target_id}' resource surface collection failed; "
+                "resource overlaps may be incomplete."
+            )
         server_domain = (
             deployment_context.server_trust_domains.get(target_id, "unspecified")
             if deployment_context is not None

@@ -19,6 +19,7 @@ from capispect import ASSURANCE_DISCLAIMER, HISTORY_SCHEMA_VERSION, __version__
 from capispect.collectors import load_offline_snapshot
 from capispect.models.policy import AssessmentPolicy
 from capispect.models.report import AssessmentReport
+from capispect.redaction import redact_sensitive_text
 from capispect.reporting.html_reporter import _CSP_HEADER, _CSS
 from capispect.reporting.terminal import sanitize_terminal_text
 from capispect.rules import run_assessment
@@ -168,7 +169,7 @@ def render_history_terminal(history: AssessmentHistoryReport) -> str:
 
 
 def _esc(val: Any) -> str:
-    return html.escape(str(val), quote=True)
+    return html.escape(redact_sensitive_text(str(val)), quote=True)
 
 
 def _build_svg_trend_chart(points: list[HistoryPoint]) -> str:

@@ -58,6 +58,28 @@
           "title": "Rollback Check Ok",
           "type": "boolean"
         },
+        "signature_checked": {
+          "default": false,
+          "title": "Signature Checked",
+          "type": "boolean"
+        },
+        "signature_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature Ok"
+        },
+        "trusted_state_checked": {
+          "default": false,
+          "title": "Trusted State Checked",
+          "type": "boolean"
+        },
         "valid": {
           "title": "Valid",
           "type": "boolean"
@@ -83,6 +105,31 @@
       ],
       "title": "BaselineStatus",
       "type": "string"
+    },
+    "CorrelationSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate counts for an evidence correlation report.",
+      "properties": {
+        "by_relation": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Relation",
+          "type": "object"
+        },
+        "total_external_observations": {
+          "default": 0,
+          "title": "Total External Observations",
+          "type": "integer"
+        },
+        "total_native_findings": {
+          "default": 0,
+          "title": "Total Native Findings",
+          "type": "integer"
+        }
+      },
+      "title": "CorrelationSummary",
+      "type": "object"
     },
     "CoverageCheckItem": {
       "additionalProperties": false,
@@ -238,6 +285,17 @@
       },
       "title": "Expired Suppression Ids",
       "type": "array"
+    },
+    "external_evidence_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CorrelationSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "indeterminate_findings_count": {
       "default": 0,

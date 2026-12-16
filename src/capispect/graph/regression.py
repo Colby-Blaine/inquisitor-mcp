@@ -138,6 +138,35 @@ def compare_capability_graphs(
             )
         )
 
+    # Detect policy-status or severity escalations on existing unchanged path IDs
+    for pid in sorted(base_paths.keys() & curr_paths.keys()):
+        bp = base_paths[pid]
+        cp = curr_paths[pid]
+        base_sig = _severity_to_significance(bp.severity)
+        curr_sig = _severity_to_significance(cp.severity)
+        policy_weakened = (
+            bp.policy_status.startswith("mitigated_by_policy:")
+            and cp.policy_status == "unconstrained"
+        )
+        severity_increased = _SIG_RANK[curr_sig] > _SIG_RANK[base_sig]
+        if policy_weakened or severity_increased:
+            highest = _max_sig(highest, curr_sig)
+            regressions.append(
+                GraphRegressionFinding(
+                    change_type="policy_weakening_escalation",
+                    significance=curr_sig,
+                    agent_role=cp.agent_role,
+                    path_id=cp.path_id,
+                    participating_servers=cp.participating_servers,
+                    causing_nodes=[],
+                    explanation=(
+                        f"Existing composite path '{cp.title}' escalated from "
+                        f"severity={bp.severity.value} ({bp.policy_status}) to "
+                        f"severity={cp.severity.value} ({cp.policy_status})."
+                    ),
+                )
+            )
+
     for ex_id in new_exec:
         ex_node = curr_nodes[ex_id]
         if not any(ex_id in r.causing_nodes for r in regressions):
@@ -159,11 +188,11 @@ def compare_capability_graphs(
 
     if baseline.graph_fingerprint == current.graph_fingerprint:
         summary = "Capability graph is identical to baseline (0 composite regressions)."
-    elif new_paths:
+    elif regressions:
         summary = (
-            f"Detected {len(new_paths)} newly introduced composite capability path(s) "
-            f"and {len(resolved_paths)} resolved path(s) "
-            f"(highest significance: {highest.value})."
+            f"Detected {len(regressions)} composite capability regression(s) "
+            f"(new_paths={len(new_paths)}, resolved_paths={len(resolved_paths)}, "
+            f"highest significance: {highest.value})."
         )
     elif resolved_paths:
         summary = (

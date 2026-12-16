@@ -20,19 +20,27 @@ from capispect import (
     CAPABILITY_GRAPH_SCHEMA_VERSION,
     COMPARISON_SCHEMA_VERSION,
     CONFIG_AUDIT_SCHEMA_VERSION,
+    CORRELATION_REPORT_SCHEMA_VERSION,
+    COUNTERFACTUAL_PROPOSAL_SCHEMA_VERSION,
     EVIDENCE_SCHEMA_VERSION,
+    EXTERNAL_EVIDENCE_SCHEMA_VERSION,
     FLEET_ASSESSMENT_SCHEMA_VERSION,
     GATE_RESULT_SCHEMA_VERSION,
     GRAPH_DIFF_SCHEMA_VERSION,
     HISTORY_SCHEMA_VERSION,
     POLICY_RECOMMENDATION_SCHEMA_VERSION,
+    SIMULATION_RESULT_SCHEMA_VERSION,
     SOURCE_AUDIT_SCHEMA_VERSION,
     SUPPLY_CHAIN_SCHEMA_VERSION,
     SUPPRESSION_SCHEMA_VERSION,
     TARGET_MANIFEST_SCHEMA_VERSION,
+    TRUST_ROOT_SCHEMA_VERSION,
+    TRUSTED_STATE_SCHEMA_VERSION,
 )
+from capispect.baselines.signing import TrustedBaselineState, TrustRootConfig
 from capispect.behavioral import BehavioralVerificationReport
 from capispect.config_audit import ConfigAuditReport
+from capispect.external import EvidenceCorrelationReport, ExternalEvidenceBundle
 from capispect.gates import GateEvaluationResult
 from capispect.graph import CapabilityGraph, CapabilityGraphDiff
 from capispect.models.baseline import BaselineComparison, SecurityBaseline
@@ -42,6 +50,7 @@ from capispect.models.report import AssessmentReport
 from capispect.policies import PolicyRecommendationBundle, SuppressionManifest
 from capispect.reporting.history_reporter import AssessmentHistoryReport
 from capispect.rules.cross_server import FleetAssessmentReport
+from capispect.simulation import CounterfactualImpactReport, CounterfactualProposal
 from capispect.source_audit import SourceAuditReport
 from capispect.supply_chain import SupplyChainReport
 
@@ -62,6 +71,12 @@ CONTRACT_MODELS: dict[str, type[BaseModel]] = {
     GRAPH_DIFF_SCHEMA_VERSION: CapabilityGraphDiff,
     SUPPRESSION_SCHEMA_VERSION: SuppressionManifest,
     GATE_RESULT_SCHEMA_VERSION: GateEvaluationResult,
+    TRUST_ROOT_SCHEMA_VERSION: TrustRootConfig,
+    TRUSTED_STATE_SCHEMA_VERSION: TrustedBaselineState,
+    EXTERNAL_EVIDENCE_SCHEMA_VERSION: ExternalEvidenceBundle,
+    CORRELATION_REPORT_SCHEMA_VERSION: EvidenceCorrelationReport,
+    COUNTERFACTUAL_PROPOSAL_SCHEMA_VERSION: CounterfactualProposal,
+    SIMULATION_RESULT_SCHEMA_VERSION: CounterfactualImpactReport,
 }
 
 

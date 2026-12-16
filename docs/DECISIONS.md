@@ -123,3 +123,17 @@ This document records significant technical and security decisions made during t
 - **Decision:** Implement static Python source analysis strictly via stdlib `ast.parse()` rather than dynamic `importlib` introspection.
 - **Rationale:** Importing untrusted MCP server Python files executes top-level module code immediately. Pure AST inspection guarantees zero code execution while detecting annotation-vs-implementation contradictions (`IQ-301`) and dangerous sinks (`IQ-302`–`IQ-305`).
 - **Reversibility:** Foundational security invariant.
+
+---
+
+## ADR-017: Optional Ed25519 Baseline Signing & TUF-Inspired External Rollback State (`CAPISPECT-002` Phase IV)
+- **Decision:** Add domain-separated Ed25519 baseline signatures (`cryptography` library, `capispect.signature.ed25519.v1`) verified against `TrustRootConfig` plus an external `TrustedBaselineState` (`capispect.trusted_state/v1`), while preserving backward-compatible external SHA-256 digest anchoring.
+- **Rationale:** Phase I reconciliation and TUF literature confirmed that neither internal SHA-256 hashes nor a valid signature alone prevent historical rollback or equivocation without externally anchored latest-sequence state.
+
+## ADR-018: Epistemically Isolated External Evidence Ingestion & Correlation (`CAPISPECT-002` Phase V)
+- **Decision:** Introduce `capispect.external_evidence/v1` and `capispect.correlation/v1` supporting SARIF 2.1.0 plus MCPRadar, Cisco MCP Scanner, and MCP Aegis JSON adapters, strictly capping imported findings at `suspected_weakness`/`informational`/`indeterminate` (`verification_status=needs_review`) and barring imported data from modifying policies, approvals, or suppressions.
+- **Rationale:** Enables Capispect to complement stronger SAST, endpoint, and functional QA tools without sacrificing deterministic offline trust boundaries or inflating unverified observations into confirmed violations.
+
+## ADR-019: Isolated Counterfactual Simulation Reusing Production Graph Engine (`CAPISPECT-002` Phase VI)
+- **Decision:** Implement `capispect simulate` (`src/capispect/simulation/`) by applying declarative `CounterfactualProposal` operations to deep-copied baseline bundles and `DeploymentContext`, then invoking production `build_capability_graph()` and `compare_capability_graphs()`.
+- **Rationale:** Guarantees semantic parity between live graph diffing and pre-merge counterfactual simulation while preventing mutation of observed state and avoiding maintenance drift of a parallel graph engine.

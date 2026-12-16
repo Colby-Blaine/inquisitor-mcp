@@ -9,9 +9,9 @@ from __future__ import annotations
 import re
 
 _REDACTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("AWS_KEY", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("GITHUB_TOKEN", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
-    ("API_KEY", re.compile(r"\bsk-[A-Za-z0-9_\-]{16,}\b")),
+    ("AWS_KEY", re.compile(r"(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])")),
+    ("GITHUB_TOKEN", re.compile(r"(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}(?![A-Za-z0-9])")),
+    ("API_KEY", re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_\-]{16,}(?![A-Za-z0-9])")),
     (
         "PEM_KEY",
         re.compile(

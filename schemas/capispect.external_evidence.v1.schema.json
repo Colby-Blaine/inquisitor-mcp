@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "EpistemicClass": {
+      "description": "Explicit separation of directly observed violations from inferred risks and gaps.",
+      "enum": [
+        "confirmed_violation",
+        "suspected_weakness",
+        "informational",
+        "indeterminate"
+      ],
+      "title": "EpistemicClass",
+      "type": "string"
+    },
+    "ExternalObservation": {
+      "additionalProperties": false,
+      "description": "Single normalized external observation preserving full source provenance.\n\nEpistemic invariant: imported observations are NEVER automatically promoted\nto ``confirmed_violation``; they remain externally reported observations\n(``suspected_weakness``, ``informational``, or ``indeterminate``) with\n``verification_status = unverified`` until independently confirmed.",
+      "properties": {
+        "assessed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assessed At"
+        },
+        "assessment_scope": {
+          "title": "Assessment Scope",
+          "type": "string"
+        },
+        "component_name": {
+          "title": "Component Name",
+          "type": "string"
+        },
+        "component_type": {
+          "default": "tool",
+          "title": "Component Type",
+          "type": "string"
+        },
+        "epistemic_class": {
+          "$ref": "#/$defs/EpistemicClass",
+          "default": "suspected_weakness"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "normalization_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Normalization Notes",
+          "type": "array"
+        },
+        "normalized_severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "original_classification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Classification"
+        },
+        "original_finding_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Finding Id"
+        },
+        "original_rule_id": {
+          "title": "Original Rule Id",
+          "type": "string"
+        },
+        "original_severity": {
+          "title": "Original Severity",
+          "type": "string"
+        },
+        "source_format": {
+          "$ref": "#/$defs/ExternalSourceFormat"
+        },
+        "source_tool": {
+          "title": "Source Tool",
+          "type": "string"
+        },
+        "source_tool_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Tool Version"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus",
+          "default": "needs_review"
+        }
+      },
+      "required": [
+        "observation_id",
+        "source_tool",
+        "source_format",
+        "original_rule_id",
+        "original_severity",
+        "normalized_severity",
+        "assessment_scope",
+        "target_id",
+        "component_name",
+        "title",
+        "message"
+      ],
+      "title": "ExternalObservation",
+      "type": "object"
+    },
+    "ExternalSourceFormat": {
+      "description": "Supported external scanner or testing output formats.",
+      "enum": [
+        "sarif_2_1_0",
+        "mcpradar_json",
+        "cisco_mcp_scanner_json",
+        "mcp_aegis_json"
+      ],
+      "title": "ExternalSourceFormat",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "VerificationStatus": {
+      "description": "Whether a finding is directly verified from evidence or requires further analysis.",
+      "enum": [
+        "verified",
+        "needs_review",
+        "indeterminate"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.external_evidence.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned container for ingested external scanner or test observations.",
+  "properties": {
+    "assessment_scope": {
+      "title": "Assessment Scope",
+      "type": "string"
+    },
+    "assurance_disclaimer": {
+      "default": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "capispect_version": {
+      "default": "0.6.0rc1",
+      "title": "Capispect Version",
+      "type": "string"
+    },
+    "coverage_limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Coverage Limitations",
+      "type": "array"
+    },
+    "duplicate_count": {
+      "default": 0,
+      "title": "Duplicate Count",
+      "type": "integer"
+    },
+    "ingested_at": {
+      "title": "Ingested At",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/ExternalObservation"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "capispect.external_evidence/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_content_sha256": {
+      "title": "Source Content Sha256",
+      "type": "string"
+    },
+    "source_format": {
+      "$ref": "#/$defs/ExternalSourceFormat"
+    },
+    "source_tool": {
+      "title": "Source Tool",
+      "type": "string"
+    },
+    "source_tool_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Tool Version"
+    },
+    "unsupported_fields_ignored": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unsupported Fields Ignored",
+      "type": "array"
+    }
+  },
+  "required": [
+    "ingested_at",
+    "source_tool",
+    "source_format",
+    "source_content_sha256",
+    "assessment_scope"
+  ],
+  "title": "ExternalEvidenceBundle",
+  "type": "object"
+}

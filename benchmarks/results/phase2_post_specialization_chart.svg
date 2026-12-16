@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="290" viewBox="0 0 760 290">
+<rect width="760" height="290" fill="#0f172a" rx="8"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">Capispect CAPISPECT-002 Calibration (W5 / W6 / W7) — Precision, Recall &amp; F1</text>
+<text x="24" y="54" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11">Run: post-specialization | Git: 5d8cdbf401 | Date: 2026-12-16 | Competitor exec: DEFERRED (no host container runtime)</text>
+<text x="24" y="99" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">W5: Regression (n=12, TP=9, FP=0, FN=1, TN=2)</text>
+<text x="24" y="121" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Precision</text>
+<rect x="80" y="111" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="80" y="111" width="160" height="12" fill="#38bdf8" rx="3"/>
+<text x="246" y="121" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="264" y="121" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Recall</text>
+<rect x="320" y="111" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="320" y="111" width="144" height="12" fill="#34d399" rx="3"/>
+<text x="486" y="121" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">0.900</text>
+<text x="504" y="121" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">F1</text>
+<rect x="560" y="111" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="560" y="111" width="151" height="12" fill="#a78bfa" rx="3"/>
+<text x="726" y="121" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">0.947</text>
+<text x="24" y="165" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">W6: Capability Graph (n=12, TP=5, FP=0, FN=0, TN=5)</text>
+<text x="24" y="187" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Precision</text>
+<rect x="80" y="177" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="80" y="177" width="160" height="12" fill="#38bdf8" rx="3"/>
+<text x="246" y="187" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="264" y="187" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Recall</text>
+<rect x="320" y="177" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="320" y="177" width="160" height="12" fill="#34d399" rx="3"/>
+<text x="486" y="187" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="504" y="187" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">F1</text>
+<rect x="560" y="177" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="560" y="177" width="160" height="12" fill="#a78bfa" rx="3"/>
+<text x="726" y="187" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="24" y="231" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">W7: Self-Protection (n=12, TP=10, FP=0, FN=0, TN=2)</text>
+<text x="24" y="253" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Precision</text>
+<rect x="80" y="243" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="80" y="243" width="160" height="12" fill="#38bdf8" rx="3"/>
+<text x="246" y="253" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="264" y="253" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Recall</text>
+<rect x="320" y="243" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="320" y="243" width="160" height="12" fill="#34d399" rx="3"/>
+<text x="486" y="253" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+<text x="504" y="253" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">F1</text>
+<rect x="560" y="243" width="160" height="12" fill="#1e293b" rx="3"/>
+<rect x="560" y="243" width="160" height="12" fill="#a78bfa" rx="3"/>
+<text x="726" y="253" fill="#f8fafc" font-family="Consolas, monospace" font-size="11">1.000</text>
+</svg>

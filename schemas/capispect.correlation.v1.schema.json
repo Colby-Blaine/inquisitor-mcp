@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "CorrelatedEvidenceGroup": {
+      "additionalProperties": false,
+      "description": "Single correlated evidence group preserving original findings separately.",
+      "properties": {
+        "agent_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Agent Roles",
+          "type": "array"
+        },
+        "component_name": {
+          "title": "Component Name",
+          "type": "string"
+        },
+        "external_observation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "External Observation Ids",
+          "type": "array"
+        },
+        "graph_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Graph Node Ids",
+          "type": "array"
+        },
+        "group_id": {
+          "title": "Group Id",
+          "type": "string"
+        },
+        "native_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Native Finding Ids",
+          "type": "array"
+        },
+        "preserved_external_severities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preserved External Severities",
+          "type": "array"
+        },
+        "preserved_native_severities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preserved Native Severities",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/CorrelationRelation"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "trust_domain": {
+          "default": "unspecified",
+          "title": "Trust Domain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "relation",
+        "target_id",
+        "component_name",
+        "rationale"
+      ],
+      "title": "CorrelatedEvidenceGroup",
+      "type": "object"
+    },
+    "CorrelationRelation": {
+      "description": "Explicit epistemic relation between native and external evidence.",
+      "enum": [
+        "corroborating",
+        "contradictory",
+        "duplicate",
+        "independent",
+        "unresolved_identity",
+        "insufficient_evidence"
+      ],
+      "title": "CorrelationRelation",
+      "type": "string"
+    },
+    "CorrelationSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate counts for an evidence correlation report.",
+      "properties": {
+        "by_relation": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Relation",
+          "type": "object"
+        },
+        "total_external_observations": {
+          "default": 0,
+          "title": "Total External Observations",
+          "type": "integer"
+        },
+        "total_native_findings": {
+          "default": 0,
+          "title": "Total Native Findings",
+          "type": "integer"
+        }
+      },
+      "title": "CorrelationSummary",
+      "type": "object"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.correlation.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned multi-scanner evidence correlation artifact.",
+  "properties": {
+    "assurance_disclaimer": {
+      "default": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "capispect_version": {
+      "default": "0.6.0rc1",
+      "title": "Capispect Version",
+      "type": "string"
+    },
+    "external_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "External Sources",
+      "type": "array"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/CorrelatedEvidenceGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "native_target_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Native Target Ids",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "capispect.correlation/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/CorrelationSummary"
+    }
+  },
+  "required": [
+    "generated_at"
+  ],
+  "title": "EvidenceCorrelationReport",
+  "type": "object"
+}

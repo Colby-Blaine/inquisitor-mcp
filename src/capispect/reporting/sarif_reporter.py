@@ -223,13 +223,21 @@ def render_assessment_sarif(report: AssessmentReport) -> str:
 
 def render_comparison_sarif(comparison: BaselineComparison) -> str:
     """Render a BaselineComparison as SARIF 2.1.0 JSON for CI regression gating."""
-    artifact_uri = f"{comparison.current_target_id}.json"
+    artifact_uri = _sanitize_sarif_artifact_uri(f"{comparison.current_target_id}.json")
     rule_descriptors: list[dict[str, Any]] = []
     seen_rules: set[str] = set()
     results: list[dict[str, Any]] = []
 
     for change in comparison.changes:
-        rule_id = f"IQ-REG-{change.category.value.upper()}"
+        rule_id = f"CS-REG-{change.category.value.upper()}"
+        safe_rationale = redact_sensitive_text(change.security_rationale)
+        safe_summary = redact_sensitive_text(change.summary)
+        safe_component = redact_sensitive_text(change.component_name)
+        safe_indet = (
+            redact_sensitive_text(change.indeterminate_details)
+            if change.indeterminate_details
+            else None
+        )
         if rule_id not in seen_rules:
             seen_rules.add(rule_id)
             rule_descriptors.append(
@@ -239,14 +247,14 @@ def render_comparison_sarif(comparison: BaselineComparison) -> str:
                     "shortDescription": {
                         "text": f"Baseline regression change: {change.category.value}"
                     },
-                    "fullDescription": {"text": change.security_rationale},
+                    "fullDescription": {"text": safe_rationale},
                     "properties": {"tags": ["security", "mcp", "regression"]},
                 }
             )
 
-        msg = f"{change.summary} Rationale: {change.security_rationale}"
-        if change.indeterminate_details:
-            msg += f" Indeterminate: {change.indeterminate_details}"
+        msg = f"{safe_summary} Rationale: {safe_rationale}"
+        if safe_indet:
+            msg += f" Indeterminate: {safe_indet}"
 
         results.append(
             {
@@ -260,9 +268,9 @@ def render_comparison_sarif(comparison: BaselineComparison) -> str:
                         },
                         "logicalLocations": [
                             {
-                                "name": change.component_name,
+                                "name": safe_component,
                                 "fullyQualifiedName": (
-                                    f"{change.component_type}:{change.component_name}"
+                                    f"{change.component_type}:{safe_component}"
                                 ),
                                 "kind": change.component_type,
                             }
@@ -270,14 +278,14 @@ def render_comparison_sarif(comparison: BaselineComparison) -> str:
                     }
                 ],
                 "partialFingerprints": {
-                    "inquisitorChangeId/v1": change.change_id,
+                    "capispectChangeId/v1": change.change_id,
                 },
                 "properties": {
                     "change_id": change.change_id,
                     "category": change.category.value,
                     "significance": change.significance.value,
                     "security-severity": _severity_to_security_score(change.significance),
-                    "indeterminate_details": change.indeterminate_details,
+                    "indeterminate_details": safe_indet,
                 },
             }
         )
