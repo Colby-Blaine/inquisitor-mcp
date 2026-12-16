@@ -89,6 +89,7 @@ def export_all_schemas(output_dir: Path) -> list[Path]:
         target.write_text(
             json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
             encoding="utf-8",
+            newline="\n",
         )
         written.append(target)
     return written
