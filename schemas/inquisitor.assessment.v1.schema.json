@@ -1145,7 +1145,7 @@
       "type": "string"
     },
     "inquisitor_version": {
-      "default": "0.5.0rc2",
+      "default": "0.5.0rc3",
       "title": "Inquisitor Version",
       "type": "string"
     },

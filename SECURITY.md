@@ -8,7 +8,8 @@ INQUISITOR is itself a security-sensitive application that parses untrusted MCP 
 
 | Version | Status | Security Fixes |
 |---|---|---|
-| `0.5.0rc2` | Experimental Release Candidate (Pre-1.0) | Active development |
+| `0.5.0rc3` | Experimental Release Candidate (Pre-1.0) | Active development |
+| `0.5.0rc2` | Historical Release Candidate | Superseded |
 | `0.5.0rc1` | Historical Release Candidate | Superseded |
 | `< 0.5.0rc1` | Research baselines | Superseded |
 

@@ -2,6 +2,12 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0rc3] — 2026-12-15 (Cross-Platform Hosted CI & Public Pre-Release, Tag `v0.5.0rc3`)
+
+### Fixed
+- **Cross-Platform Determinism (Windows/Linux CI):** Added `.gitattributes` (`eol=lf`), LF-normalized frozen holdout corpus SHA-256 verification (`tests/unit/test_phase7_calibration.py`, `benchmarks/run_phase7_calibration.py`), and explicit `newline="\n"` in `src/inquisitor/schemas/exporter.py` so exported JSON Schemas match byte-for-byte across Windows and Linux.
+- **Repository Governance:** Added `.github/CODEOWNERS` covering workflows, `SECURITY.md`, `schemas/`, and `fixtures/configurations/`.
+
 ## [0.5.0rc2] — 2026-12-15 (INQUISITOR-003 Consecration — Experimental Release Candidate, Tag `v0.5.0rc2`)
 
 ### Changed & Fixed (Under Feature Freeze)

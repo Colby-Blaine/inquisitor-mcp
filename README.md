@@ -1,4 +1,4 @@
-# INQUISITOR (`v0.5.0rc2`)
+# INQUISITOR (`v0.5.0rc3`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
@@ -8,7 +8,7 @@
 
 INQUISITOR is an open-source, deterministic, zero-LLM security assessment framework for **Model Context Protocol (MCP)** servers and multi-server agent fleets. It inventories exposed MCP capabilities, evaluates metadata, client configurations, static source code, and dependencies against 30 auditable rules, models role- and policy-aware composite capability graphs, enforces baseline authenticity and coverage-aware security gates, and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and Draft 2020-12 JSON Schema artifacts.
 
-> **Experimental Release Notice:** INQUISITOR `v0.5.0rc2` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
+> **Experimental Release Notice:** INQUISITOR `v0.5.0rc3` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
 
 ---
 
@@ -31,7 +31,7 @@ MCP servers expose local filesystems, internal APIs, databases, and external mes
 
 ---
 
-## Operational Support Matrix (`v0.5.0rc2`)
+## Operational Support Matrix (`v0.5.0rc3`)
 
 | Operational Mode | Release Status | Notes |
 |---|---|---|
