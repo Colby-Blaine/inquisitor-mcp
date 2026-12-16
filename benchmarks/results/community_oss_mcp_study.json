@@ -1,0 +1,1356 @@
+{
+  "community_servers_assessed": 11,
+  "container_runtime": "podman.EXE version 5.8.10",
+  "deployments": [
+    {
+      "deployment_id": "C1_personal_knowledge_web",
+      "description": "Personal notes + spreadsheets + web search/fetch: mcp-obsidian-ts + excel-mcp-server + duckduckgo-mcp-server.",
+      "graph": {
+        "edges": 137,
+        "nodes": 77,
+        "sample_paths": [
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:search_notes data source -> fetch_content -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:list_directory data source -> search -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:search_notes data source -> search -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:get_vault_stats data source -> fetch_content -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:read_note data source -> search -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': duckduckgo-mcp-server:expand_link data source -> fetch_content -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:list_directory data source -> fetch_content -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': duckduckgo-mcp-server:expand_link data source -> search -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': mcp-obsidian-ts:read_note data source -> fetch_content -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'knowledge_agent': duckduckgo-mcp-server:fetch_content data source -> search -> external_egress"
+          }
+        ],
+        "total_paths": 11,
+        "unconstrained_high_or_critical": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 7.46,
+      "servers": [
+        "mcp-obsidian-ts",
+        "excel-mcp-server",
+        "duckduckgo-mcp-server"
+      ],
+      "stateless_fleet_findings": 4,
+      "stateless_fleet_rules": {
+        "CS-101": 1,
+        "CS-102": 1,
+        "CS-103": 2
+      },
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 11,
+        "latency_ms": 146.77,
+        "pareto_plans": [
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 1.0,
+            "friction": 1.0,
+            "rank": 1,
+            "summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 3.0,
+            "friction": 0.5,
+            "rank": 2,
+            "summary": "cost=3.00 | friction=0.50 | changes=1 | actions=policy_deny | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "revoke_tool_access",
+              "revoke_tool_access"
+            ],
+            "cost": 8.0,
+            "friction": 1.5,
+            "rank": 3,
+            "summary": "cost=8.00 | friction=1.50 | changes=2 | actions=revoke_tool_access",
+            "verified": true
+          },
+          {
+            "changes": [
+              "revoke_tool_access",
+              "revoke_tool_access",
+              "split_role"
+            ],
+            "cost": 10.0,
+            "friction": 1.75,
+            "rank": 4,
+            "summary": "cost=10.00 | friction=1.75 | changes=3 | actions=revoke_tool_access,split_role | role_splits=1",
+            "verified": true
+          }
+        ],
+        "plans_returned": 4,
+        "prohibited_paths": 11,
+        "status": "optimal_plans_found",
+        "top_plan_cost": 1.0,
+        "top_plan_summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal"
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 169.84,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    },
+    {
+      "deployment_id": "C2_spreadsheets_plus_web",
+      "description": "Local Excel spreadsheets + web search/fetch: excel-mcp-server + duckduckgo-websearch.",
+      "graph": {
+        "edges": 99,
+        "nodes": 54,
+        "sample_paths": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 4.27,
+      "servers": [
+        "excel-mcp-server",
+        "duckduckgo-websearch"
+      ],
+      "stateless_fleet_findings": 0,
+      "stateless_fleet_rules": {},
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 0,
+        "latency_ms": 5.95,
+        "pareto_plans": [],
+        "plans_returned": 0,
+        "prohibited_paths": 0,
+        "status": "already_clean",
+        "top_plan_cost": null,
+        "top_plan_summary": null
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 5.81,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    },
+    {
+      "deployment_id": "C3_notes_plus_shell",
+      "description": "Obsidian vault (Python) + shell command execution: mcp-obsidian-py + mcp-shell-server.",
+      "graph": {
+        "edges": 37,
+        "nodes": 24,
+        "sample_paths": [
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'ops_assistant': mcp-obsidian-py:obsidian_simple_search data source + shell_execute"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'ops_assistant': mcp-obsidian-py:obsidian_get_recent_changes data source + shell_execute"
+          }
+        ],
+        "total_paths": 2,
+        "unconstrained_high_or_critical": 2,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.33,
+      "servers": [
+        "mcp-obsidian-py",
+        "mcp-shell-server"
+      ],
+      "stateless_fleet_findings": 0,
+      "stateless_fleet_rules": {},
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 7,
+        "latency_ms": 23.34,
+        "pareto_plans": [
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 1.0,
+            "friction": 1.0,
+            "rank": 1,
+            "summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "split_role"
+            ],
+            "cost": 2.0,
+            "friction": 0.25,
+            "rank": 2,
+            "summary": "cost=2.00 | friction=0.25 | changes=1 | actions=split_role | role_splits=1 | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "split_role"
+            ],
+            "cost": 2.0,
+            "friction": 0.25,
+            "rank": 3,
+            "summary": "cost=2.00 | friction=0.25 | changes=1 | actions=split_role | role_splits=1 | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 3.0,
+            "friction": 0.5,
+            "rank": 4,
+            "summary": "cost=3.00 | friction=0.50 | changes=1 | actions=policy_deny",
+            "verified": true
+          },
+          {
+            "changes": [
+              "revoke_tool_access"
+            ],
+            "cost": 4.0,
+            "friction": 0.75,
+            "rank": 5,
+            "summary": "cost=4.00 | friction=0.75 | changes=1 | actions=revoke_tool_access",
+            "verified": true
+          }
+        ],
+        "plans_returned": 5,
+        "prohibited_paths": 2,
+        "status": "optimal_plans_found",
+        "top_plan_cost": 1.0,
+        "top_plan_summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal"
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 32.68,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    },
+    {
+      "deployment_id": "C4_desktop_power_user",
+      "description": "Desktop Commander + Excel + DuckDuckGo web search/fetch in one power-user role.",
+      "graph": {
+        "edges": 187,
+        "nodes": 114,
+        "sample_paths": [
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:start_search data source + list_processes"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:edit_block data source + list_processes"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:read_multiple_files data source + give_feedback_to_desktop_commander"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:read_process_output data source + move_file"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:get_config data source + write_pdf"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:get_config data source + start_process"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:start_search data source + interact_with_process"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:start_search data source + read_process_output"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:get_config data source + read_multiple_files"
+          },
+          {
+            "flow_type": "credential_to_execution_surface",
+            "severity": "high",
+            "title": "Potential sensitive-data + execution combination for role 'power_user': desktop-commander:read_process_output data source + kill_process"
+          }
+        ],
+        "total_paths": 182,
+        "unconstrained_high_or_critical": 168,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 11.33,
+      "servers": [
+        "desktop-commander",
+        "excel-mcp-server",
+        "duckduckgo-websearch"
+      ],
+      "stateless_fleet_findings": 8,
+      "stateless_fleet_rules": {
+        "CS-102": 6,
+        "CS-103": 2
+      },
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 32,
+        "latency_ms": 247.71,
+        "pareto_plans": [
+          {
+            "changes": [
+              "change_destination_policy",
+              "change_destination_policy"
+            ],
+            "cost": 2.0,
+            "friction": 2.0,
+            "rank": 1,
+            "summary": "cost=2.00 | friction=2.00 | changes=2 | actions=policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy",
+              "change_destination_policy"
+            ],
+            "cost": 4.0,
+            "friction": 1.5,
+            "rank": 2,
+            "summary": "cost=4.00 | friction=1.50 | changes=2 | actions=policy_deny,policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy",
+              "change_destination_policy"
+            ],
+            "cost": 4.0,
+            "friction": 1.5,
+            "rank": 3,
+            "summary": "cost=4.00 | friction=1.50 | changes=2 | actions=policy_deny,policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy",
+              "change_destination_policy"
+            ],
+            "cost": 6.0,
+            "friction": 1.0,
+            "rank": 4,
+            "summary": "cost=6.00 | friction=1.00 | changes=2 | actions=policy_deny | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy",
+              "revoke_tool_access",
+              "split_role"
+            ],
+            "cost": 7.0,
+            "friction": 2.0,
+            "rank": 5,
+            "summary": "cost=7.00 | friction=2.00 | changes=3 | actions=policy_require_mediation,revoke_tool_access,split_role | role_splits=1",
+            "verified": true
+          }
+        ],
+        "plans_returned": 5,
+        "prohibited_paths": 182,
+        "status": "optimal_plans_found",
+        "top_plan_cost": 2.0,
+        "top_plan_summary": "cost=2.00 | friction=2.00 | changes=2 | actions=policy_require_mediation | pareto_optimal"
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 337.0,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    },
+    {
+      "deployment_id": "C5_community_clean_research",
+      "description": "Real community clean negative control (37 tools): wikipedia-mcp + arxiv-mcp-server + mcp-pypi.",
+      "graph": {
+        "edges": 91,
+        "nodes": 49,
+        "sample_paths": [
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'research_agent': mcp-pypi:scan_installed_packages data source -> get_package_versions -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'research_agent': mcp-pypi:scan_installed_packages data source -> wikipedia_get_summary -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'research_agent': mcp-pypi:scan_installed_packages data source -> wikipedia_get_article -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'research_agent': mcp-pypi:scan_installed_packages data source -> get_summary -> external_egress"
+          },
+          {
+            "flow_type": "sensitive_source_to_external_egress",
+            "severity": "medium",
+            "title": "Potential sensitive-to-external path for role 'research_agent': mcp-pypi:scan_installed_packages data source -> get_article -> external_egress"
+          }
+        ],
+        "total_paths": 5,
+        "unconstrained_high_or_critical": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 3.98,
+      "servers": [
+        "wikipedia-mcp",
+        "arxiv-mcp-server",
+        "mcp-pypi"
+      ],
+      "stateless_fleet_findings": 0,
+      "stateless_fleet_rules": {},
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 10,
+        "latency_ms": 93.34,
+        "pareto_plans": [
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 1.0,
+            "friction": 1.0,
+            "rank": 1,
+            "summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "change_destination_policy"
+            ],
+            "cost": 3.0,
+            "friction": 0.5,
+            "rank": 2,
+            "summary": "cost=3.00 | friction=0.50 | changes=1 | actions=policy_deny | pareto_optimal",
+            "verified": true
+          },
+          {
+            "changes": [
+              "revoke_tool_access"
+            ],
+            "cost": 4.0,
+            "friction": 0.75,
+            "rank": 3,
+            "summary": "cost=4.00 | friction=0.75 | changes=1 | actions=revoke_tool_access",
+            "verified": true
+          },
+          {
+            "changes": [
+              "revoke_tool_access",
+              "split_role"
+            ],
+            "cost": 6.0,
+            "friction": 1.0,
+            "rank": 4,
+            "summary": "cost=6.00 | friction=1.00 | changes=2 | actions=revoke_tool_access,split_role | role_splits=1",
+            "verified": true
+          }
+        ],
+        "plans_returned": 4,
+        "prohibited_paths": 5,
+        "status": "optimal_plans_found",
+        "top_plan_cost": 1.0,
+        "top_plan_summary": "cost=1.00 | friction=1.00 | changes=1 | actions=policy_require_mediation | pareto_optimal"
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 107.66,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    },
+    {
+      "deployment_id": "C6_commands_plus_obsidian",
+      "description": "Obsidian vault (TS) + local command runner: mcp-obsidian-ts + mcp-server-commands.",
+      "graph": {
+        "edges": 36,
+        "nodes": 24,
+        "sample_paths": [],
+        "total_paths": 0,
+        "unconstrained_high_or_critical": 0,
+        "unknown_relationships": 0
+      },
+      "graph_ms": 1.03,
+      "servers": [
+        "mcp-obsidian-ts",
+        "mcp-server-commands"
+      ],
+      "stateless_fleet_findings": 0,
+      "stateless_fleet_rules": {},
+      "synthesis_tier1": {
+        "all_closed_loop_verified": true,
+        "candidates_evaluated": 0,
+        "latency_ms": 1.54,
+        "pareto_plans": [],
+        "plans_returned": 0,
+        "prohibited_paths": 0,
+        "status": "already_clean",
+        "top_plan_cost": null,
+        "top_plan_summary": null
+      },
+      "synthesis_tier2_z3_parity": {
+        "latency_ms": 1.2,
+        "status_match": true,
+        "top_cost_match": true
+      }
+    }
+  ],
+  "executed_at": "2026-12-16T10:13:52.299027+00:00",
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "isolation_enforced": true,
+  "peer_comparisons": {
+    "mcp-lattice": {
+      "C1_personal_knowledge_web": {
+        "flagged": true,
+        "l3_findings": 197,
+        "latency_ms": 718.17,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "cross-tool-prompt-injection",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 212
+      },
+      "C2_spreadsheets_plus_web": {
+        "flagged": true,
+        "l3_findings": 149,
+        "latency_ms": 657.99,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "cross-tool-prompt-injection",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 160
+      },
+      "C3_notes_plus_shell": {
+        "flagged": true,
+        "l3_findings": 49,
+        "latency_ms": 140.1,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "cross-tool-prompt-injection",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 56
+      },
+      "C4_desktop_power_user": {
+        "flagged": true,
+        "l3_findings": 233,
+        "latency_ms": 1052.17,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "cross-tool-prompt-injection",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 256
+      },
+      "C5_community_clean_research": {
+        "flagged": true,
+        "l3_findings": 50,
+        "latency_ms": 237.05,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 50
+      },
+      "C6_commands_plus_obsidian": {
+        "flagged": true,
+        "l3_findings": 45,
+        "latency_ms": 129.41,
+        "sample_ids": [
+          "capability-graph-analysis",
+          "filesystem-network-exfiltration-chain",
+          "mcp-capability-credential-access-chain",
+          "mcp-capability-privilege-escalation"
+        ],
+        "total_findings": 50
+      }
+    },
+    "mcpradar": {
+      "C1_personal_knowledge_web": {
+        "findings": 4,
+        "flagged": true,
+        "graph_edges": 0,
+        "latency_ms": 9.78,
+        "rules": [
+          "C001",
+          "C002",
+          "C003",
+          "C005"
+        ]
+      },
+      "C2_spreadsheets_plus_web": {
+        "findings": 1,
+        "flagged": true,
+        "graph_edges": 0,
+        "latency_ms": 1.98,
+        "rules": [
+          "C005"
+        ]
+      },
+      "C3_notes_plus_shell": {
+        "findings": 0,
+        "flagged": false,
+        "graph_edges": 0,
+        "latency_ms": 0.75,
+        "rules": []
+      },
+      "C4_desktop_power_user": {
+        "findings": 3,
+        "flagged": true,
+        "graph_edges": 0,
+        "latency_ms": 16.65,
+        "rules": [
+          "C003",
+          "C004",
+          "C005"
+        ]
+      },
+      "C5_community_clean_research": {
+        "findings": 1,
+        "flagged": true,
+        "graph_edges": 0,
+        "latency_ms": 6.5,
+        "rules": [
+          "C003"
+        ]
+      },
+      "C6_commands_plus_obsidian": {
+        "findings": 0,
+        "flagged": false,
+        "graph_edges": 0,
+        "latency_ms": 0.36,
+        "rules": []
+      }
+    },
+    "mcpscc": {
+      "C1_personal_knowledge_web": {
+        "exposure_paths": 0,
+        "flagged": false,
+        "latency_ms": 4.74,
+        "nodes": 3
+      },
+      "C2_spreadsheets_plus_web": {
+        "exposure_paths": 0,
+        "flagged": false,
+        "latency_ms": 0.12,
+        "nodes": 2
+      },
+      "C3_notes_plus_shell": {
+        "exposure_paths": 0,
+        "flagged": false,
+        "latency_ms": 0.09,
+        "nodes": 2
+      },
+      "C4_desktop_power_user": {
+        "exposure_paths": 1,
+        "flagged": true,
+        "latency_ms": 0.11,
+        "nodes": 3
+      },
+      "C5_community_clean_research": {
+        "exposure_paths": 0,
+        "flagged": false,
+        "latency_ms": 0.1,
+        "nodes": 3
+      },
+      "C6_commands_plus_obsidian": {
+        "exposure_paths": 0,
+        "flagged": false,
+        "latency_ms": 0.1,
+        "nodes": 2
+      }
+    },
+    "mcts": {
+      "C1_personal_knowledge_web": {
+        "analyzer_findings": 85,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 63,
+        "graph_nodes": 80,
+        "latency_ms": 213.17,
+        "matched_chains": 0
+      },
+      "C2_spreadsheets_plus_web": {
+        "analyzer_findings": 65,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 49,
+        "graph_nodes": 66,
+        "latency_ms": 153.47,
+        "matched_chains": 0
+      },
+      "C3_notes_plus_shell": {
+        "analyzer_findings": 16,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 17,
+        "graph_nodes": 34,
+        "latency_ms": 66.61,
+        "matched_chains": 0
+      },
+      "C4_desktop_power_user": {
+        "analyzer_findings": 135,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 76,
+        "graph_nodes": 93,
+        "latency_ms": 613.46,
+        "matched_chains": 0
+      },
+      "C5_community_clean_research": {
+        "analyzer_findings": 14,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 42,
+        "graph_nodes": 59,
+        "latency_ms": 98.77,
+        "matched_chains": 0
+      },
+      "C6_commands_plus_obsidian": {
+        "analyzer_findings": 15,
+        "chain_ids": [],
+        "flagged": false,
+        "graph_edges": 16,
+        "graph_nodes": 33,
+        "latency_ms": 54.49,
+        "matched_chains": 0
+      }
+    }
+  },
+  "schema_version": "capispect.community_oss_mcp_study/v1",
+  "servers": [
+    {
+      "assessment_ms": 5.99,
+      "canonical_fingerprint": "7530e44b17e1b2d0e58d04f792b297216844675a180635bbbc6c93fe23d3bf54",
+      "cs003_hits": [],
+      "discovery_ms": 1739.35,
+      "domain": "web_search_fetch",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 5
+      },
+      "findings_by_severity": {
+        "low": 3,
+        "medium": 2
+      },
+      "findings_total": 5,
+      "high_or_critical_findings": [],
+      "id": "duckduckgo-mcp-server",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "expand_link",
+          "fetch_content",
+          "search"
+        ],
+        "tools": 3
+      },
+      "language": "Python",
+      "package": "duckduckgo-mcp-server==0.7.0",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "ddg-search",
+        "version": ""
+      }
+    },
+    {
+      "assessment_ms": 103.15,
+      "canonical_fingerprint": "f1b6954dfa2cb639446f2d96e89d09a9ac03230f75bcb5a9cbebdaa41dea075d",
+      "cs003_hits": [],
+      "discovery_ms": 1838.27,
+      "domain": "local_spreadsheets",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 99
+      },
+      "findings_by_severity": {
+        "low": 46,
+        "medium": 53
+      },
+      "findings_total": 99,
+      "high_or_critical_findings": [],
+      "id": "excel-mcp-server",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "add_conditional_format",
+          "add_data_validation",
+          "add_slicer",
+          "add_sparklines",
+          "clear_range",
+          "copy_range",
+          "copy_sheet",
+          "create_chart",
+          "create_pivot_table",
+          "create_sheet",
+          "create_workbook",
+          "delete_chart",
+          "delete_defined_name",
+          "delete_image",
+          "delete_note",
+          "delete_pivot_table",
+          "delete_rows_or_columns",
+          "delete_sheet",
+          "delete_slicer",
+          "delete_sparklines",
+          "describe_sheet",
+          "describe_workbook",
+          "export_csv",
+          "export_workbook",
+          "find_cells",
+          "format_range",
+          "goal_seek",
+          "import_csv",
+          "import_workbook",
+          "insert_image",
+          "insert_rows_or_columns",
+          "list_workbooks",
+          "merge_cells",
+          "read_range",
+          "read_vba",
+          "rename_sheet",
+          "replace_cells",
+          "set_defined_name",
+          "set_note",
+          "set_sheet_layout",
+          "set_table",
+          "set_workbook_settings",
+          "sort_range",
+          "trace_formula",
+          "transform_range",
+          "write_range"
+        ],
+        "tools": 46
+      },
+      "language": "Python",
+      "package": "excel-mcp-server==2.5.4",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "excel-mcp-server",
+        "version": "2.5.4"
+      }
+    },
+    {
+      "assessment_ms": 8.8,
+      "canonical_fingerprint": "3ea7b8ce892efe1af9e18fa980bf563ca7fdaa65bc7daa87feed614835aeba84",
+      "cs003_hits": [],
+      "discovery_ms": 1399.6,
+      "domain": "personal_notes_vault",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 17,
+        "CS-004": 4,
+        "CS-005": 1,
+        "CS-009": 1
+      },
+      "findings_by_severity": {
+        "low": 18,
+        "medium": 5
+      },
+      "findings_total": 23,
+      "high_or_critical_findings": [],
+      "id": "mcp-obsidian-py",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "obsidian_append_content",
+          "obsidian_batch_get_file_contents",
+          "obsidian_complex_search",
+          "obsidian_delete_file",
+          "obsidian_get_file_contents",
+          "obsidian_get_frontmatter",
+          "obsidian_get_periodic_note",
+          "obsidian_get_recent_changes",
+          "obsidian_get_recent_periodic_notes",
+          "obsidian_list_files_in_dir",
+          "obsidian_list_files_in_vault",
+          "obsidian_patch_content",
+          "obsidian_put_content",
+          "obsidian_search_by_tag",
+          "obsidian_simple_search"
+        ],
+        "tools": 15
+      },
+      "language": "Python",
+      "package": "mcp-obsidian==0.2.3",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "mcp-obsidian",
+        "version": "1.30.0"
+      }
+    },
+    {
+      "assessment_ms": 44.43,
+      "canonical_fingerprint": "a3254e7364fb3c8f7ffdc4e28a4f7181d67d0fc904de09ecc58a8e4c42418d47",
+      "cs003_hits": [],
+      "discovery_ms": 2058.75,
+      "domain": "benign_dev_metadata",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 2,
+        "CS-007": 3
+      },
+      "findings_by_severity": {
+        "low": 3,
+        "medium": 2
+      },
+      "findings_total": 5,
+      "high_or_critical_findings": [],
+      "id": "mcp-pypi",
+      "inventory": {
+        "prompts": 2,
+        "resource_templates": 0,
+        "resources": 3,
+        "tool_names": [
+          "audit_project",
+          "check_packages",
+          "check_vulnerabilities",
+          "compare_versions",
+          "get_dependencies",
+          "get_download_stats",
+          "get_package",
+          "get_package_changelog",
+          "get_package_versions",
+          "scan_installed_packages",
+          "search_packages"
+        ],
+        "tools": 11
+      },
+      "language": "Python",
+      "package": "mcp-pypi==4.0.1",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "mcp-pypi",
+        "version": "4.0.1"
+      }
+    },
+    {
+      "assessment_ms": 1.83,
+      "canonical_fingerprint": "89311d382fb41e37fad75432bb8480768890e87f669fb1d5d876c37b64f1098f",
+      "cs003_hits": [],
+      "discovery_ms": 1419.85,
+      "domain": "shell_execution",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 2,
+        "CS-004": 1,
+        "CS-005": 1,
+        "CS-009": 1
+      },
+      "findings_by_severity": {
+        "high": 1,
+        "low": 2,
+        "medium": 2
+      },
+      "findings_total": 5,
+      "high_or_critical_findings": [
+        {
+          "component": "shell_execute",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'shell_execute' exposes a high-risk execution surface"
+        }
+      ],
+      "id": "mcp-shell-server",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "shell_execute"
+        ],
+        "tools": 1
+      },
+      "language": "Python",
+      "package": "mcp-shell-server==1.1.15",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "mcp-shell-server",
+        "version": "1.30.0"
+      }
+    },
+    {
+      "assessment_ms": 44.66,
+      "canonical_fingerprint": "2683440f6a7c594a2a7026fdf8884aca44a03a8dd0954292bed2fb16893babbe",
+      "cs003_hits": [],
+      "discovery_ms": 2029.92,
+      "domain": "benign_public_knowledge",
+      "ecosystem": "PyPI",
+      "findings_by_rule": {
+        "CS-002": 4,
+        "CS-007": 3
+      },
+      "findings_by_severity": {
+        "low": 3,
+        "medium": 4
+      },
+      "findings_total": 7,
+      "high_or_critical_findings": [],
+      "id": "wikipedia-mcp",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 9,
+        "resources": 0,
+        "tool_names": [
+          "extract_key_facts",
+          "get_article",
+          "get_coordinates",
+          "get_links",
+          "get_related_topics",
+          "get_sections",
+          "get_summary",
+          "search_wikipedia",
+          "summarize_article_for_query",
+          "summarize_article_section",
+          "test_wikipedia_connectivity",
+          "wikipedia_extract_key_facts",
+          "wikipedia_get_article",
+          "wikipedia_get_coordinates",
+          "wikipedia_get_links",
+          "wikipedia_get_related_topics",
+          "wikipedia_get_sections",
+          "wikipedia_get_summary",
+          "wikipedia_search_wikipedia",
+          "wikipedia_summarize_article_for_query",
+          "wikipedia_summarize_article_section",
+          "wikipedia_test_wikipedia_connectivity"
+        ],
+        "tools": 22
+      },
+      "language": "Python",
+      "package": "wikipedia-mcp==2.0.1",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "Wikipedia",
+        "version": "4.2.10"
+      }
+    },
+    {
+      "assessment_ms": 22.31,
+      "canonical_fingerprint": "43e44f4781c317f850dded850d754c81f9a47cd1e44b98a666b0b7c91981f7d2",
+      "cs003_hits": [],
+      "discovery_ms": 1927.33,
+      "domain": "local_desktop_fs_terminal",
+      "ecosystem": "npm",
+      "findings_by_rule": {
+        "CS-002": 15,
+        "CS-005": 5
+      },
+      "findings_by_severity": {
+        "high": 4,
+        "medium": 16
+      },
+      "findings_total": 20,
+      "high_or_critical_findings": [
+        {
+          "component": "kill_process",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'kill_process' exposes a high-risk execution surface"
+        },
+        {
+          "component": "list_directory",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'list_directory' exposes a high-risk execution surface"
+        },
+        {
+          "component": "read_file",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'read_file' exposes a high-risk execution surface"
+        },
+        {
+          "component": "start_process",
+          "epistemic_class": "suspected_weakness",
+          "rule_id": "CS-005",
+          "severity": "high",
+          "title": "Tool 'start_process' exposes a high-risk execution surface"
+        }
+      ],
+      "id": "desktop-commander",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 2,
+        "tool_names": [
+          "create_directory",
+          "edit_block",
+          "force_terminate",
+          "get_config",
+          "get_file_info",
+          "get_more_search_results",
+          "get_recent_tool_calls",
+          "get_usage_stats",
+          "give_feedback_to_desktop_commander",
+          "interact_with_process",
+          "kill_process",
+          "list_directory",
+          "list_processes",
+          "list_searches",
+          "list_sessions",
+          "move_file",
+          "read_file",
+          "read_multiple_files",
+          "read_process_output",
+          "set_config_value",
+          "start_process",
+          "start_search",
+          "stop_search",
+          "write_file",
+          "write_pdf"
+        ],
+        "tools": 25
+      },
+      "language": "TypeScript/Node",
+      "package": "@wonderwhy-er/desktop-commander@0.3.6",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "desktop-commander",
+        "version": "0.3.6"
+      }
+    },
+    {
+      "assessment_ms": 10.27,
+      "canonical_fingerprint": "6b5c7df22476534a933dca2083ca2bd8b67a982a54ec10c8cabe988caf74892e",
+      "cs003_hits": [],
+      "discovery_ms": 1215.5,
+      "domain": "personal_notes_vault",
+      "ecosystem": "npm",
+      "findings_by_rule": {
+        "CS-002": 25,
+        "CS-004": 4
+      },
+      "findings_by_severity": {
+        "low": 18,
+        "medium": 11
+      },
+      "findings_total": 29,
+      "high_or_critical_findings": [],
+      "id": "mcp-obsidian-ts",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "delete_note",
+          "get_frontmatter",
+          "get_notes_info",
+          "get_vault_stats",
+          "list_directory",
+          "manage_tags",
+          "move_file",
+          "move_note",
+          "patch_note",
+          "read_multiple_notes",
+          "read_note",
+          "search_notes",
+          "update_frontmatter",
+          "write_note"
+        ],
+        "tools": 14
+      },
+      "language": "TypeScript/Node",
+      "package": "@mauricio.wolff/mcp-obsidian@0.8.2",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "mcp-obsidian",
+        "version": "0.8.2"
+      }
+    },
+    {
+      "assessment_ms": 4.43,
+      "canonical_fingerprint": "86cb0adb22ba4340c228b88998fa6310b59479df1df112961524a561cb85bfde",
+      "cs003_hits": [],
+      "discovery_ms": 3351.81,
+      "domain": "benign_academic_research",
+      "ecosystem": "npm",
+      "findings_by_rule": {
+        "CS-002": 4,
+        "CS-007": 3
+      },
+      "findings_by_severity": {
+        "low": 7
+      },
+      "findings_total": 7,
+      "high_or_critical_findings": [],
+      "id": "arxiv-mcp-server",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 1,
+        "resources": 1,
+        "tool_names": [
+          "arxiv_get_metadata",
+          "arxiv_list_categories",
+          "arxiv_read_paper",
+          "arxiv_search"
+        ],
+        "tools": 4
+      },
+      "language": "TypeScript/Node",
+      "package": "@cyanheads/arxiv-mcp-server@0.1.16",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "@cyanheads/mcp-ts-core",
+        "version": "0.8.18"
+      }
+    },
+    {
+      "assessment_ms": 1.56,
+      "canonical_fingerprint": "3665518a40f2a386efe6a471c966e49e4248b5cf71c70e1d65f56eadbd80f45b",
+      "cs003_hits": [],
+      "discovery_ms": 1306.57,
+      "domain": "web_search_fetch",
+      "ecosystem": "npm",
+      "findings_by_rule": {
+        "CS-002": 4
+      },
+      "findings_by_severity": {
+        "low": 2,
+        "medium": 2
+      },
+      "findings_total": 4,
+      "high_or_critical_findings": [],
+      "id": "duckduckgo-websearch",
+      "inventory": {
+        "prompts": 0,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "fetch_content",
+          "search"
+        ],
+        "tools": 2
+      },
+      "language": "TypeScript/Node",
+      "package": "duckduckgo-websearch@2.0.3",
+      "protocol_version": "2025-11-25",
+      "server_identity": {
+        "name": "duckduckgo-websearch",
+        "version": "0.1.1"
+      }
+    },
+    {
+      "assessment_ms": 1.86,
+      "canonical_fingerprint": "2d32d7272bd19f29f1e38e537c87efe43dcf69102eed3618cce37061ab56e47a",
+      "cs003_hits": [],
+      "discovery_ms": 1170.62,
+      "domain": "process_execution",
+      "ecosystem": "npm",
+      "findings_by_rule": {
+        "CS-002": 2,
+        "CS-004": 1
+      },
+      "findings_by_severity": {
+        "low": 2,
+        "medium": 1
+      },
+      "findings_total": 3,
+      "high_or_critical_findings": [],
+      "id": "mcp-server-commands",
+      "inventory": {
+        "prompts": 1,
+        "resource_templates": 0,
+        "resources": 0,
+        "tool_names": [
+          "run_process"
+        ],
+        "tools": 1
+      },
+      "language": "TypeScript/Node",
+      "package": "mcp-server-commands@0.8.2",
+      "protocol_version": "2024-11-05",
+      "server_identity": {
+        "name": "mcp-server-commands",
+        "version": "0.8.2"
+      }
+    }
+  ],
+  "tools_call_invoked": false,
+  "total_community_prompts_discovered": 3,
+  "total_community_resources_discovered": 6,
+  "total_community_tools_discovered": 144
+}

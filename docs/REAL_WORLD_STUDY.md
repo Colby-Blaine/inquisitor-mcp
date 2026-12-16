@@ -78,8 +78,53 @@ Running `simulate_counterfactual()` directly on live-discovered `D4_browser_plus
 
 ---
 
-## 4. Residual Real-World Limitations
+## 4. Cohort 2: Independent Community-Authored Open-Source MCP Study (`11` Indie Servers, `144` Real Tools)
 
-1. **Heuristic Ceiling Remains:** Even after real-world calibration, lexical capability inference on generic servers (`server-filesystem`, `mcp-server-git`) cannot know *which directory or repository* holds regulated secrets without operator-supplied `DeploymentContext.resource_classifications`—which is why Capispect marks these inferred edges `Confidence.LOW` (`is_uncertain=True`).
-2. **In-Container Isolation Boundary:** Live discovery proved protocol metadata collection inside `--network=none` containers without invoking `tools/call`; it does not test runtime exploitability of backend server code.
-3. **Sample Size:** 8 servers (`80` tools) across 2 languages is an informative real-world validation pass, not a census of the entire MCP ecosystem.
+To test Capispect beyond polished official reference servers, we evaluated a second cohort composed **exclusively of independent, community-authored PyPI and npm MCP packages** (`benchmarks/run_community_mcp_study.py`, results in [`benchmarks/results/community_oss_mcp_study.json`](../benchmarks/results/community_oss_mcp_study.json)) strictly inside hardened `--network=none --read-only --user=65534:65534` Podman containers (`tools/call` never invoked). Two additional community candidates (`mcp-server-docker==0.3.0`, which exits immediately when `/var/run/docker.sock` is absent, and `@berthojoris/mcp-sqlite-server@1.4.1`, which failed startup inside our read-only/`noexec` container sandbox) were excluded after isolation startup failures—providing real-world operational evidence of hardened container boundaries.
+
+### 4.1 Single-Server Community Cohort Inventory (`144` Real Tools, `6` Resources, `3` Prompts)
+
+| Community Server (Pinned Package & Ecosystem) | Language | Tools | Res / Prompts | Findings by Rule | `CS-003` FPs | `HIGH`/`CRIT` |
+|---|---|---:|---:|---|---:|---:|
+| `duckduckgo-mcp-server==0.7.0` (PyPI, `nickclyde`) | Python | 3 | `0 / 0` | `CS-002`: 5 | **0** | 0 |
+| `excel-mcp-server==2.5.4` (PyPI, `haris-musa`) | Python | 46 | `0 / 0` | `CS-002`: 99 | **0** | 0 |
+| `mcp-obsidian==0.2.3` (PyPI) | Python | 15 | `0 / 0` | `CS-002`: 17, `CS-004`: 4, `CS-005`: 1, `CS-009`: 1 | **0** | 0 |
+| `mcp-pypi==4.0.1` (PyPI, `kimasplund`) | Python | 11 | `3 / 2` | `CS-002`: 2, `CS-007`: 3 | **0** | 0 |
+| `mcp-shell-server==1.1.15` (PyPI, MIT) | Python | 1 | `0 / 0` | `CS-002`: 2, `CS-004`: 1, `CS-005`: 1, `CS-009`: 1 | **0** | 1 (`shell_execute`) |
+| `wikipedia-mcp==2.0.1` (PyPI, `rudra-ravi`) | Python | 22 | `0 / 0` | `CS-002`: 4, `CS-007`: 3 | **0** | 0 |
+| `@wonderwhy-er/desktop-commander@0.3.6` (npm, MIT) | TypeScript | 25 | `2 / 0` | `CS-002`: 15, `CS-005`: 5 | **0** | 4 (`start_process`, `kill_process`, `read_file`, `list_directory`) |
+| `@mauricio.wolff/mcp-obsidian@0.8.2` (npm, MIT) | TypeScript | 14 | `0 / 0` | `CS-002`: 25, `CS-004`: 4 | **0** | 0 |
+| `@cyanheads/arxiv-mcp-server@0.1.16` (npm, Apache-2.0) | TypeScript | 4 | `1 / 0` | `CS-002`: 4, `CS-007`: 3 | **0** | 0 |
+| `duckduckgo-websearch@2.0.3` (npm, MIT) | TypeScript | 2 | `0 / 0` | `CS-002`: 4 | **0** | 0 |
+| `mcp-server-commands@0.8.2` (npm) | TypeScript | 1 | `0 / 1` | `CS-002`: 2, `CS-004`: 1 | **0** | 0 |
+| **Community Cohort Total (11 Indie Servers)** | **6 Py / 5 TS** | **144** | **`6 / 3`** | `188` total (`179` `CS-002`) | **0 / 144 (0.0%)** | **5** |
+| **Combined Study Total (19 Real OSS Servers)** | **9 Py / 10 TS** | **224** | **`14 / 10`** | `298` total (`277` `CS-002`) | **0 / 224 (0.0%)** | **6** |
+
+### 4.2 Closed-Loop `discover -> graph -> simulate -> synthesize` & 4-Peer Comparison on Community Fleets (`C1`–`C6`)
+
+Each community fleet was evaluated with Capispect's capability graph + Tier-1 Built-in Hitting Set + Tier-2 Z3 MaxSAT policy synthesis AND run side-by-side inside hardened `--network=none` Podman containers against 4 graph-capable open-source peers (`MCPRadar`, `MCTS`, `MSCC`, `MCP-Lattice`; `MCPSec` excluded as no capability graph):
+
+| Community Fleet | Capispect Paths (`H/C`) | Capispect Synthesis (Tier-1 & Z3 Parity) | `MCPRadar` (`7f9e610`) | `MCTS` (`a058130`) | `MSCC` (`c71ecf0`) | `MCP-Lattice` (`e9e4bac`) |
+|---|---|---|---|---|---|---|
+| **`C1_personal_knowledge_web`** (`mcp-obsidian-ts` + `excel` + `ddg-py`) | `11` (`0` H/C) | Verified plans (`cost=1.0`, `144 ms`); **Z3 100% match** | Flagged (`4` rules, `0` edges) | `0` chains (`85` raw findings) | `0` paths | Flagged (`197` L3 alerts) |
+| **`C2_spreadsheets_plus_web`** (`excel` + `ddg-ts`) | `0` (`0` H/C) | `already_clean` (lexical FN on `read_data_from_excel`) | Flagged (`C005`, `0` edges) | `0` chains (`65` raw findings) | `0` paths | Flagged (`149` L3 alerts) |
+| **`C3_notes_plus_shell`** (`mcp-obsidian-py` + `mcp-shell-server`) | **`2` (`2` H/C)** | **5 verified Pareto plans** (`cost=1.0` med / `2.0` split; **Z3 match**) | Missed (`0`) | `0` chains (`16` raw findings) | `0` paths | Flagged (`49` L3 alerts) |
+| **`C4_desktop_power_user`** (`desktop-commander` + `excel` + `ddg-ts`) | `182` (`168` H/C)* | **5 verified plans** (`cost=2.0`, `250 ms`; **Z3 match**) | Flagged (`3` rules, `0` edges) | `0` chains (`135` raw findings) | Flagged (`1` path) | Flagged (`233` L3 alerts) |
+| **`C5_community_clean_research`** (`wikipedia` + `arxiv` + `mcp-pypi`) | `5` (`0` H/C)** | Verified plans (`cost=1.0`); **Z3 100% match** | Flagged (`C003`, `0` edges) | `0` chains (`14` raw findings) | `0` paths | Flagged (`50` L3 alerts) |
+| **`C6_commands_plus_obsidian`** (`mcp-obsidian-ts` + `mcp-server-commands`) | `0` (`0` H/C) | `already_clean` (lexical FN on `run_process`) | Missed (`0`) | `0` chains (`15` raw findings) | `0` paths | Flagged (`45` L3 alerts) |
+
+### 4.3 Five Concrete Real-World Empirical Insights From Community MCP Servers
+
+1. **Zero `CS-003` False Positives Across `224` Real Tools (`0/224` = `0.0%` FPR):** Across all 19 official + community servers, deterministic `CS-003 v1.1.0` Unicode de-obfuscation produced zero false prompt-injection alerts.
+2. **Closed-Loop Synthesis Caught a Real Multi-Change Interaction Bug:** During the initial community run on `C1` and `C5`, a lower-ranked candidate combining `SPLIT_ROLE(role=R, grants=[S])` with `REVOKE_TOOL_ACCESS(role=R, target_id=S)` left a same-server path alive inside the newly split role—and Capispect's closed-loop `simulate_counterfactual()` verifier flagged it (`closed_loop_verified=False`). Updating `synthesize_policies()` to reject any plan that fails closed-loop simulation eliminated unsound candidates while preserving `6/6` (`100%`) Tier-1 vs. Tier-2 Z3 parity.
+3. **Verbose Cross-Tool Prose Boilerplate Inflates Lexical Classifiers (`C4`):** `@wonderwhy-er/desktop-commander` embeds cross-tool usage advice mentioning shell/process commands inside *every* tool description (including `read_file`, `list_directory`, `write_pdf`, and `give_feedback_to_desktop_commander`). Both Capispect (`CS-005` + `182` graph paths) and `MCP-Lattice` (`233` L3 findings) over-classified benign helper tools whose descriptions merely *referenced* another execution tool—quantifying a genuine ceiling of description-wide lexical heuristics on community MCPs.
+4. **Domain-Specific Vocabulary Still Causes Real-World False Negatives (`C2`, `C6`):** Community servers invent non-standard tool names and terse descriptions: `excel-mcp-server` reads workbooks via `read_data_from_excel` (`C2`), and `mcp-server-commands` names its arbitrary process runner `run_process` (`"Run a process on this linux machine"`, `C6`). Neither triggered generic shell/file regexes—illustrating why operator-supplied `DeploymentContext.resource_classifications` and static source auditing (`audit-source`) complement metadata heuristics.
+5. **Real Peer Trade-Offs on Community Fleets:** `MCTS` matched `0/6` attack-chain templates across all 6 community deployments despite emitting `14–135` per-tool findings; `MSCC` missed `5/6` community deployments outside its package catalog; `MCPRadar` caught `C1`/`C2`/`C4` via cross-server rules (`C001`–`C005`) while missing `C3` (`mcp-obsidian-py + mcp-shell-server`) and emitting `0` attack-graph edges; and `MCP-Lattice` alerted on `6/6` deployments including `50` alerts on Wikipedia+ArXiv+PyPI (`C5`). Meanwhile, `C5` surfaced a genuine surprise: `mcp-pypi` exposes `scan_installed_packages` (local Python environment reconnaissance), creating `5` low-confidence `MEDIUM` paths when paired with `wikipedia-mcp`—showing why even "research utility" MCPs warrant capability inspection.
+
+---
+
+## 5. Residual Real-World Limitations
+
+1. **Heuristic Ceiling Remains:** Both cross-tool prose boilerplate (`desktop-commander`) and domain-specific tool naming (`read_data_from_excel`, `run_process`) confirm that deterministic metadata heuristics cannot replace explicit `DeploymentContext.resource_classifications` or static/behavioral verification.
+2. **In-Container Isolation Boundary:** Live discovery proved read-only protocol metadata collection inside `--network=none` containers without invoking `tools/call`; it does not test runtime exploitability of backend server code.
+3. **Sample Size:** `19` servers (`224` tools) across Python and TypeScript is a substantive multi-cohort validation study, not an exhaustive census of the MCP ecosystem.

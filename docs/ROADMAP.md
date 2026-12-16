@@ -25,12 +25,13 @@
 
 - **Campaign `CAPISPECT-003` (Two-Tier Advisory Policy Synthesis):** Implemented `src/capispect/synthesis/` and `capispect synthesize` with Tier 1 built-in exact bounded Weighted Hitting Set (`zero` external solver deps), Tier 2 optional `[synthesis]` Z3 Weighted Partial MaxSAT with native UNSAT-core counterexample extraction, `DeploymentContext.required_workflows` preservation, `ChangeOperationType.SPLIT_ROLE`, fail-closed `INSUFFICIENT_COVERAGE` refusal on incomplete evidence, Pareto frontier ranking, closed-loop verification via `simulate_counterfactual()`, and `24` exported Draft 2020-12 JSON Schemas (`tests/unit/test_policy_synthesis.py`).
 
+- **Expanded Community-Authored Real-World OSS Study & Technical Article (Stage 2):** Live-discovered 11 independent community-authored PyPI/npm MCP servers (`144` tools; `19` servers / `224` tools combined with Cohort 1, `0/224` `CS-003` FPs) inside `--network=none` Podman containers, executed closed-loop Tier-1 & Tier-2 Z3 policy synthesis (`6/6` parity; caught and fixed a `split_role` + `revoke_tool_access` multi-change interaction via closed-loop filtering) plus 4 isolated peers (`MCPRadar`, `MCTS`, `MSCC`, `MCP-Lattice`) on real community fleets (`benchmarks/run_community_mcp_study.py`, `docs/REAL_WORLD_STUDY.md`, `docs/TECHNICAL_ARTICLE.md`).
+
 ---
 
 ## Prioritized Next Objectives
 
-1. **Expanded Real-World OSS MCP Study (15+ Servers) & Real-World Competitor Comparison:** Run live isolated discovery + closed-loop `discover -> graph -> simulate -> synthesize` and the 5 containerized competitors across a diverse real-world open-source MCP corpus, culminating in a public technical article.
-2. **Flagship Release Polish & Distribution (`v0.8.0` / Optional PyPI):** Visual README showcase, unified release notes, wheel/sdist + checksums, and optional PyPI Trusted Publishing pending explicit human authorization.
+1. **Flagship Release Polish & Distribution (Stage 3 — `v0.8.0` / Optional PyPI):** Visual SVG previews in `README.md`, unified `v0.8.0` release notes, wheel/sdist + checksums, and optional PyPI Trusted Publishing pending explicit human authorization.
 
 ### Explicitly Out of Scope (Avoided Redundant Directions)
 - Multi-language CFG/taint SAST compilers, 14-client workstation/binary-signing agents, general-purpose functional YAML `tools/call` test runners, raw YARA/Sigma/fuzzing signature races, and online CVE/SIEM platforms (see `docs/STRATEGIC_RECOMMENDATION.md` §3).

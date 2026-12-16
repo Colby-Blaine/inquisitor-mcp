@@ -238,30 +238,38 @@ def synthesize_policies(
         closed_loop_ok = (
             len(remaining_ids) == 0 and len(sim_report.newly_introduced_risks) == 0
         )
+        if not closed_loop_ok:
+            # Closed-loop simulation detected a multi-change interaction leaving a
+            # prohibited path (e.g., split_role moving a same-server path into the
+            # new role while revoke_tool_access targeted the original role); reject
+            # unverified candidate rather than presenting an unsound plan.
+            continue
         role_splits = sum(
             1
             for m in sol.mitigations
             if m.change.operation == ChangeOperationType.SPLIT_ROLE
         )
+        final_rank = len(verified_plans) + 1
+        final_plan_id = f"synth-plan-{final_rank:02d}"
         verified_plans.append(
             SynthesizedPlan(
-                rank=rank_idx,
-                plan_id=plan_id,
+                rank=final_rank,
+                plan_id=final_plan_id,
                 total_cost=sol.total_cost,
                 mitigation_count=sol.mitigation_count,
                 human_friction_score=sol.human_friction,
                 role_splits=role_splits,
-                proposal=proposal,
+                proposal=proposal.model_copy(update={"proposal_id": final_plan_id}),
                 eliminated_path_ids=eliminated_ids,
                 remaining_prohibited_path_ids=remaining_ids,
-                closed_loop_verified=closed_loop_ok,
+                closed_loop_verified=True,
                 simulation_recommendation=sim_report.review_recommendation,
                 pareto_optimal=sol.pareto_optimal,
                 tradeoff_summary=_build_tradeoff_summary(sol, role_splits),
             )
         )
 
-    any_verified = any(p.closed_loop_verified for p in verified_plans)
+    any_verified = len(verified_plans) > 0
     return SynthesisReport(
         synthesized_at=ts,
         status=SynthesisStatus.OPTIMAL_PLANS_FOUND
