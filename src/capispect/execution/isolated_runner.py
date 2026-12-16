@@ -1,10 +1,15 @@
-"""Experimental isolated container execution runner with strict fail-closed semantics.
+"""Isolated container execution runner with strict fail-closed semantics.
 
-Status: **EXPERIMENTAL / UNVERIFIED LIVE ON HOST**
-Live Linux container execution has not yet been exercised on the Windows release
-validation host (Docker, Podman, and WSL2 unavailable). Accordingly, live
-container execution requires explicit ``allow_experimental_unverified=True``
-opt-in and fails closed whenever a runtime is unavailable or a workload times out.
+Status: **LIVE-VERIFIED ON PODMAN 5.8 / LINUX CGROUPV2 (EXPLICIT OPT-IN REQUIRED)**
+Live Linux container isolation was verified on Podman 5.8.10 (WSL2 Linux cgroupv2
+with ``memory``, ``cpu``, and ``pids`` controllers) covering non-root execution,
+host credential isolation, read-only rootfs and fixture mounts, ``--network=none``,
+dropped capabilities, kernel OOM and PID limits, execution deadlines, and immediate
+descendant termination. Because host container runtimes and cgroupv2 delegation
+vary across environments (e.g., default rootless WSL2 without delegated cgroupv2
+controllers fails closed), live execution continues to require explicit
+``allow_experimental_unverified=True`` opt-in and fails closed whenever controls
+cannot be established.
 
 Security invariants:
 1. Clearly distinguishes ``offline``, ``trusted_local``, ``isolated_container``,
@@ -147,7 +152,20 @@ def require_isolated_container_argv(
 
 
 def _force_remove_container(runtime: str, container_name: str) -> None:
-    """Best-effort forced removal of a timed-out container so descendants do not survive."""
+    """Immediately SIGKILL and remove a timed-out container so descendants do not survive.
+
+    Calling ``kill`` before ``rm -f`` avoids Podman's default 10-second SIGTERM
+    grace period so PID 1 and all descendants in the container PID namespace are
+    terminated synchronously before the caller receives the timeout error.
+    """
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        subprocess.run(  # noqa: S603
+            [runtime, "kill", container_name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5.0,
+            check=False,
+        )
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         subprocess.run(  # noqa: S603
             [runtime, "rm", "-f", container_name],
@@ -192,9 +210,9 @@ def run_bounded_isolated_command(
             input=stdin_bytes, timeout=spec.timeout_seconds
         )
     except subprocess.TimeoutExpired as exc:
+        _force_remove_container(runtime, cname)
         proc.kill()
         proc.communicate()
-        _force_remove_container(runtime, cname)
         raise IsolationUnavailableError(
             f"Isolated container execution exceeded deadline ({spec.timeout_seconds}s) "
             "and container cleanup was invoked."

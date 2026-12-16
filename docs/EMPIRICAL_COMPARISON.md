@@ -31,21 +31,33 @@ Executed cleanly in `361.6 ms` (108 total case evaluations across 3 determinism 
 
 ---
 
-## 2. Third-Party Competitor Execution Matrix (`DEFERRED_NO_HOST_ISOLATION`)
+## 2. Isolated Container Competitor Benchmark Matrix (`EXECUTED_ISOLATED_PODMAN`)
 
-Per Section 4.2, no third-party competitor was executed on the Windows 11 host because Docker, Podman, and WSL2 are unavailable. Unsupported workloads (based on pinned source inspection) are separated from deferred executable workloads:
+Executed strictly inside hardened, non-privileged Podman `5.8.10` containers on WSL2 Linux (`--network=none`, `--read-only`, `--user=65534:65534`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--memory=1g`, `--cpus=1.0`, `--pids-limit=128`) via Capispect's live-verified `run_bounded_isolated_command()` runner (`benchmarks/run_isolated_competitor_benchmark.py`). Dependency installation was separated into build-time container images; all experimental evaluations executed 100% offline against synthetic fixtures with zero host execution, zero real credentials, and zero paid APIs or LLM inference.
 
-| Tool (Pinned Commit) | W5 (Regression) | W6 (Capability Graph) | W7 (Self-Protection) | Status & Rationale |
+- **Machine-Readable Results:** [`benchmarks/results/phase2_isolated_competitor_benchmark.json`](../benchmarks/results/phase2_isolated_competitor_benchmark.json)
+- **Comparative Visualization:** [`benchmarks/results/phase2_isolated_competitor_chart.svg`](../benchmarks/results/phase2_isolated_competitor_chart.svg)
+- **Methodological Rule:** Unsupported capabilities are explicitly separated (`sup=X/12`) and are **never** scored as false negatives. Precision/Recall/F1 are computed strictly over each tool's supported cases.
+
+| Tool (Pinned Commit) | W5: Baseline & Regression | W6: Composite Capability Graph | W7: Self-Protection & Partial Evidence | Wall Time & Determinism |
 |---|---|---|---|---|
-| **Capispect** (`13bc3ed`) | **F1 `0.889`** (`8/10` R, `1.0` P) | **F1 `0.909`** (`5/5` R, `0.833` P) | **F1 `0.947`** (`9/10` R, `1.0` P) | Executed locally (project-owned code) |
-| **MCPRadar** (`7f9e610`) | Deferred (eligible) | Deferred (eligible) | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` |
-| **MCTS** (`a058130`) | Deferred (eligible) | Deferred (eligible) | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` |
-| **MSCC** (`c71ecf0`) | Deferred (eligible) | Deferred (eligible) | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` |
-| **MCPSec** (`fbc96bc`) | Deferred (eligible) | **Unsupported (N/A)** | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` (no graph) |
-| **MCP-Lattice** (`e9e4bac`) | **Unsupported (N/A)** | Deferred (eligible) | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` (no baselines) |
-| **AgentShield** (`b089130`) | Deferred (config only) | **Unsupported (N/A)** | Deferred (eligible) | `DEFERRED_NO_HOST_ISOLATION` (no live MCP/graph) |
-| **Cisco MCP Scanner** (`2c9f29a`) | **Unsupported (N/A)** | **Unsupported (N/A)** | Deferred (`yara,schema` local track) | `DEFERRED_NO_HOST_ISOLATION` |
-| **Snyk Agent Scan** (`154947d`) | **Unsupported (N/A)** | **Unsupported (N/A)** | Deferred (`inspect` redaction only) | Cloud API excluded; local track deferred |
+| **Capispect** (post-spec, local) | **F1 `0.947`** (`12/12` sup; `9` TP, `0` FP, `2` TN, `1` FN) | **F1 `1.000`** (`12/12` sup; `5` TP, `0` FP, `5` TN, `0` FN; `2/2` indet) | **F1 `1.000`** (`12/12` sup; `10` TP, `0` FP, `2` TN, `0` FN) | `361.6 ms` (3 passes) · **100%** |
+| **MCPRadar** (`7f9e610`) | **F1 `1.000`** (`5/12` sup; `3` TP, `0` FP, `2` TN, `0` FN) | **F1 `0.333`** (`9/12` sup; `1` TP, `1` FP, `4` TN, `3` FN) | **F1 `0.889`** (`6/12` sup; `4` TP, `0` FP, `1` TN, `1` FN) | `958.6 ms` · **100%** |
+| **MCPSec** (`fbc96bc`) | **F1 `1.000`** (`4/12` sup; `3` TP, `0` FP, `1` TN, `0` FN) | **Unsupported** (`0/12` sup; no capability graph) | **F1 `1.000`** (`3/12` sup; `2` TP, `0` FP, `1` TN, `0` FN) | `531.2 ms` · **100%** |
+| **MSCC** (`c71ecf0`) | **F1 `1.000`** (`3/12` sup; `2` TP, `0` FP, `1` TN, `0` FN) | **F1 `0.000`** (`8/12` sup; `0` TP, `0` FP, `5` TN, `3` FN on custom names)* | `1/12` sup (`1` TN, `0` FP) | `4,405.8 ms` · **100%** |
+| **MCTS** (`a058130`) | **F1 `0.667`** (`5/12` sup; `2` TP, `1` FP, `1` TN, `1` FN) | **F1 `0.000`** (`9/12` sup; `0` TP, `0` FP, `5` TN, `4` FN) | `1/12` sup (`1` TN, `0` FP at `HIGH+`) | `1,352.1 ms` · **100%** |
+| **MCP-Lattice** (`e9e4bac`) | **Unsupported** (`0/12` sup; no baselines) | **F1 `0.286`** (`9/12` sup; `1` TP, `2` FP, `3` TN, `3` FN) | `1/12` sup (`1` TN, `0` FP) | `2,391.2 ms` · **100%** |
+| **AgentShield** (`b089130`) | Excluded from MCP-protocol track (static harness config only) | **Unsupported** (no capability graph) | Not containerized in Phase II run | Static coding-agent harness scope |
+| **Cisco MCP Scanner** (`2c9f29a`) | **Unsupported** | **Unsupported** | Local `yara,schema` track outside W5/W6 focus | Cloud/LLM alignment excluded |
+| **Snyk Agent Scan** (`154947d`) | **Unsupported** | **Unsupported** | Cloud API required for vulnerability scoring | Excluded (no external API calls) |
 | **MCP Aegis** (`3d18308`) | N/A (functional QA) | N/A (functional QA) | N/A (functional QA) | Adjacent functional test runner |
+
+*\*Supplementary Fairness Probe (`MSCC`):** On custom enterprise MCP server names (`hr-records-mcp`, `external-mailer-mcp`), MSCC's package-name catalog emitted `0` paths (`W6` F1 `0.000`); on a supplementary catalog-matched package triplet (`filesystem` + `fetch` + `gmail`), MSCC emitted `11` exposure paths. Similarly, a supplementary probe supplying explicit `outputSchema` on `W6-01` for `MCPRadar` still emitted `0` graph edges (`rules=[]`), while `MCPRadar` detected `W6-02` via cross-server rule `C005`.*
+
+### Empirical Comparative Findings
+
+1. **Strong Peer Performance Within Narrower Structural Baseline Surfaces (`W5`):** `MCPRadar` (`5/12`, F1 `1.000`), `MCPSec` (`4/12`, F1 `1.000`), and `MSCC` (`3/12`, F1 `1.000`) all achieved perfect F1 on the structural/config drift cases they support, and `MCPSec` cleanly enforced HMAC-SHA256 baseline authenticity (`W5-10`) and fail-closed missing-key checks (`W7-11`). On `MCTS` (`5/12`, F1 `0.667`), isolated execution confirmed that adding a new tool (`W5-01`) emitted `0` baseline diff findings while removing a risky tool (`W5-07`) still triggered a removal finding. None of the five peers support deployment-level role/trust-domain/policy graph regression (`W5-04..06`) or freshness/monotonic-sequence rollback enforcement (`W5-09`, `W5-11..12`).
+2. **Measurable Advantage of Deployment-Aware Capability Modeling (`W6`):** Across custom enterprise MCP deployments (where server names are organization-specific and `outputSchema` is absent), peers achieved `W6` F1 between `0.000` and `0.333` (`MCPRadar` `0.333`, `MCP-Lattice` `0.286`, `MSCC` `0.000`, `MCTS` `0.000`; `MCPSec` unsupported), compared to Capispect's `1.000` across all 12 cases including `2/2` explicit uncertainty tracking (`W6-09`, `W6-10`). Critically, both `MCPRadar` (`C005`) and `MCP-Lattice` (`CAP-*`) triggered false positives on policy-mediated `W6-12` because they lack deployment policy context, and `MCP-Lattice` additionally triggered false positives on benign `W6-06` (`public-docs-mcp` + `external-mailer-mcp`).
+3. **Self-Protection & Partial Evidence Maturity (`W7`):** `MCPRadar` (`6/12`, F1 `0.889` — passing schema depth limits, incomplete-scan policy gating, SSRF URL blocking, and expired suppression rejection, while emitting the unredacted canary in SARIF `W7-01`) and `MCPSec` (`3/12`, F1 `1.000`) demonstrated the strongest peer self-protection controls, while Capispect covered all `12/12` self-protection and partial-evidence cases (`F1 1.000`) including multi-format canary redaction and HTML/terminal sanitization.
 
 **Preserved Primary & Holdout Corpora:** Unmodified (`benchmarks/run_benchmark.py --check` continues to pass identically: Primary F1 `0.923`, Holdout F1 `0.957`).

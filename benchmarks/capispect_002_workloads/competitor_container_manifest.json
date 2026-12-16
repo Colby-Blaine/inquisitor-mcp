@@ -1,8 +1,9 @@
 {
   "schema_version": "capispect.competitor_isolation_manifest/v1",
   "created_at": "2026-12-16",
-  "execution_status": "DEFERRED_NO_HOST_ISOLATION",
-  "blocker": "Windows 11 host has no Docker, Podman, or WSL2 runtime installed; executing untrusted third-party software directly on the host is prohibited by CAPISPECT-002 Section 4.2.",
+  "execution_status": "EXECUTED_ISOLATED_PODMAN",
+  "execution_environment": "Podman 5.8.10 on WSL2 Linux kernel 6.18.58 (cgroupv2 controllers: cpuset cpu io memory hugetlb pids rdma); containers executed via capispect.execution.isolated_runner with --network=none --read-only --user=65534:65534 --cap-drop=ALL --security-opt=no-new-privileges:true.",
+  "results_artifact": "benchmarks/results/phase2_isolated_competitor_benchmark.json",
   "container_isolation_requirements": {
     "user": "65534:65534",
     "network": "none",
@@ -57,7 +58,7 @@
     {
       "id": "mcp-lattice",
       "repo": "https://github.com/panavinsingh/MCP-Lattice",
-      "commit": "e9e4bace6c92d8f8b288673db65a8a4b2b9e4f5a",
+      "commit": "e9e4bace6cf1217e6545a22b49a387c0f599f14f",
       "license": "Apache-2.0",
       "eligible_workloads": ["W6", "W7"],
       "external_inference_required": false,

@@ -19,15 +19,16 @@
 - **Campaign `CAPISPECT-001` (`v0.6.0rc1`):** Nomenclature due diligence (`docs/NAME_CLEARANCE.md`), in-place public repository rename (`Colby-Blaine/capispect`), package/CLI/schema/rule namespace migration with backward read compatibility (`capispect.compat`), `v0.6.0rc1` Pre-Release, and read-only source-level comparative reconnaissance across 7 public MCP security repositories.
 - **Campaign `CAPISPECT-002` (Specialization & Empirical Assurance):** Expanded source-level corpus to 9 repositories (`MCP-Lattice`, `AgentShield`) + adjacent research synthesis (`docs/RESEARCH_LANDSCAPE.md`); froze W5/W6/W7 calibration suite (`140b688c9529`); fortified with branch coverage, Hypothesis property invariants, binary/text fuzzing, and an exhaustive reference graph oracle (`docs/ASSURANCE_VERIFICATION.md`); implemented optional Ed25519 baseline signing + TUF-inspired `TrustedBaselineState` (`docs/CRYPTOGRAPHIC_ASSURANCE.md`), SARIF/MCPRadar/Cisco/MCP-Aegis external ingestion & 6-relation correlation (`docs/EXTERNAL_EVIDENCE.md`), counterfactual change simulation (`capispect simulate`, `docs/COUNTERFACTUAL_ANALYSIS.md`), and policy synthesis research (`docs/POLICY_SYNTHESIS_RESEARCH.md`); `22` exported JSON Schemas, `110` passing tests.
 
+- **Post-`CAPISPECT-002` Isolation & Empirical Closure:** Live-verified `isolated_runner.py` on Podman `5.8.10` / WSL2 Linux cgroupv2 (`tests/security/test_live_container_isolation.py` — 9 isolation properties verified; fixed timeout `kill`-before-`rm` cleanup race), and executed the pinned 5-peer W5/W6/W7 competitor benchmark strictly inside hardened `--network=none` Podman containers (`benchmarks/run_isolated_competitor_benchmark.py`, `benchmarks/results/phase2_isolated_competitor_benchmark.json`).
+
 ---
 
-## Prioritized Next Objectives (Post-`CAPISPECT-002`)
+## Prioritized Next Objectives
 
-1. **Linux Container Live Verification & Isolated Competitor Benchmark:** Execute `isolated_runner.py` and the pinned W5/W6/W7 competitor container manifest on a Linux Docker/Podman host.
+1. **Interactive Stdio-over-Container Bridging:** Wire live-verified `isolated_runner.py` stdio bridging into `mcp_discovery.py` so `discover --require-isolation` operates end-to-end on Linux/Podman hosts.
 2. **Two-Tier Advisory Policy Synthesis (`CAPISPECT-003`):** Implement built-in Weighted Hitting Set + optional `[synthesis]` Z3/MaxSAT solver with UNSAT-core counterexamples verified closed-loop via `capispect simulate` (`docs/POLICY_SYNTHESIS_RESEARCH.md`).
-3. **Interactive Stdio-over-Container Bridging:** Wire `isolated_runner.py` stdio bridging into `mcp_discovery.py` so `discover --require-isolation` operates end-to-end on Linux.
-4. **Deterministic Unicode De-Obfuscation in `CS-003`:** Harden lexical prompt-injection checks against Variation-Selector, Unicode-Tag, and homoglyph smuggling.
-5. **PyPI Distribution & Next Public Release:** Pending explicit human authorization.
+3. **Deterministic Unicode De-Obfuscation in `CS-003`:** Harden lexical prompt-injection checks against Variation-Selector, Unicode-Tag, and homoglyph smuggling.
+4. **PyPI Distribution & Next Public Release:** Pending explicit human authorization.
 
 ### Explicitly Out of Scope (Avoided Redundant Directions)
 - Multi-language CFG/taint SAST compilers, 14-client workstation/binary-signing agents, general-purpose functional YAML `tools/call` test runners, raw YARA/Sigma/fuzzing signature races, and online CVE/SIEM platforms (see `docs/STRATEGIC_RECOMMENDATION.md` §3).

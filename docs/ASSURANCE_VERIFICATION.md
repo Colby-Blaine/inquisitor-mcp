@@ -80,6 +80,25 @@ Implemented in [`tests/security/test_graph_oracle.py`](../tests/security/test_gr
 
 ## 5. Live Container Isolation Verification Status (§5.4)
 
-- **Status:** **BLOCKED — UNVERIFIED LIVE** (Windows 11 host has no `docker`, `podman`, or `wsl` installed).
-- **Existing Restrictions Preserved:** `run_bounded_isolated_command()` defaults to `allow_experimental_unverified=False`, `validate_isolation_spec()` refuses root UID and container socket mounts, and `mcp_discovery.py:403-407` fails closed (`IsolationUnavailableError`) when `require_isolation=True` (noting also that interactive stdio-over-container bridging is not yet wired into `discover`).
-- No claim of verified live container isolation is made.
+- **Status:** **LIVE-VERIFIED ON PODMAN 5.8.10 / WSL2 LINUX CGROUPV2** (`tests/security/test_live_container_isolation.py` — `4 passed in 6.79s`).
+- **Environment:** Windows 11 host (`Windows-11-10.0.26300`) running **Podman `5.8.10`** backed by WSL2 (`3.0.5.0`, Linux kernel `6.18.58.1-1`, cgroupv2 with `cpuset cpu io memory hugetlb pids rdma` controllers active) using digest-pinned `docker.io/library/python@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217`.
+
+### Verified Isolation Properties
+
+| Control | Live Test Probe | Observed Result |
+|---|---|---|
+| Non-privileged UID/GID | `os.getuid()`, `os.getgid()` inside container | **`65534:65534`** (`nobody:nogroup`) |
+| Dropped Linux capabilities & privilege escalation lock | `/proc/self/status` `CapEff` & `NoNewPrivs` | **`CapEff: 0000000000000000`**, **`NoNewPrivs: 1`** |
+| Host credential isolation | Synthetic `CAPISPECT_HOST_CANARY_SECRET` in host env | **`False`** (completely absent inside container) |
+| Host filesystem confinement | Check `/mnt/c/Windows` and `/mnt/d` | **`False`** (unrelated host filesystems invisible) |
+| Read-only rootfs & fixture mount | Write to `/` and `/fixtures/tamper.txt`; write to `/tmp` | **`EROFS` (errno 30)** on `/` and `/fixtures`; writable bounded `noexec,nosuid` `/tmp` tmpfs |
+| Network isolation (`--network=none`) | Outbound TCP connect to `1.1.1.1:443` | **`ENETUNREACH` (errno 101)** |
+| Cgroupv2 resource limits & OOM kill | Verify `memory.max`/`cpu.max`/`pids.max`; allocate `160 MiB` in `64m` cap; spawn `30` children in `pids=8` cap | **`memory.max=134217728`**, **`cpu.max=50000 100000`**, **`pids.max=32`**; **OOM `SIGKILL` (`RC=137`)**; **fork blocked (`PIDS_BLOCKED`)** |
+| Execution deadline & descendant termination | Spawn `sleep 300` child + sleep under `timeout_seconds=2.5` | Raises `IsolationUnavailableError` in `< 8s`; **zero** lingering `capispect-iso-*` containers |
+| Fail-closed unsupported configs | Root UID (`0:0`), `network_mode="bridge"`, `/var/run/docker.sock` mount, default opt-in guard | All rejected before process launch (`IsolationUnavailableError`) |
+
+### Real Defects & Platform Findings Caught During Live Verification
+
+1. **Timeout Cleanup Race Fixed (`src/capispect/execution/isolated_runner.py`):** Live testing caught that calling `podman rm -f <name>` alone with a `10.0s` subprocess timeout raced against Podman's default `10s` `SIGTERM` stop grace window, allowing timed-out containers and descendant `sleep` processes to linger briefly after the caller timed out. `_force_remove_container()` now invokes `[runtime, "kill", container_name]` (immediate `SIGKILL` to PID 1 and all descendants in the container PID namespace) before `[runtime, "rm", "-f", container_name]`, eliminating the race window.
+2. **Default Rootless WSL2 Cgroup Delegation Fail-Closed Behavior:** On default rootless Podman WSL2 (`cgroup_manager = "cgroupfs"` with empty `/sys/fs/cgroup/cgroup.subtree_control`), `crun` fails closed (`open memory.max for writing: No such file or directory`) rather than silently dropping `--memory`/`--cpus`/`--pids-limit`. Real cgroupv2 enforcement requires either delegated systemd cgroups on native Linux or `podman machine set --rootful` on the disposable WSL2 VM (while containers themselves still execute strictly as `65534:65534` with `--cap-drop=ALL`).
+3. **Remaining Explicit Scope Boundary:** `run_bounded_isolated_command()` continues to require explicit `allow_experimental_unverified=True` opt-in across heterogeneous user hosts, and interactive MCP stdio-over-container bridging inside `discover_approved_target(..., require_isolation=True)` (`src/capispect/collectors/mcp_discovery.py:403-407`) remains unwired and fail-closed (`IsolationUnavailableError`).

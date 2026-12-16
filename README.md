@@ -106,6 +106,7 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 - **Frozen 24-Case Held-Out Controlled Corpus (`SHA-256: be5dd4a52e13...`, zero post-run rule tuning):** `11/12` positive cases detected (`91.7%` recall, 95% CI `[64.6%, 98.5%]`), `0/10` false positives (`100%` precision, 95% CI `[74.1%, 100%]`), `F1 = 0.957`, `2/2` indeterminate cases detected, `100%` deterministic reproducibility (`1.80 ms` mean). *Small synthetic corpus results do not imply universal real-world detection.*
 - **Exploratory Offline Audit of 8 Pinned Open-Source MCP Servers:** Audited strictly offline (`audit-source` + `audit-deps`, zero code execution), surfacing concrete real-world static gaps (indirect TypeScript tool registration and monorepo root lockfile placement). Exploratory findings are unlabeled and not claimed as confirmed vulnerabilities.
 - **7-Scenario Controlled Composite Capability Graph Comparison:** Role- and policy-aware capability graphs achieved `TP=2/2`, `FP=0/3` vs. `TP=2/2`, `FP=2/3` for stateless flat fleet rules (`0.11–0.39 ms` per scenario).
+- **Isolated Container Comparative Benchmark (W5–W7, 36 Cases, `SHA-256: 140b688c9529`):** Five pinned deterministic peers (`MCPRadar`, `MCPSec`, `MSCC`, `MCTS`, `MCP-Lattice`) were executed strictly inside hardened `--network=none` Podman 5.8.10 containers against synthetic fixtures (unsupported capabilities reported as `N/A`, never FN). On custom enterprise composite capability analysis (`W6`), Capispect achieved `F1 = 1.000` across `12/12` cases (with `2/2` uncertainty tracking) vs. `0.000–0.333` across peers ([docs/EMPIRICAL_COMPARISON.md](docs/EMPIRICAL_COMPARISON.md)).
 
 ---
 
@@ -114,7 +115,7 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 - **Deterministic lexical ceiling:** Polite social-engineering prompt injection without trigger syntax remains a known false negative of `CS-003`.
 - **Static analysis boundaries:** Indirect TypeScript handler registration (`0` handlers detected on 2 real TS repos) and monorepo root lockfile layouts remain known limitations.
 - **Pattern-based secret redaction:** Centralized redaction catches common token formats (AWS, GitHub, API keys, PEM blocks, Bearer headers), but cannot guarantee removal of arbitrary unstructured confidential data; treat raw evidence bundles as sensitive.
-- **Unverified live container isolation:** Live Linux container execution (`isolated_container`) requires a Linux Docker/Podman host and remains experimental/unverified on the Windows validation environment.
+- **Container isolation operational scope:** `capispect.execution.isolated_runner` has been live-verified on Podman `5.8.10` / WSL2 Linux cgroupv2 (`tests/security/test_live_container_isolation.py`, verifying non-root UID, host env/FS confinement, `--read-only`, `--network=none`, kernel OOM/PID limits, and immediate `kill`+`rm -f` descendant cleanup), but continues to require explicit `allow_experimental_unverified=True` opt-in across heterogeneous hosts (default rootless WSL2 without delegated cgroupv2 fails closed). Interactive MCP stdio-over-container bridging inside `discover --require-isolation` remains unwired and fail-closed.
 
 ---
 
