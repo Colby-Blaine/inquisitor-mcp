@@ -1,5 +1,5 @@
 {
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
   "deployment_context_supplied": true,
   "edges": [
     {
@@ -243,9 +243,9 @@
       "target_id": "resource:reference-b:helpdesk://policies/sla-matrix"
     }
   ],
-  "generated_at": "2026-12-16T01:37:39.591685+00:00",
+  "generated_at": "2026-12-16T07:25:24.301912+00:00",
   "graph_fingerprint": "c68e0f4b68934873287e76c9f56246e72527da5291e1188afbc02e761ff1d345",
-  "inquisitor_version": "0.5.0rc2",
+  "inquisitor_version": "0.6.0rc1",
   "limits_applied": {
     "max_graph_edges": 10000,
     "max_graph_nodes": 2000,
@@ -659,7 +659,7 @@
       ]
     }
   ],
-  "schema_version": "inquisitor.capability_graph/v1",
+  "schema_version": "capispect.capability_graph/v1",
   "summary": {
     "edge_count": 18,
     "node_count": 14,

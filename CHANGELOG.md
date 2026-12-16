@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to INQUISITOR are documented in this file.
+All notable changes to Capispect (formerly INQUISITOR) are documented in this file.
+
+## [0.6.0rc1] — 2026-12-16 (Rebranding to Capispect, Tag `v0.6.0rc1`)
+
+### Changed
+- **Project Renamed (`INQUISITOR` -> `Capispect`):** Renamed the repository (`capispect`), Python distribution and import package (`capispect`), CLI executable (`capispect`), JSON Schema namespace (`capispect.*`), fingerprint algorithm identifier (`capispect-canonical-sha256-v1`), and security rule IDs (`IQ-001`..`IQ-503` -> `CS-001`..`CS-503`) to avoid existing package namespace conflicts (`inquisitor-mcp` on PyPI). See `docs/NAME_CLEARANCE.md` and `docs/REBRANDING.md`.
+- **Legacy Compatibility (`src/capispect/compat.py`):** Added backward-compatible reading of legacy `inquisitor.*/v1` snapshots, baselines, reports, and `IQ-XXX` rule aliases in CLI/suppressions while preserving all historical Git commits, tags, frozen corpora, and benchmark results untouched.
+- **No Rule Semantic Changes:** Underlying security check logic is unchanged; all 73 tests and historical benchmark metrics reproduce identically.
 
 ## [0.5.0rc3] — 2026-12-15 (Cross-Platform Hosted CI & Public Pre-Release, Tag `v0.5.0rc3`)
 

@@ -1,7 +1,7 @@
 {
   "actionable_findings_exceeding_threshold": 0,
   "active_findings_count": 0,
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
   "baseline_authenticity": {
     "approval_binding_ok": true,
     "baseline_sequence": 1,
@@ -32,15 +32,15 @@
       "satisfied": true
     }
   ],
-  "evaluated_at": "2026-12-16T01:37:39.576088+00:00",
-  "evidence_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+  "evaluated_at": "2026-12-16T07:25:24.286139+00:00",
+  "evidence_fingerprint": "3f52dc58d6240c646d2aba28e3dc20e96829b3def3863fd944f918ac67da92fc",
   "exit_code": 0,
   "expired_suppression_ids": [],
   "indeterminate_findings_count": 0,
-  "inquisitor_version": "0.5.0rc2",
+  "inquisitor_version": "0.6.0rc1",
   "reasons": [],
   "regression_policy_passed": true,
-  "schema_version": "inquisitor.gate_result/v1",
+  "schema_version": "capispect.gate_result/v1",
   "state": "passed",
   "suppressed_findings": [],
   "target_id": "reference-a"

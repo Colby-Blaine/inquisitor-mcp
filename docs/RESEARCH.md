@@ -1,18 +1,18 @@
-# INQUISITOR — Prior Art, Standards, and Research Foundation
+# Capispect — Prior Art, Standards, and Research Foundation
 
 *Last updated: 2026-12-15*
 
-This document establishes the technical standards, security research, and prior art informing INQUISITOR's architecture. It distinguishes verified facts from unverified assumptions and avoids unsupported novelty claims.
+This document establishes the technical standards, security research, and prior art informing Capispect's architecture. It distinguishes verified facts from unverified assumptions and avoids unsupported novelty claims.
 
 ---
 
 ## 1. Official MCP Specifications & Security Guidance
 
-| Source | Version / Date | URL | Relevance to INQUISITOR |
+| Source | Version / Date | URL | Relevance to Capispect |
 |---|---|---|---|
 | Model Context Protocol Specification | `2025-03-26`, `2025-06-18`, `2025-11-25` | https://modelcontextprotocol.io/specification | Defines `initialize`, `tools/list`, `resources/list`, `resources/templates/list`, `prompts/list`, `ToolAnnotations`, `outputSchema`, Streamable HTTP transport, and OAuth 2.1 authorization framework. |
 | MCP Security Best Practices | 2025–2026 | https://modelcontextprotocol.io/specification/draft/basic/security_best_practices | Explicitly states that clients MUST treat `ToolAnnotations` as untrusted unless from a trusted server; covers confused deputy risks, token passthrough, session ID handling, and OAuth 2.1 + PKCE + RFC 8707 resource indicators. |
-| MCP Python SDK (`mcp`) | 1.x (MIT License) | https://github.com/modelcontextprotocol/python-sdk | Reference client/server protocol implementation used by INQUISITOR's controlled local discovery adapter and synthetic reference servers. |
+| MCP Python SDK (`mcp`) | 1.x (MIT License) | https://github.com/modelcontextprotocol/python-sdk | Reference client/server protocol implementation used by Capispect's controlled local discovery adapter and synthetic reference servers. |
 
 ### Key Protocol Observations Relevant to Assessment
 
@@ -72,7 +72,7 @@ This document establishes the technical standards, security research, and prior 
 
 ## 5. Comparison Matrix & Differentiation Opportunities
 
-| Dimension | Snyk Agent Scan | Cisco MCP Scanner | INQUISITOR (Target Design) |
+| Dimension | Snyk Agent Scan | Cisco MCP Scanner | Capispect (Target Design) |
 |---|---|---|---|
 | **Offline, Zero-LLM Core** | Partial (cloud API for full scan) | Partial (YARA offline; full requires LLM/API) | **Core invariant** — 100% deterministic local execution |
 | **Explicit Epistemic States** | Binary / risk alerts | Severity alerts | **Distinguishes confirmed violations, suspected weaknesses, informational, and indeterminate** |
@@ -83,7 +83,7 @@ This document establishes the technical standards, security research, and prior 
 
 ### Realistic Differentiation (Without Overclaiming Novelty)
 
-INQUISITOR does **not** claim to invent MCP tool poisoning detection or definition hash pinning — those concepts were established by Invariant Labs, OWASP, CSA, and Cisco. Instead, INQUISITOR's engineering contribution lies in:
+Capispect does **not** claim to invent MCP tool poisoning detection or definition hash pinning — those concepts were established by Invariant Labs, OWASP, CSA, and Cisco. Instead, Capispect's engineering contribution lies in:
 
 1. **Strict Determinism & Reproducibility:** Every finding and baseline fingerprint is reproducible offline without LLM non-determinism or hosted APIs.
 2. **Epistemic Rigor:** Explicitly separating directly observable protocol/schema facts from inferred risks and `indeterminate` (unverifiable) conditions.
@@ -94,7 +94,7 @@ INQUISITOR does **not** claim to invent MCP tool poisoning detection or definiti
 
 ## 6. Licensing Constraints & Attribution
 
-- INQUISITOR is licensed under the **MIT License** (superseding the initial provisional Apache-2.0 draft; fully compatible with MIT/BSD-3-Clause runtime dependencies such as `mcp`, `pydantic`, `jsonschema`, and `httpx`).
+- Capispect is licensed under the **MIT License** (superseding the initial provisional Apache-2.0 draft; fully compatible with MIT/BSD-3-Clause runtime dependencies such as `mcp`, `pydantic`, `jsonschema`, and `httpx`).
 - No code, YARA rules, or proprietary signatures are copied from Snyk Agent Scan or Cisco MCP Scanner.
 - OWASP standards are referenced by citation and conceptual mapping under CC BY-SA 4.0 attribution norms.
 

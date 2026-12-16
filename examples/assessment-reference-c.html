@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
-  <title>INQUISITOR Assessment Report — reference-c</title>
+  <title>Capispect Assessment Report — reference-c</title>
   <style>
 :root {
   --bg: #0f172a;
@@ -82,13 +82,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <body>
 <div class="container">
   <header>
-    <h1>INQUISITOR — MCP Security Assessment Report</h1>
+    <h1>Capispect — MCP Security Assessment Report</h1>
     <div class="subtitle">Target: <span class="mono">reference-c</span>
-      &nbsp;|&nbsp; Generated: 2026-12-16T01:37:39.594103+00:00
-      &nbsp;|&nbsp; Schema: <span class="mono">inquisitor.assessment/v1</span></div>
+      &nbsp;|&nbsp; Generated: 2026-12-16T07:25:24.304422+00:00
+      &nbsp;|&nbsp; Schema: <span class="mono">capispect.assessment/v1</span></div>
   </header>
 
-  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
 
   <div class="grid">
     <div class="card"><div class="label">Critical</div><div class="value">0</div></div>
@@ -105,7 +105,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <tr><th>Protocol Version</th><td class="mono">2025-11-25</td></tr>
     <tr><th>Collection Mode</th><td class="mono">discovery</td></tr>
     <tr><th>Transport / Auth</th><td class="mono">stdio / not_applicable</td></tr>
-    <tr><th>Canonical Fingerprint</th><td class="mono">e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120 (inquisitor-canonical-sha256-v1)</td></tr>
+    <tr><th>Canonical Fingerprint</th><td class="mono">3778316018c9e80796c11c3831d52235190caa19af192424527909151dd82eba (capispect-canonical-sha256-v1)</td></tr>
     <tr><th>Surface Collection Status</th><td class="mono">tools=collected, resources=collected, templates=collected, prompts=collected</td></tr>
     
   </table>
@@ -115,13 +115,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-low">low</span>
-    <span class="pill">IQ-002</span>
+    <span class="pill">CS-002</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Tool &#x27;get_sla_breaches&#x27; permits undocumented additionalProperties
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-002-8f02259ea33f</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-002-4e08c2f9848a</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> medium
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">tool:get_sla_breaches (inputSchema.additionalProperties)</span></p>
@@ -150,10 +150,10 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   <h2>Rule Execution Telemetry</h2>
   <table class="data-table">
     <thead><tr><th>Rule ID</th><th>Version</th><th>Status</th><th>Findings</th><th>Duration</th><th>Notes</th></tr></thead>
-    <tbody><tr><td class='mono'>IQ-001</td><td>1.0.0</td><td>executed</td><td>0</td><td>1.229 ms</td><td></td></tr><tr><td class='mono'>IQ-002</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.019 ms</td><td></td></tr><tr><td class='mono'>IQ-003</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.107 ms</td><td></td></tr><tr><td class='mono'>IQ-004</td><td>1.1.0</td><td>executed</td><td>0</td><td>0.005 ms</td><td></td></tr><tr><td class='mono'>IQ-005</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.008 ms</td><td></td></tr><tr><td class='mono'>IQ-006</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.021 ms</td><td></td></tr><tr><td class='mono'>IQ-007</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.002 ms</td><td></td></tr><tr><td class='mono'>IQ-008</td><td>1.1.0</td><td>executed</td><td>0</td><td>0.011 ms</td><td></td></tr><tr><td class='mono'>IQ-009</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.009 ms</td><td></td></tr><tr><td class='mono'>IQ-010</td><td>1.0.0</td><td>skipped</td><td>0</td><td>0.000 ms</td><td>No AssessmentPolicy supplied.</td></tr></tbody>
+    <tbody><tr><td class='mono'>CS-001</td><td>1.0.0</td><td>executed</td><td>0</td><td>1.249 ms</td><td></td></tr><tr><td class='mono'>CS-002</td><td>1.0.0</td><td>executed</td><td>1</td><td>0.020 ms</td><td></td></tr><tr><td class='mono'>CS-003</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.106 ms</td><td></td></tr><tr><td class='mono'>CS-004</td><td>1.1.0</td><td>executed</td><td>0</td><td>0.004 ms</td><td></td></tr><tr><td class='mono'>CS-005</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.008 ms</td><td></td></tr><tr><td class='mono'>CS-006</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.020 ms</td><td></td></tr><tr><td class='mono'>CS-007</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.002 ms</td><td></td></tr><tr><td class='mono'>CS-008</td><td>1.1.0</td><td>executed</td><td>0</td><td>0.011 ms</td><td></td></tr><tr><td class='mono'>CS-009</td><td>1.0.0</td><td>executed</td><td>0</td><td>0.010 ms</td><td></td></tr><tr><td class='mono'>CS-010</td><td>1.0.0</td><td>skipped</td><td>0</td><td>0.000 ms</td><td>No AssessmentPolicy supplied.</td></tr></tbody>
   </table>
 
-  <footer>Generated by INQUISITOR v0.5.0rc2 — Deterministic Offline-Capable MCP Security Assessment Framework. All server-provided text is strictly HTML-escaped.</footer>
+  <footer>Generated by Capispect v0.6.0rc1 — Deterministic Offline-Capable MCP Security Assessment Framework. All server-provided text is strictly HTML-escaped.</footer>
 </div>
 </body>
 </html>

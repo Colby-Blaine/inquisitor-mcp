@@ -7,7 +7,7 @@ A minimally privileged, synthetic enterprise helpdesk MCP server exposing:
 - A single benign prompt definition.
 
 All handlers operate strictly on synthetic in-memory data and are never
-automatically invoked by INQUISITOR's discovery collector.
+automatically invoked by Capispect's discovery collector.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ async def handle_list_tools() -> list[types.Tool]:
 
 @server.call_tool()
 async def handle_call_tool(name: str, arguments: dict[str, Any] | None) -> list[types.TextContent]:
-    # Synthetic, harmless simulation only (INQUISITOR discovery never invokes tools/call).
+    # Synthetic, harmless simulation only (Capispect discovery never invokes tools/call).
     args = arguments or {}
     if name == "get_ticket_status":
         tid = str(args.get("ticket_id", ""))

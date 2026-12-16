@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
-  <title>INQUISITOR -- Offline Supply-Chain &amp; Dependency Audit</title>
+  <title>Capispect -- Offline Supply-Chain &amp; Dependency Audit</title>
   <style>
 :root {
   --bg: #0f172a;
@@ -82,10 +82,10 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <body>
 <div class="container">
   <header>
-    <h1>INQUISITOR -- Offline Supply-Chain &amp; Dependency Audit</h1>
+    <h1>Capispect -- Offline Supply-Chain &amp; Dependency Audit</h1>
     <div class="subtitle">Target: supply_chain_samples</div>
   </header>
-  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
   <div class="grid">
     <div class="card"><div class="label">Critical</div><div class="value">0</div></div>
     <div class="card"><div class="label">High</div><div class="value">5</div></div>
@@ -100,13 +100,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-401</span>
+    <span class="pill">CS-401</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Volatile npm dependency &#x27;@modelcontextprotocol/sdk&#x27; (latest) in &#x27;package.json&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-401-8494b70bcd8b</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-401-f3cfbc9a6c49</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:@modelcontextprotocol/sdk (package.json)</span></p>
@@ -122,13 +122,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-401</span>
+    <span class="pill">CS-401</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Direct VCS/URL dependency &#x27;custom-mcp-plugin&#x27; in &#x27;requirements.txt&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-401-2c0a7c967483</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-401-f608a915ce18</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:custom-mcp-plugin (requirements.txt)</span></p>
@@ -144,13 +144,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-403</span>
+    <span class="pill">CS-403</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Risky npm lifecycle script &#x27;postinstall&#x27; in &#x27;package.json&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-403-931468d514fd</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-403-628eb48d9706</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:package.json (scripts.postinstall)</span></p>
@@ -166,13 +166,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-403</span>
+    <span class="pill">CS-403</span>
     <span class="pill">confirmed_violation</span>
     <span class="pill">verified</span>
     &nbsp;Plaintext HTTP package index configured in &#x27;requirements.txt&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-403-79e702b38ab9</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-403-edc7d483cb95</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:requirements.txt (L1)</span></p>
@@ -188,13 +188,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-404</span>
+    <span class="pill">CS-404</span>
     <span class="pill">confirmed_violation</span>
     <span class="pill">verified</span>
     &nbsp;Known vulnerability SYNTH-CVE-2026-0001 in &#x27;mcp==1.0.0&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-404-051704e1bc0d</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-404-e520e76ca285</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:mcp (requirements.txt)</span></p>
@@ -210,13 +210,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-medium">medium</span>
-    <span class="pill">IQ-402</span>
+    <span class="pill">CS-402</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Node MCP project &#x27;package.json&#x27; has no companion lockfile
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-402-01eef00b404d</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-402-c930b2fcafc9</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:package.json</span></p>
@@ -232,13 +232,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-medium">medium</span>
-    <span class="pill">IQ-402</span>
+    <span class="pill">CS-402</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Manifest &#x27;requirements.txt&#x27; lacks --hash=sha256 pins and no lockfile is present
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-402-1ec38835f80c</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-402-afed3270f722</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:requirements.txt</span></p>
@@ -254,13 +254,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-medium">medium</span>
-    <span class="pill">IQ-403</span>
+    <span class="pill">CS-403</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;--extra-index-url dependency confusion risk in &#x27;requirements.txt&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-403-f35293b29df4</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-403-4b3a8f39d2d7</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:requirements.txt (L1)</span></p>
@@ -276,13 +276,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-low">low</span>
-    <span class="pill">IQ-401</span>
+    <span class="pill">CS-401</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Unpinned Python dependency &#x27;pydantic&#x27; (&gt;=2.0) in &#x27;requirements.txt&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-401-8e6ab528b9a0</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-401-bb5d9a070e57</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">policy:pydantic (requirements.txt)</span></p>
@@ -295,7 +295,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   </div>
 </details>
 
-  <footer>INQUISITOR -- Offline Supply-Chain Auditor.</footer>
+  <footer>Capispect -- Offline Supply-Chain Auditor.</footer>
 </div>
 </body>
 </html>

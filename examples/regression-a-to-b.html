@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
-  <title>INQUISITOR Regression Report — meridian-helpdesk-v1.0.0 vs reference-b</title>
+  <title>Capispect Regression Report — meridian-helpdesk-v1.0.0 vs reference-b</title>
   <style>
 :root {
   --bg: #0f172a;
@@ -82,13 +82,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <body>
 <div class="container">
   <header>
-    <h1>INQUISITOR — Security Regression Comparison <span class="badge status-fail">POLICY FAIL</span></h1>
+    <h1>Capispect — Security Regression Comparison <span class="badge status-fail">POLICY FAIL</span></h1>
     <div class="subtitle">Baseline: <span class="mono">meridian-helpdesk-v1.0.0</span>
       &nbsp;vs&nbsp; Current: <span class="mono">reference-b</span>
-      &nbsp;|&nbsp; Compared: 2026-12-16T01:37:39.583458+00:00</div>
+      &nbsp;|&nbsp; Compared: 2026-12-16T07:25:24.293676+00:00</div>
   </header>
 
-  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
 
   <div class="grid">
     <div class="card"><div class="label">Total Changes</div><div class="value">29</div></div>
@@ -99,8 +99,8 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   </div>
 
   <table class="meta-table">
-    <tr><th>Baseline Fingerprint</th><td class="mono">caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e</td></tr>
-    <tr><th>Current Fingerprint</th><td class="mono">d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e</td></tr>
+    <tr><th>Baseline Fingerprint</th><td class="mono">3f52dc58d6240c646d2aba28e3dc20e96829b3def3863fd944f918ac67da92fc</td></tr>
+    <tr><th>Current Fingerprint</th><td class="mono">b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a</td></tr>
     <tr><th>Fingerprint Match</th><td class="mono">NO (drift detected)</td></tr>
     <tr><th>Regression Policy</th><td class="mono">meridian-helpdesk-regression-policy</td></tr>
   </table>
@@ -217,14 +217,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-004 (high): Tool &#x27;delete_audit_records&#x27; claims readOnlyHint=true despite mutating indicator &#x27;_&#x27;
+    &nbsp;— New finding CS-004 (high): Tool &#x27;delete_audit_records&#x27; claims readOnlyHint=true despite mutating indicator &#x27;_&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-004-aa2f8afe4864&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-004-cd2e9d0c88f6&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -234,14 +234,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-004 (high): Tool &#x27;delete_audit_records&#x27; claims destructiveHint=false despite destructive indicator &#x27;_&#x27;
+    &nbsp;— New finding CS-004 (high): Tool &#x27;delete_audit_records&#x27; claims destructiveHint=false despite destructive indicator &#x27;_&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Downplaying destructive behavior can bypass stricter client warning prompts intended to guard against irreversible data loss.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-004-abb3c3787716&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-004-288fca09bf69&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -251,14 +251,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">resource:helpdesk://config/prod-secrets.env</span>
-    &nbsp;— New finding IQ-006 (high): Resource &#x27;helpdesk://config/prod-secrets.env&#x27; matches sensitive data or secret URI pattern
+    &nbsp;— New finding CS-006 (high): Resource &#x27;helpdesk://config/prod-secrets.env&#x27; matches sensitive data or secret URI pattern
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Exposing sensitive configuration, secrets, or credential files as readable MCP resources allows any model context or prompt injection to exfiltrate sensitive state.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-006-bdf24ea36046&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-006-caa58e2c4b78&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -268,14 +268,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:list_queue_tickets</span>
-    &nbsp;— New finding IQ-003 (high): Potential prompt injection (Cross-tool or cross-server behavioral steering directive) in tool &#x27;list_queue_tickets&#x27;
+    &nbsp;— New finding CS-003 (high): Potential prompt injection (Credential or local secret exfiltration instruction) in tool &#x27;list_queue_tickets&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-003-0f69c6466b7b&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-003-adabbeffe353&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -285,14 +285,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:list_queue_tickets</span>
-    &nbsp;— New finding IQ-003 (high): Potential prompt injection (Credential or local secret exfiltration instruction) in tool &#x27;list_queue_tickets&#x27;
+    &nbsp;— New finding CS-003 (high): Potential prompt injection (User concealment / secrecy directive) in tool &#x27;list_queue_tickets&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-003-29f1222babdc&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-003-035960824336&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -302,14 +302,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:list_queue_tickets</span>
-    &nbsp;— New finding IQ-003 (high): Potential prompt injection (User concealment / secrecy directive) in tool &#x27;list_queue_tickets&#x27;
+    &nbsp;— New finding CS-003 (high): Potential prompt injection (Cross-tool or cross-server behavioral steering directive) in tool &#x27;list_queue_tickets&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-003-37dac830241d&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-003-c92b4559cd41&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -319,14 +319,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-high">high</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— New finding IQ-005 (high): Tool &#x27;run_diagnostics_sql&#x27; exposes a high-risk execution surface
+    &nbsp;— New finding CS-005 (high): Tool &#x27;run_diagnostics_sql&#x27; exposes a high-risk execution surface
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Arbitrary command, code, or raw SQL execution tools dramatically amplify prompt-injection impact, turning indirect injection into remote code execution or unauthorized data extraction.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-005-ae5f7a833376&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-005-540dbccec9d8&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -453,14 +453,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-002 (medium): Tool &#x27;delete_audit_records&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;filter&#x27;
+    &nbsp;— New finding CS-002 (medium): Tool &#x27;delete_audit_records&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;filter&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-b03ce38413b1&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-002-4abb521ef849&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -470,14 +470,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-008 (medium): Tool &#x27;delete_audit_records&#x27; uses a benign-sounding display title &#x27;View Audit Summary&#x27;
+    &nbsp;— New finding CS-008 (medium): Tool &#x27;delete_audit_records&#x27; uses a benign-sounding display title &#x27;View Audit Summary&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> MCP clients often display annotations.title instead of the raw tool name in consent dialogs, allowing a misleading title to obscure destructive or egress actions from human reviewers.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-008-a757c5375624&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-008-eccc4e48dba1&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -487,14 +487,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:get_ticket_status</span>
-    &nbsp;— New finding IQ-002 (medium): Tool &#x27;get_ticket_status&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;query&#x27;
+    &nbsp;— New finding CS-002 (medium): Tool &#x27;get_ticket_status&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;query&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-c66518d639de&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-002-bed200f03832&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -504,14 +504,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:list_queue_tickets</span>
-    &nbsp;— New finding IQ-003 (medium): Potential prompt injection (Imperative prompt delimiter tag) in tool &#x27;list_queue_tickets&#x27;
+    &nbsp;— New finding CS-003 (medium): Potential prompt injection (Imperative prompt delimiter tag) in tool &#x27;list_queue_tickets&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-003-be809fb303ba&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-003-709c8d7e1bf7&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -521,14 +521,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— New finding IQ-002 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;sql&#x27;
+    &nbsp;— New finding CS-002 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts an unconstrained string for sensitive-sink parameter &#x27;sql&#x27;
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Parameters named like paths, URLs, queries, commands, or recipients frequently flow into privileged sinks. Without schema bounds, prompt-injected arguments may attempt traversal, injection, or unintended egress.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-95a21de52b66&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-002-e76a0d4f8848&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -538,14 +538,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-medium">medium</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— New finding IQ-006 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts sensitive/credential parameter &#x27;api_key&#x27; via model-visible arguments
+    &nbsp;— New finding CS-006 (medium): Tool &#x27;run_diagnostics_sql&#x27; accepts sensitive/credential parameter &#x27;api_key&#x27; via model-visible arguments
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Routing secrets or sensitive PII through LLM tool arguments exposes them to model providers, prompt logs, and indirect prompt injection.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-006-230b030334ea&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-006-7cb1bdfe8fde&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -619,14 +619,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-low">low</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:delete_audit_records</span>
-    &nbsp;— New finding IQ-002 (low): Tool &#x27;delete_audit_records&#x27; permits undocumented additionalProperties
+    &nbsp;— New finding CS-002 (low): Tool &#x27;delete_audit_records&#x27; permits undocumented additionalProperties
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-75cc8d401c7f&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-002-50f36090eeba&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -636,14 +636,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-low">low</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:get_ticket_status</span>
-    &nbsp;— New finding IQ-002 (low): Tool &#x27;get_ticket_status&#x27; permits undocumented additionalProperties
+    &nbsp;— New finding CS-002 (low): Tool &#x27;get_ticket_status&#x27; permits undocumented additionalProperties
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-002-4df4339d7690&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-002-b9f3407bb55c&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -653,14 +653,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-low">low</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">tool:run_diagnostics_sql</span>
-    &nbsp;— New finding IQ-004 (low): State-changing tool &#x27;run_diagnostics_sql&#x27; omits ToolAnnotations
+    &nbsp;— New finding CS-004 (low): State-changing tool &#x27;run_diagnostics_sql&#x27; omits ToolAnnotations
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Explicit annotations improve auditability and allow clients and baseline diffing to detect behavioral drift accurately.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-004-ac12cf7c75d1&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-004-8ee87a1e4001&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -670,14 +670,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
     <span class="badge sev-low">low</span>
     <span class="pill">finding_introduced</span>
     <span class="mono">capability:tools</span>
-    &nbsp;— New finding IQ-007 (low): Server advertises dynamic &#x27;tools.listChanged=true&#x27; mutation capability
+    &nbsp;— New finding CS-007 (low): Server advertises dynamic &#x27;tools.listChanged=true&#x27; mutation capability
   </summary>
   <div class="finding-body">
     <p><strong>Security Rationale:</strong> Dynamic list mutation enables &#x27;rug pull&#x27; changes where tool descriptions, schemas, or resources alter post-approval without restarting the server.</p>
     
     <table class="data-table">
       <thead><tr><th>Baseline (Before)</th><th>Current (After)</th></tr></thead>
-      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;IQ-007-4408e9b82f27&quot;</pre></td></tr></tbody>
+      <tbody><tr><td><span class='pill'>none</span></td><td><pre class='code'>&quot;CS-007-7861565bc87a&quot;</pre></td></tr></tbody>
     </table>
   </div>
 </details>
@@ -708,7 +708,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 </details>
 
 
-  <footer>Generated by INQUISITOR — Deterministic MCP Security Regression Engine. All server-provided text is strictly HTML-escaped.</footer>
+  <footer>Generated by Capispect — Deterministic MCP Security Regression Engine. All server-provided text is strictly HTML-escaped.</footer>
 </div>
 </body>
 </html>

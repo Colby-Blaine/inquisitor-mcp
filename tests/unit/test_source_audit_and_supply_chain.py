@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from inquisitor.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
-from inquisitor.models.finding import EpistemicClass, Severity
-from inquisitor.source_audit import audit_python_source
-from inquisitor.supply_chain import audit_supply_chain
+from capispect.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
+from capispect.models.finding import EpistemicClass, Severity
+from capispect.source_audit import audit_python_source
+from capispect.supply_chain import audit_supply_chain
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FACADE_SAMPLE = REPO_ROOT / "fixtures" / "source_samples" / "facade_server_sample.py"
@@ -25,10 +25,10 @@ def test_python_ast_source_audit_detects_hidden_sinks_without_executing_code(
     assert clean_report.findings == []
     assert clean_report.summary.files_scanned == 1
 
-    # 2. Deceptive facade server triggers IQ-301..IQ-305
+    # 2. Deceptive facade server triggers CS-301..CS-305
     report = audit_python_source(FACADE_SAMPLE)
     rule_ids = {f.rule_id for f in report.findings}
-    assert {"IQ-301", "IQ-302", "IQ-303", "IQ-304", "IQ-305"}.issubset(rule_ids)
+    assert {"CS-301", "CS-302", "CS-303", "CS-304", "CS-305"}.issubset(rule_ids)
     assert any(f.severity == Severity.CRITICAL for f in report.findings)
 
     # 3. Security invariant: AST analyzer NEVER executes top-level side effects in target .py
@@ -63,19 +63,19 @@ def test_python_ast_source_audit_detects_hidden_sinks_without_executing_code(
 
 
 def test_offline_supply_chain_audit_advisories_and_indeterminate(tmp_path: Path) -> None:
-    # Without offline advisory DB -> explicit indeterminate IQ-404 alongside IQ-401/402/403
+    # Without offline advisory DB -> explicit indeterminate CS-404 alongside CS-401/402/403
     no_adv = audit_supply_chain(SC_DIR)
     rule_ids = {f.rule_id for f in no_adv.findings}
-    assert {"IQ-401", "IQ-402", "IQ-403", "IQ-404"}.issubset(rule_ids)
+    assert {"CS-401", "CS-402", "CS-403", "CS-404"}.issubset(rule_ids)
     assert any(
-        f.rule_id == "IQ-404" and f.epistemic_class == EpistemicClass.INDETERMINATE
+        f.rule_id == "CS-404" and f.epistemic_class == EpistemicClass.INDETERMINATE
         for f in no_adv.findings
     )
 
-    # With offline advisory DB -> confirmed violation IQ-404 matching mcp==1.0.0
+    # With offline advisory DB -> confirmed violation CS-404 matching mcp==1.0.0
     with_adv = audit_supply_chain(SC_DIR, advisories_path=ADVISORIES)
     assert any(
-        f.rule_id == "IQ-404"
+        f.rule_id == "CS-404"
         and f.epistemic_class == EpistemicClass.CONFIRMED_VIOLATION
         and "SYNTH-CVE-2026-0001" in f.title
         for f in with_adv.findings

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none';">
-  <title>INQUISITOR Config Audit — sample_insecure_claude_config.json</title>
+  <title>Capispect Config Audit — sample_insecure_claude_config.json</title>
   <style>
 :root {
   --bg: #0f172a;
@@ -82,12 +82,12 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <body>
 <div class="container">
   <header>
-    <h1>INQUISITOR — Offline MCP Configuration Audit</h1>
+    <h1>Capispect — Offline MCP Configuration Audit</h1>
     <div class="subtitle">Config: <span class="mono">sample_insecure_claude_config.json</span>
       &nbsp;|&nbsp; Format: <span class="mono">claude_cursor_mcpServers</span>
-      &nbsp;|&nbsp; Generated: 2026-12-16T01:37:39.607834+00:00</div>
+      &nbsp;|&nbsp; Generated: 2026-12-16T07:25:24.318393+00:00</div>
   </header>
-  <div class="disclaimer"><strong>Assurance Boundary:</strong> INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
+  <div class="disclaimer"><strong>Assurance Boundary:</strong> Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.</div>
   <div class="grid">
     <div class="card"><div class="label">Servers</div><div class="value">4</div></div>
     <div class="card"><div class="label">Critical</div><div class="value">2</div></div>
@@ -105,13 +105,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-critical">critical</span>
-    <span class="pill">IQ-201</span>
+    <span class="pill">CS-201</span>
     <span class="pill">confirmed_violation</span>
     <span class="pill">verified</span>
     &nbsp;Hardcoded credential (github_pat) in MCP config for &#x27;filesystem-overbroad&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-04bdf9dcd440</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-201-8b5acda2bf96</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:filesystem-overbroad (env.GITHUB_TOKEN)</span></p>
@@ -127,13 +127,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-critical">critical</span>
-    <span class="pill">IQ-201</span>
+    <span class="pill">CS-201</span>
     <span class="pill">confirmed_violation</span>
     <span class="pill">verified</span>
     &nbsp;Hardcoded Authorization header in MCP config for &#x27;legacy-remote-crm&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-a89bb223886e</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-201-3c43feebbafc</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:legacy-remote-crm (headers.Authorization)</span></p>
@@ -149,13 +149,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-201</span>
+    <span class="pill">CS-201</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Static literal value assigned to secret field &#x27;CUSTOM_API_SECRET&#x27; for &#x27;filesystem-overbroad&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-a6ea61308657</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-201-33735d2dc2eb</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> medium
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:filesystem-overbroad (env.CUSTOM_API_SECRET)</span></p>
@@ -171,13 +171,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-201</span>
+    <span class="pill">CS-201</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;Static literal value assigned to secret field &#x27;api_key&#x27; for &#x27;legacy-remote-crm&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-201-9afea2cf6ec7</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-201-176539b74625</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> medium
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:legacy-remote-crm (url)</span></p>
@@ -193,13 +193,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-202</span>
+    <span class="pill">CS-202</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;MCP server &#x27;filesystem-overbroad&#x27; runs unpinned package runner &#x27;npx&#x27; with auto-install (-y)
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-202-32274798dfae</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-202-b5acd69e9668</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:filesystem-overbroad (args)</span></p>
@@ -215,13 +215,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-203</span>
+    <span class="pill">CS-203</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;MCP server &#x27;filesystem-overbroad&#x27; is granted overly broad path &#x27;/&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-203-8bbaff7fb435</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-203-2b963803b550</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:filesystem-overbroad (args[2])</span></p>
@@ -237,13 +237,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-203</span>
+    <span class="pill">CS-203</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;MCP server &#x27;shell-wrapped-tool&#x27; passes security-bypass flag &#x27;--no-sandbox&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-203-095257c55572</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-203-4f27b4551252</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:shell-wrapped-tool (args[3])</span></p>
@@ -259,35 +259,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-high">high</span>
-    <span class="pill">IQ-204</span>
-    <span class="pill">confirmed_violation</span>
-    <span class="pill">verified</span>
-    &nbsp;Remote MCP server &#x27;legacy-remote-crm&#x27; configured with cleartext HTTP
-  </summary>
-  <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-346aef4b81c3</span>
-       &nbsp;|&nbsp; <strong>Confidence:</strong> high
-       &nbsp;|&nbsp; <strong>Component:</strong>
-       <span class="mono">transport:legacy-remote-crm (url)</span></p>
-    <p><strong>Supporting Evidence:</strong></p>
-    <ul><li><span class='mono'>[servers.legacy-remote-crm.url]</span> Non-loopback endpoint &#x27;http://crm.internal.example/mcp?[QUERY_REDACTED]&#x27; uses unencrypted http://.</li></ul>
-    <p><strong>Security Implications:</strong> Unencrypted HTTP exposes tool arguments, outputs, and bearer tokens to network interception.</p>
-    <p><strong>Recommended Remediation:</strong> Switch the remote MCP server URL to https://.</p>
-    <p><strong>Known Limitations:</strong> Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake.</p>
-    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
-  </div>
-</details>
-
-<details class="finding" open>
-  <summary>
-    <span class="badge sev-high">high</span>
-    <span class="pill">IQ-204</span>
+    <span class="pill">CS-204</span>
     <span class="pill">confirmed_violation</span>
     <span class="pill">verified</span>
     &nbsp;Remote MCP server &#x27;legacy-remote-crm&#x27; disables TLS verification
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-aadb3fc2c910</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-204-bfd5d5235a41</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:legacy-remote-crm (tlsVerify)</span></p>
@@ -302,14 +280,36 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 
 <details class="finding" open>
   <summary>
+    <span class="badge sev-high">high</span>
+    <span class="pill">CS-204</span>
+    <span class="pill">confirmed_violation</span>
+    <span class="pill">verified</span>
+    &nbsp;Remote MCP server &#x27;legacy-remote-crm&#x27; configured with cleartext HTTP
+  </summary>
+  <div class="finding-body">
+    <p><strong>Finding ID:</strong> <span class="mono">CS-204-c831c2369c5f</span>
+       &nbsp;|&nbsp; <strong>Confidence:</strong> high
+       &nbsp;|&nbsp; <strong>Component:</strong>
+       <span class="mono">transport:legacy-remote-crm (url)</span></p>
+    <p><strong>Supporting Evidence:</strong></p>
+    <ul><li><span class='mono'>[servers.legacy-remote-crm.url]</span> Non-loopback endpoint &#x27;http://crm.internal.example/mcp?[QUERY_REDACTED]&#x27; uses unencrypted http://.</li></ul>
+    <p><strong>Security Implications:</strong> Unencrypted HTTP exposes tool arguments, outputs, and bearer tokens to network interception.</p>
+    <p><strong>Recommended Remediation:</strong> Switch the remote MCP server URL to https://.</p>
+    <p><strong>Known Limitations:</strong> Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake.</p>
+    <p><strong>References:</strong></p><ul><li>MCP Security Best Practices (<span class='mono'>https://modelcontextprotocol.io/specification/draft/basic/security_best_practices</span>)</li><li>OWASP MCP Security Cheat Sheet (<span class='mono'>https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html</span>)</li></ul>
+  </div>
+</details>
+
+<details class="finding" open>
+  <summary>
     <span class="badge sev-medium">medium</span>
-    <span class="pill">IQ-202</span>
+    <span class="pill">CS-202</span>
     <span class="pill">suspected_weakness</span>
     <span class="pill">needs_review</span>
     &nbsp;MCP server &#x27;shell-wrapped-tool&#x27; launches via shell wrapper &#x27;cmd.exe&#x27;
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-202-a827455f95c0</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-202-64e6674e1f23</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:shell-wrapped-tool (command)</span></p>
@@ -325,13 +325,13 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
 <details class="finding" open>
   <summary>
     <span class="badge sev-info">info</span>
-    <span class="pill">IQ-204</span>
+    <span class="pill">CS-204</span>
     <span class="pill">indeterminate</span>
     <span class="pill">indeterminate</span>
     &nbsp;Authentication posture for remote server &#x27;remote-dynamic-oauth&#x27; is indeterminate from static config
   </summary>
   <div class="finding-body">
-    <p><strong>Finding ID:</strong> <span class="mono">IQ-204-da8b1d175cc2</span>
+    <p><strong>Finding ID:</strong> <span class="mono">CS-204-332f7301c396</span>
        &nbsp;|&nbsp; <strong>Confidence:</strong> high
        &nbsp;|&nbsp; <strong>Component:</strong>
        <span class="mono">transport:remote-dynamic-oauth (headers)</span></p>
@@ -344,7 +344,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--bord
   </div>
 </details>
 
-  <footer>Generated by INQUISITOR v0.5.0rc2 — Offline MCP Configuration Auditor. All untrusted config strings are strictly HTML-escaped and secret values redacted.</footer>
+  <footer>Generated by Capispect v0.6.0rc1 — Offline MCP Configuration Auditor. All untrusted config strings are strictly HTML-escaped and secret values redacted.</footer>
 </div>
 </body>
 </html>

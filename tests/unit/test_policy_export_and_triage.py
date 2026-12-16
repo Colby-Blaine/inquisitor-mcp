@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from inquisitor import POLICY_RECOMMENDATION_SCHEMA_VERSION
-from inquisitor.cli import EXIT_OK, main
-from inquisitor.collectors import load_offline_snapshot
-from inquisitor.policies import RecommendedToolPosture, export_policy_recommendations
-from inquisitor.rules import run_assessment
-from inquisitor.triage import DeterministicNullTriageProvider, FindingTriageProvider
+from capispect import POLICY_RECOMMENDATION_SCHEMA_VERSION
+from capispect.cli import EXIT_OK, main
+from capispect.collectors import load_offline_snapshot
+from capispect.policies import RecommendedToolPosture, export_policy_recommendations
+from capispect.rules import run_assessment
+from capispect.triage import DeterministicNullTriageProvider, FindingTriageProvider
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

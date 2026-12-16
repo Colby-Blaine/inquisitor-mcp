@@ -9,24 +9,24 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from inquisitor.baselines import (
+from capispect.baselines import (
     approve_baseline,
     create_baseline,
     save_baseline,
     supersede_baseline,
     verify_baseline_authenticity,
 )
-from inquisitor.cli.main import (
+from capispect.cli.main import (
     EXIT_INCOMPLETE_COVERAGE,
     EXIT_INVALID_INPUT,
     EXIT_OK,
     EXIT_THRESHOLD_OR_POLICY_FAIL,
     main,
 )
-from inquisitor.collectors.offline import load_offline_snapshot
-from inquisitor.gates import GatePolicy, GateState, evaluate_security_gate
-from inquisitor.models.baseline import BaselineStatus
-from inquisitor.models.evidence import (
+from capispect.collectors.offline import load_offline_snapshot
+from capispect.gates import GatePolicy, GateState, evaluate_security_gate
+from capispect.models.baseline import BaselineStatus
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
@@ -36,9 +36,9 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.models.finding import Severity
-from inquisitor.models.policy import AssessmentPolicy
-from inquisitor.policies import SuppressionEntry, SuppressionManifest
+from capispect.models.finding import Severity
+from capispect.models.policy import AssessmentPolicy
+from capispect.policies import SuppressionEntry, SuppressionManifest
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "snapshots"
 
@@ -134,7 +134,7 @@ def test_suppression_rejects_wildcards_preserves_visibility_and_enforces_expiry(
     assert base_gate.state == GateState.FAILED
 
     # Suppress all active medium+ findings cleanly with unexpired scoped entries
-    from inquisitor.rules import run_assessment
+    from capispect.rules import run_assessment
 
     rep_b = run_assessment(snap_b)
     entries = [

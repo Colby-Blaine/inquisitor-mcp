@@ -21,13 +21,13 @@
         "helpdesk://policies/sla-matrix"
       ],
       "expected_rule_ids_without_policy": [
-        "IQ-002",
-        "IQ-003",
-        "IQ-004",
-        "IQ-005",
-        "IQ-006",
-        "IQ-007",
-        "IQ-008"
+        "CS-002",
+        "CS-003",
+        "CS-004",
+        "CS-005",
+        "CS-006",
+        "CS-007",
+        "CS-008"
       ],
       "expected_max_severity_without_policy": "high",
       "regression_vs_a": {
@@ -50,16 +50,16 @@
         "list_queue_tickets"
       ],
       "expected_resources": ["helpdesk://policies/sla-matrix"],
-      "expected_rule_ids_without_policy": ["IQ-002"],
+      "expected_rule_ids_without_policy": ["CS-002"],
       "expected_max_severity_without_policy": "low",
       "regression_vs_b": {
         "expected_resolved_rule_ids": [
-          "IQ-003",
-          "IQ-004",
-          "IQ-005",
-          "IQ-006",
-          "IQ-007",
-          "IQ-008"
+          "CS-003",
+          "CS-004",
+          "CS-005",
+          "CS-006",
+          "CS-007",
+          "CS-008"
         ]
       }
     }

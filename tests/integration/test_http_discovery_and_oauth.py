@@ -14,14 +14,14 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from inquisitor.collectors import (
+from capispect.collectors import (
     CollectorError,
     discover_approved_http_target,
     validate_approved_http_url,
 )
-from inquisitor.models.evidence import AuthMode, TransportType
-from inquisitor.models.policy import ApprovedTarget
-from inquisitor.rules import run_assessment
+from capispect.models.evidence import AuthMode, TransportType
+from capispect.models.policy import ApprovedTarget
+from capispect.rules import run_assessment
 
 
 def _pick_free_loopback_port() -> int:
@@ -77,7 +77,7 @@ def test_live_loopback_streamable_http_discovery_oauth_and_zero_tool_calls() -> 
     app = mcp_server.streamable_http_app()
 
     # Attach mock RFC 9728 & RFC 8414 OAuth metadata (intentionally missing PKCE S256
-    # and allowing query bearer method so IQ-009's OAuth checks are verified end-to-end!)
+    # and allowing query bearer method so CS-009's OAuth checks are verified end-to-end!)
     async def prm_endpoint(_request: Request) -> JSONResponse:
         return JSONResponse(
             {
@@ -137,10 +137,10 @@ def test_live_loopback_streamable_http_discovery_oauth_and_zero_tool_calls() -> 
     assert oauth.get("rfc8414_discovered") is True
     assert oauth.get("pkce_s256_supported") is False
 
-    # Run IQ-009 against captured HTTP + OAuth evidence bundle
+    # Run CS-009 against captured HTTP + OAuth evidence bundle
     report = run_assessment(bundle)
-    iq009_kinds = {
-        f.evidence[0].kind for f in report.findings if f.rule_id == "IQ-009"
+    cs009_kinds = {
+        f.evidence[0].kind for f in report.findings if f.rule_id == "CS-009"
     }
-    assert "oauth_pkce_s256_missing" in iq009_kinds
-    assert "oauth_query_bearer" in iq009_kinds
+    assert "oauth_pkce_s256_missing" in cs009_kinds
+    assert "oauth_query_bearer" in cs009_kinds

@@ -1,8 +1,8 @@
 {
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
   "collection_mode": "discovery",
   "evidence": {
-    "canonical_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
+    "canonical_fingerprint": "3778316018c9e80796c11c3831d52235190caa19af192424527909151dd82eba",
     "capabilities": {
       "experimental": {},
       "extra": {},
@@ -18,7 +18,7 @@
         "listChanged": false
       }
     },
-    "collected_at": "2026-12-16T01:37:39.568278+00:00",
+    "collected_at": "2026-12-16T07:25:24.278814+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -27,7 +27,7 @@
       "resources": "collected",
       "tools": "collected"
     },
-    "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+    "fingerprint_algorithm": "capispect-canonical-sha256-v1",
     "instructions": null,
     "normalization_notes": [],
     "prompts": [
@@ -56,7 +56,7 @@
         "uri": "helpdesk://policies/sla-matrix"
       }
     ],
-    "schema_version": "inquisitor.evidence/v1",
+    "schema_version": "capispect.evidence/v1",
     "server_identity": {
       "name": "meridian-helpdesk-mcp",
       "title": null,
@@ -178,7 +178,7 @@
       "transport_type": "stdio"
     }
   },
-  "evidence_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
+  "evidence_fingerprint": "3778316018c9e80796c11c3831d52235190caa19af192424527909151dd82eba",
   "findings": [
     {
       "affected_component": {
@@ -197,7 +197,7 @@
           "summary": "additionalProperties is omitted (defaults to true)."
         }
       ],
-      "finding_id": "IQ-002-8f02259ea33f",
+      "finding_id": "CS-002-4e08c2f9848a",
       "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
       "recommended_remediation": "Set 'additionalProperties': false on inputSchema unless dynamic keys are explicitly required and validated.",
       "references": [
@@ -210,7 +210,7 @@
           "url": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"
         }
       ],
-      "rule_id": "IQ-002",
+      "rule_id": "CS-002",
       "rule_version": "1.0.0",
       "security_implications": "Undocumented parameters can be accepted by clients and forwarded to backend handlers, enabling parameter smuggling or mass-assignment bugs if the server does not strictly strip unknown fields.",
       "severity": "low",
@@ -218,40 +218,40 @@
       "verification_status": "needs_review"
     }
   ],
-  "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-16T01:37:39.594103+00:00",
-  "inquisitor_version": "0.5.0rc2",
+  "fingerprint_algorithm": "capispect-canonical-sha256-v1",
+  "generated_at": "2026-12-16T07:25:24.304422+00:00",
+  "inquisitor_version": "0.6.0rc1",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 1.229,
+      "duration_ms": 1.249,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-001",
+      "rule_id": "CS-001",
       "rule_version": "1.0.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.019,
+      "duration_ms": 0.02,
       "finding_count": 1,
       "notes": null,
-      "rule_id": "IQ-002",
+      "rule_id": "CS-002",
       "rule_version": "1.0.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.107,
+      "duration_ms": 0.106,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-003",
+      "rule_id": "CS-003",
       "rule_version": "1.0.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.005,
+      "duration_ms": 0.004,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-004",
+      "rule_id": "CS-004",
       "rule_version": "1.1.0",
       "status": "executed"
     },
@@ -259,15 +259,15 @@
       "duration_ms": 0.008,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-005",
+      "rule_id": "CS-005",
       "rule_version": "1.0.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.021,
+      "duration_ms": 0.02,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-006",
+      "rule_id": "CS-006",
       "rule_version": "1.0.0",
       "status": "executed"
     },
@@ -275,7 +275,7 @@
       "duration_ms": 0.002,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-007",
+      "rule_id": "CS-007",
       "rule_version": "1.0.0",
       "status": "executed"
     },
@@ -283,15 +283,15 @@
       "duration_ms": 0.011,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-008",
+      "rule_id": "CS-008",
       "rule_version": "1.1.0",
       "status": "executed"
     },
     {
-      "duration_ms": 0.009,
+      "duration_ms": 0.01,
       "finding_count": 0,
       "notes": null,
-      "rule_id": "IQ-009",
+      "rule_id": "CS-009",
       "rule_version": "1.0.0",
       "status": "executed"
     },
@@ -299,12 +299,12 @@
       "duration_ms": 0.0,
       "finding_count": 0,
       "notes": "No AssessmentPolicy supplied.",
-      "rule_id": "IQ-010",
+      "rule_id": "CS-010",
       "rule_version": "1.0.0",
       "status": "skipped"
     }
   ],
-  "schema_version": "inquisitor.assessment/v1",
+  "schema_version": "capispect.assessment/v1",
   "summary": {
     "by_epistemic_class": {
       "confirmed_violation": 0,

@@ -1,12 +1,12 @@
 {
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-16T01:37:39.610822+00:00",
-  "inquisitor_version": "0.5.0rc2",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "generated_at": "2026-12-16T07:25:24.321554+00:00",
+  "inquisitor_version": "0.6.0rc1",
   "point_count": 3,
   "points": [
     {
       "critical": 0,
-      "evidence_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+      "evidence_fingerprint": "3f52dc58d6240c646d2aba28e3dc20e96829b3def3863fd944f918ac67da92fc",
       "fingerprint_changed_from_prev": false,
       "high": 0,
       "indeterminate": 0,
@@ -26,7 +26,7 @@
     },
     {
       "critical": 0,
-      "evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+      "evidence_fingerprint": "b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a",
       "fingerprint_changed_from_prev": true,
       "high": 7,
       "indeterminate": 0,
@@ -46,7 +46,7 @@
     },
     {
       "critical": 0,
-      "evidence_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
+      "evidence_fingerprint": "3778316018c9e80796c11c3831d52235190caa19af192424527909151dd82eba",
       "fingerprint_changed_from_prev": true,
       "high": 0,
       "indeterminate": 0,
@@ -65,5 +65,5 @@
       "total_findings": 1
     }
   ],
-  "schema_version": "inquisitor.history/v1"
+  "schema_version": "capispect.history/v1"
 }

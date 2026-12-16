@@ -105,6 +105,15 @@ This document records significant technical and security decisions made during t
   2. Eliminate the DNS-rebinding TOCTOU window in `http_discovery.py` via `ValidatedAsyncNetworkBackend` (single-resolution TCP binding to validated IP while preserving original-hostname TLS SNI/cert verification) and run OAuth metadata probes through a separate unauthenticated, byte-bounded HTTP client so hostile servers cannot capture target Bearer tokens.
   3. Restrict live container execution (`run_bounded_isolated_command`) behind explicit `allow_experimental_unverified=False` default until exercised on a Linux Docker/Podman host.
 - **Reversibility:** High for implementation guards; MIT license finalized for public release.
+
+## ADR-016: Project Rename to Capispect (`v0.6.0rc1`) and Standing Phase Zero Doctrine
+- **Date:** 2026-12-16
+- **Status:** Accepted
+- **Decision:**
+  1. Rename the project from **INQUISITOR** (`inquisitor-mcp`, `IQ-*`, `inquisitor.*`) to **Capispect** (`capispect`, `CS-*`, `capispect.*`) in `v0.6.0rc1` after identifying pre-existing ecosystem naming conflicts, including an existing `inquisitor-mcp` distribution on PyPI (clearance documented in `docs/NAME_CLEARANCE.md`).
+  2. Preserve all prior Git history, research tags, frozen benchmark corpora, and historical measurements unmodified, and provide explicit read-compatibility helpers (`src/capispect/compat.py`) for legacy `inquisitor.*/v1` artifacts and `IQ-XXX` aliases.
+  3. Establish a permanent **Phase Zero Doctrine** in `AGENTS.md` requiring pre-implementation name/registry clearance, prior-art survey, and build-vs-extend evaluation before future major extensions or public projects.
+- **Reversibility:** Low post-public-release (intentional canonical namespace stabilization).
 - **Rationale:** Prevents accidental invocation of `tools/call` on production or read-only discovery targets while enabling deterministic verification of runtime schema enforcement and live rug-pull behavior on isolated test servers.
 - **Reversibility:** Foundational security invariant.
 

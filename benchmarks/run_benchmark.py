@@ -1,4 +1,4 @@
-"""Independent quantitative benchmark runner for INQUISITOR Phase II.
+"""Independent quantitative benchmark runner for Capispect Phase II.
 
 Evaluates precision, recall, F1 score, false-positive rate, false-negative rate,
 rule latency, regression detection rate, and reproducibility across repeated runs
@@ -18,17 +18,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from inquisitor.baselines import compare_against_baseline, create_baseline
-from inquisitor.models.evidence import (
+from capispect.baselines import compare_against_baseline, create_baseline
+from capispect.compat import normalize_rule_id
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
     SurfaceStatus,
 )
-from inquisitor.models.finding import EpistemicClass, Severity
-from inquisitor.models.policy import RegressionPolicy
-from inquisitor.normalization import normalize_evidence
-from inquisitor.rules import run_assessment, run_fleet_assessment
+from capispect.models.finding import EpistemicClass, Severity
+from capispect.models.policy import RegressionPolicy
+from capispect.normalization import normalize_evidence
+from capispect.rules import run_assessment, run_fleet_assessment
 
 BENCH_DIR = Path(__file__).resolve().parent
 CORPUS_PATH = BENCH_DIR / "corpus.json"
@@ -90,7 +91,7 @@ def _evaluate_corpus(corpus_path: Path, *, repeat_runs: int) -> dict[str, Any]:
         bundle = _load_bundle_from_case(case["snapshot"])
         expected_vuln: bool = bool(case["expected_vulnerable"])
         observable: bool = bool(case["observable_via_metadata"])
-        expected_rules: list[str] = list(case["expected_rules"])
+        expected_rules: list[str] = [normalize_rule_id(r) for r in case["expected_rules"]]
 
         fingerprints: set[str] = set()
         finding_id_sets: set[tuple[str, ...]] = set()
@@ -289,7 +290,7 @@ def run_benchmark(*, repeat_runs: int = 5) -> dict[str, Any]:
         }
     )
     fleet_report = run_fleet_assessment([cal_base, shadow_attacker])
-    fleet_shadow_detected = any(f.rule_id == "IQ-102" for f in fleet_report.findings)
+    fleet_shadow_detected = any(f.rule_id == "CS-102" for f in fleet_report.findings)
 
     output: dict[str, Any] = {
         "evaluated_at": datetime.now(UTC).isoformat(),
@@ -310,7 +311,7 @@ if __name__ == "__main__":
     import sys
 
     results = run_benchmark()
-    print("INQUISITOR Phase IV Quantitative Benchmark Summary:")
+    print("Capispect Phase IV Quantitative Benchmark Summary:")
     for section_key, label in (
         ("primary_corpus", "Primary 12-Case Corpus"),
         ("holdout_corpus", "Fresh 20-Case Holdout Corpus"),

@@ -8,30 +8,30 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.collectors import CollectorError, InvalidSnapshotError, load_offline_snapshot
-from inquisitor.collectors.mcp_discovery import discover_approved_target
-from inquisitor.collectors.network_guard import (
+from capispect.collectors import CollectorError, InvalidSnapshotError, load_offline_snapshot
+from capispect.collectors.mcp_discovery import discover_approved_target
+from capispect.collectors.network_guard import (
     is_restricted_ip,
     validate_network_destination,
 )
-from inquisitor.execution import (
+from capispect.execution import (
     ContainerIsolationSpec,
     ExecutionProfile,
     IsolationUnavailableError,
     build_isolated_container_argv,
     require_isolated_container_argv,
 )
-from inquisitor.limits import AssessmentLimits, ResourceLimitExceededError, validate_json_depth
-from inquisitor.models.evidence import EvidenceBundle, ToolEvidence
-from inquisitor.models.finding import EpistemicClass
-from inquisitor.models.policy import ApprovedTarget
-from inquisitor.reporting import (
+from capispect.limits import AssessmentLimits, ResourceLimitExceededError, validate_json_depth
+from capispect.models.evidence import EvidenceBundle, ToolEvidence
+from capispect.models.finding import EpistemicClass
+from capispect.models.policy import ApprovedTarget
+from capispect.reporting import (
     render_assessment_html,
     render_assessment_sarif,
     render_assessment_terminal,
 )
-from inquisitor.reporting.redaction import redact_sensitive_text
-from inquisitor.rules import run_assessment
+from capispect.reporting.redaction import redact_sensitive_text
+from capispect.rules import run_assessment
 
 
 def test_isolated_runner_builds_hardened_argv_and_fails_closed_without_runtime(
@@ -70,7 +70,7 @@ def test_isolated_runner_builds_hardened_argv_and_fails_closed_without_runtime(
 
     # Fail-closed when no runtime is available (NEVER falls back to local subprocess)
     monkeypatch.setattr(
-        "inquisitor.execution.isolated_runner.detect_container_runtime", lambda: None
+        "capispect.execution.isolated_runner.detect_container_runtime", lambda: None
     )
     with pytest.raises(IsolationUnavailableError, match="Refusing to fall back"):
         require_isolated_container_argv(spec)
@@ -173,7 +173,7 @@ def test_resource_exhaustion_limits_deep_nesting_redos_and_remote_ref(tmp_path: 
 
     # 4. Remote $ref flagged explicitly as INDETERMINATE (never resolved over network)
     assert any(
-        f.rule_id == "IQ-001"
+        f.rule_id == "CS-001"
         and f.epistemic_class == EpistemicClass.INDETERMINATE
         and f.evidence[0].kind == "remote_schema_ref"
         for f in report.findings

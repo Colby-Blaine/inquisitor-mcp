@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from inquisitor.models.evidence import (
+from capispect.models.evidence import (
     EvidenceBundle,
     PromptArgumentEvidence,
     PromptEvidence,
     ResourceEvidence,
     ToolEvidence,
 )
-from inquisitor.normalization import normalize_evidence
+from capispect.normalization import normalize_evidence
 
 
 def test_fingerprint_invariant_to_ordering_and_volatile_metadata() -> None:

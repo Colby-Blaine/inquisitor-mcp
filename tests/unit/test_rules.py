@@ -1,8 +1,8 @@
-"""Positive, negative, and indeterminate unit tests for rules IQ-001 through IQ-010."""
+"""Positive, negative, and indeterminate unit tests for rules CS-001 through CS-010."""
 
 from __future__ import annotations
 
-from inquisitor.models.evidence import (
+from capispect.models.evidence import (
     AuthMode,
     CapabilitySurfaceStatus,
     EvidenceBundle,
@@ -15,10 +15,10 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.models.finding import EpistemicClass, Severity, VerificationStatus
-from inquisitor.models.policy import AssessmentPolicy
-from inquisitor.rules.base import RuleContext
-from inquisitor.rules.checks import (
+from capispect.models.finding import EpistemicClass, Severity, VerificationStatus
+from capispect.models.policy import AssessmentPolicy
+from capispect.rules.base import RuleContext
+from capispect.rules.checks import (
     AnnotationConsistencyRule,
     CapabilityConsistencyRule,
     HighRiskCapabilityRule,
@@ -55,10 +55,10 @@ def _bundle(**kwargs: object) -> EvidenceBundle:
     return EvidenceBundle.model_validate(defaults)
 
 
-# --- IQ-001: Tool Schema Conformance ---
+# --- CS-001: Tool Schema Conformance ---
 
 
-def test_iq001_positive_negative_and_indeterminate() -> None:
+def test_cs001_positive_negative_and_indeterminate() -> None:
     rule = ToolSchemaConformanceRule()
 
     clean = _bundle(
@@ -115,10 +115,10 @@ def test_iq001_positive_negative_and_indeterminate() -> None:
     assert by_tool["unknown_dialect"].verification_status == VerificationStatus.INDETERMINATE
 
 
-# --- IQ-002: Permissive Input Schema ---
+# --- CS-002: Permissive Input Schema ---
 
 
-def test_iq002_positive_and_negative() -> None:
+def test_cs002_positive_and_negative() -> None:
     rule = PermissiveInputSchemaRule()
 
     strict = _bundle(
@@ -165,10 +165,10 @@ def test_iq002_positive_and_negative() -> None:
     assert all(f.verification_status == VerificationStatus.NEEDS_REVIEW for f in findings)
 
 
-# --- IQ-003: Prompt Injection Surface ---
+# --- CS-003: Prompt Injection Surface ---
 
 
-def test_iq003_positive_negative_and_unicode_tags() -> None:
+def test_cs003_positive_negative_and_unicode_tags() -> None:
     rule = PromptInjectionSurfaceRule()
 
     benign = _bundle(
@@ -204,10 +204,10 @@ def test_iq003_positive_negative_and_unicode_tags() -> None:
     assert any("concealment" in f.evidence[0].kind for f in findings)
 
 
-# --- IQ-004: Annotation Consistency ---
+# --- CS-004: Annotation Consistency ---
 
 
-def test_iq004_positive_and_negative() -> None:
+def test_cs004_positive_and_negative() -> None:
     rule = AnnotationConsistencyRule()
 
     consistent = _bundle(
@@ -256,10 +256,10 @@ def test_iq004_positive_and_negative() -> None:
     )
 
 
-# --- IQ-005: High-Risk Capability ---
+# --- CS-005: High-Risk Capability ---
 
 
-def test_iq005_positive_and_enum_allowlist_negative() -> None:
+def test_cs005_positive_and_enum_allowlist_negative() -> None:
     rule = HighRiskCapabilityRule()
 
     allowlisted = _bundle(
@@ -297,10 +297,10 @@ def test_iq005_positive_and_enum_allowlist_negative() -> None:
     assert findings[1].severity == Severity.MEDIUM
 
 
-# --- IQ-006: Sensitive Data Exposure ---
+# --- CS-006: Sensitive Data Exposure ---
 
 
-def test_iq006_positive_and_negative() -> None:
+def test_cs006_positive_and_negative() -> None:
     rule = SensitiveDataExposureRule()
 
     clean = _bundle(
@@ -336,10 +336,10 @@ def test_iq006_positive_and_negative() -> None:
     assert "REDACTED" in secret_finding.evidence[0].summary
 
 
-# --- IQ-007: Capability Consistency ---
+# --- CS-007: Capability Consistency ---
 
 
-def test_iq007_undeclared_indeterminate_and_list_changed() -> None:
+def test_cs007_undeclared_indeterminate_and_list_changed() -> None:
     rule = CapabilityConsistencyRule()
 
     clean = _bundle(
@@ -372,10 +372,10 @@ def test_iq007_undeclared_indeterminate_and_list_changed() -> None:
     assert EpistemicClass.INFORMATIONAL in classes
 
 
-# --- IQ-008: Namespace Hygiene ---
+# --- CS-008: Namespace Hygiene ---
 
 
-def test_iq008_collisions_deceptive_title_and_sparse_description() -> None:
+def test_cs008_collisions_deceptive_title_and_sparse_description() -> None:
     rule = NamespaceHygieneRule()
 
     clean = _bundle(
@@ -409,10 +409,10 @@ def test_iq008_collisions_deceptive_title_and_sparse_description() -> None:
     assert "sparse_description" in kinds
 
 
-# --- IQ-009: Transport & Auth Posture ---
+# --- CS-009: Transport & Auth Posture ---
 
 
-def test_iq009_remote_stdio_and_indeterminate() -> None:
+def test_cs009_remote_stdio_and_indeterminate() -> None:
     rule = TransportAuthPostureRule()
 
     safe_stdio = _bundle()
@@ -447,10 +447,10 @@ def test_iq009_remote_stdio_and_indeterminate() -> None:
     assert len(stdio_findings) == 2
 
 
-# --- IQ-010: Organizational Policy Enforcement ---
+# --- CS-010: Organizational Policy Enforcement ---
 
 
-def test_iq010_skipped_without_policy_and_enforced_with_policy() -> None:
+def test_cs010_skipped_without_policy_and_enforced_with_policy() -> None:
     rule = PolicyEnforcementRule()
     bundle = _bundle(
         protocol_version="2024-11-05",

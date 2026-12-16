@@ -15,23 +15,23 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from inquisitor.baselines import (
+from capispect.baselines import (
     approve_baseline,
     compare_against_baseline,
     create_baseline,
     save_baseline,
 )
-from inquisitor.collectors import discover_approved_target, load_offline_snapshot
-from inquisitor.config_audit import audit_mcp_config
-from inquisitor.gates import GatePolicy, evaluate_security_gate
-from inquisitor.graph import (
+from capispect.collectors import discover_approved_target, load_offline_snapshot
+from capispect.config_audit import audit_mcp_config
+from capispect.gates import GatePolicy, evaluate_security_gate
+from capispect.graph import (
     DataClassification,
     DeploymentContext,
     build_capability_graph,
     compare_capability_graphs,
     render_capability_graph_html,
 )
-from inquisitor.models.evidence import (
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
@@ -43,13 +43,13 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.models.finding import Severity
-from inquisitor.policies import (
+from capispect.models.finding import Severity
+from capispect.policies import (
     export_policy_recommendations,
     load_regression_policy,
     resolve_approved_target,
 )
-from inquisitor.reporting import (
+from capispect.reporting import (
     build_assessment_history,
     render_assessment_html,
     render_assessment_sarif,
@@ -60,9 +60,9 @@ from inquisitor.reporting import (
     render_history_html,
     render_json,
 )
-from inquisitor.rules import run_assessment
-from inquisitor.source_audit import audit_python_source
-from inquisitor.supply_chain import audit_supply_chain
+from capispect.rules import run_assessment
+from capispect.source_audit import audit_python_source
+from capispect.supply_chain import audit_supply_chain
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = REPO_ROOT / "fixtures" / "configurations" / "approved_targets.json"
@@ -271,7 +271,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "source-audit-facade.html").write_text(
         render_findings_html(
-            title="INQUISITOR -- Static Python AST Source Audit",
+            title="Capispect -- Static Python AST Source Audit",
             subtitle=f"Target: {src_report.target_path}",
             metadata_rows=[
                 ("Target", src_report.target_path),
@@ -281,7 +281,7 @@ def run_demo() -> None:
             findings=src_report.findings,
             by_severity=src_report.summary.by_severity,
             disclaimer=src_report.assurance_disclaimer,
-            footer_note="INQUISITOR -- Offline Python AST Analyzer.",
+            footer_note="Capispect -- Offline Python AST Analyzer.",
         ),
         encoding="utf-8",
     )
@@ -293,7 +293,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "supply-chain-sample.html").write_text(
         render_findings_html(
-            title="INQUISITOR -- Offline Supply-Chain & Dependency Audit",
+            title="Capispect -- Offline Supply-Chain & Dependency Audit",
             subtitle=f"Target: {sc_report.target_path}",
             metadata_rows=[
                 ("Target", sc_report.target_path),
@@ -303,7 +303,7 @@ def run_demo() -> None:
             findings=sc_report.findings,
             by_severity=sc_report.summary.by_severity,
             disclaimer=sc_report.assurance_disclaimer,
-            footer_note="INQUISITOR -- Offline Supply-Chain Auditor.",
+            footer_note="Capispect -- Offline Supply-Chain Auditor.",
         ),
         encoding="utf-8",
     )
@@ -322,7 +322,7 @@ def run_demo() -> None:
     )
     (EXAMPLES_DIR / "source-audit-ts-facade.html").write_text(
         render_findings_html(
-            title="INQUISITOR -- Static TypeScript/JS Source Audit",
+            title="Capispect -- Static TypeScript/JS Source Audit",
             subtitle=f"Target: {ts_report.target_path}",
             metadata_rows=[
                 ("Target", ts_report.target_path),
@@ -332,12 +332,12 @@ def run_demo() -> None:
             findings=ts_report.findings,
             by_severity=ts_report.summary.by_severity,
             disclaimer=ts_report.assurance_disclaimer,
-            footer_note="INQUISITOR -- Offline TypeScript/JS Static Source Analyzer.",
+            footer_note="Capispect -- Offline TypeScript/JS Static Source Analyzer.",
         ),
         encoding="utf-8",
     )
 
-    print("INQUISITOR Meridian Helpdesk Flagship Demonstration Complete:")
+    print("Capispect Meridian Helpdesk Flagship Demonstration Complete:")
     print(
         f"  1. Reference A (v1.0.0): {report_a.summary.total_findings} findings "
         f"| approved baseline seq={baseline_a.baseline_sequence} "

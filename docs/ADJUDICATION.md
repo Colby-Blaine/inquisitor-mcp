@@ -1,4 +1,4 @@
-# INQUISITOR — Ground Truth & Adjudication Methodology
+# Capispect — Ground Truth & Adjudication Methodology
 
 *Last updated: 2026-12-15 | Phase VII Calibration*
 
@@ -20,7 +20,7 @@ For controlled binary security evaluation (excluding dedicated `indeterminate`-c
 | Population | File | Size | Role | Tuning Allowed? |
 |---|---|---:|---|---|
 | **Development Primary** | `benchmarks/corpus.json` | 12 | Historical Phase II baseline | Frozen; preserved for before/after comparison |
-| **Calibration Set** | `benchmarks/holdout_corpus.json` | 20 | Phase IV calibration (reclassified honestly because `IQ-008 v1.1.0` was fixed after inspecting it) | Calibration only; NOT described as unseen final holdout |
+| **Calibration Set** | `benchmarks/holdout_corpus.json` | 20 | Phase IV calibration (reclassified honestly because `CS-008 v1.1.0` was fixed after inspecting it) | Calibration only; NOT described as unseen final holdout |
 | **Frozen Final Holdout** | `benchmarks/final_holdout_corpus.json` | 24 | Unseen final held-out controlled evaluation (SHA-256 recorded prior to run) | **Strictly prohibited** after initial execution |
 | **Third-Party Exploratory** | `benchmarks/third_party_manifest.json` | 8 | Pinned public open-source MCP implementations audited strictly offline (zero code execution) | Exploratory / unlabeled (queued for human review) |
 

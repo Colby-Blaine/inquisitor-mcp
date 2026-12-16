@@ -1,6 +1,6 @@
-# INQUISITOR — Baseline Governance, Coverage Gates & Suppression Lifecycle
+# Capispect — Baseline Governance, Coverage Gates & Suppression Lifecycle
 
-*Phase IX — Vigilance | Schemas: `inquisitor.baseline/v1`, `inquisitor.suppressions/v1`, `inquisitor.gate_result/v1`*
+*Phase IX — Vigilance | Schemas: `capispect.baseline/v1`, `capispect.suppressions/v1`, `capispect.gate_result/v1`*
 
 ---
 
@@ -8,7 +8,7 @@
 
 A SHA-256 fingerprint inside a JSON file proves **representation integrity** (that the embedded evidence matches its hash), **not authenticity** (that an authorized reviewer approved it). Any untrusted pull request could edit both a snapshot and a co-located baseline JSON and recompute its hashes.
 
-INQUISITOR therefore separates five distinct baseline properties in `src/inquisitor/baselines/governance.py`:
+Capispect therefore separates five distinct baseline properties in `src/capispect/baselines/governance.py`:
 
 1. **Representation Integrity (`integrity_ok`):** Re-normalizes embedded `EvidenceBundle` and verifies `surface_fingerprint` and `baseline_fingerprint`.
 2. **Lifecycle & Approval Binding (`approval_binding_ok`):** Distinguishes `candidate`, `approved`, `superseded`, and `invalid` states and binds `baseline_fingerprint`, `baseline_sequence`, `approved_by`, `approved_at`, `policy_digest`, and `supersedes_baseline_fingerprint` via canonical `approval_digest`.
@@ -22,20 +22,20 @@ INQUISITOR therefore separates five distinct baseline properties in `src/inquisi
 Observed Snapshot
        |
        v
-inquisitor baseline create   --> lifecycle_status = "candidate" (seq = 1)
+capispect baseline create   --> lifecycle_status = "candidate" (seq = 1)
        |
        v  [Security Assessment & Human Review]
-inquisitor baseline approve  --> lifecycle_status = "approved" (bound approval_digest & policy_digest)
+capispect baseline approve  --> lifecycle_status = "approved" (bound approval_digest & policy_digest)
        |
        v  [Retain approval_digest in protected ref / CI variable]
-inquisitor gate --baseline ... --expected-baseline-digest <digest> --require-approved-baseline
+capispect gate --baseline ... --expected-baseline-digest <digest> --require-approved-baseline
 ```
 
 ---
 
-## 2. Coverage-Aware Security Gate (`inquisitor gate`)
+## 2. Coverage-Aware Security Gate (`capispect gate`)
 
-Unlike naive severity-only scanners that silently exit `0` when evidence is missing, `inquisitor gate` evaluates explicit coverage requirements (`GatePolicy`) and returns five distinct structured states:
+Unlike naive severity-only scanners that silently exit `0` when evidence is missing, `capispect gate` evaluates explicit coverage requirements (`GatePolicy`) and returns five distinct structured states:
 
 | Gate State | Exit Code | Meaning |
 |---|---:|---|
@@ -49,7 +49,7 @@ Priority order when multiple issues occur: `INVALID` > `INCOMPLETE` > `FAILED` >
 
 ---
 
-## 3. Finding Suppression Governance (`inquisitor.suppressions/v1`)
+## 3. Finding Suppression Governance (`capispect.suppressions/v1`)
 
 Accepted risks MUST be declared in a versioned `SuppressionManifest` requiring:
 - Exact `rule_id`, exact `target_id`, and exact `component_name` (wildcards like `*`, `all`, `any` are **hard-rejected** so a suppression cannot silently hide unrelated newly introduced weaknesses).
@@ -64,7 +64,7 @@ Governance invariants:
 
 ## 4. CI/CD Trust Boundaries & Pending Hosted Controls
 
-The reusable workflow [`.github/workflows/inquisitor-security-gate.yml`](../.github/workflows/inquisitor-security-gate.yml) enforces:
+The reusable workflow [`.github/workflows/capispect-security-gate.yml`](../.github/workflows/capispect-security-gate.yml) enforces:
 - Top-level `permissions: {}` with job-level least privilege (`contents: read`, `security-events: write`) and `persist-credentials: false`.
 - Environment-variable parameter passing (`env:`) to prevent shell-interpolation injection from workflow inputs.
 - Strictly **offline** assessment on untrusted pull requests (never executes target MCP server code).

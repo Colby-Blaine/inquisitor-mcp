@@ -2,7 +2,7 @@
 
 Compares three assessment approaches across 7 controlled multi-server scenarios:
 1. Independent Single-Server Assessment (``run_assessment`` per server)
-2. Existing Cross-Server Fleet Rules (``assess_fleet``: IQ-101..IQ-104)
+2. Existing Cross-Server Fleet Rules (``assess_fleet``: CS-101..CS-104)
 3. Graph-Based Composite Capability Analysis (``build_capability_graph`` + diffing)
 
 Records actual measured detection accuracy, false positives, indeterminate/unknown
@@ -18,14 +18,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from inquisitor.graph import (
+from capispect.graph import (
     DataClassification,
     DeploymentContext,
     build_capability_graph,
     compare_capability_graphs,
     render_capability_graph_html,
 )
-from inquisitor.models.evidence import (
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
@@ -38,8 +38,8 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.models.finding import Severity
-from inquisitor.rules import run_assessment, run_fleet_assessment
+from capispect.models.finding import Severity
+from capispect.rules import run_assessment, run_fleet_assessment
 
 RESULTS_PATH = Path(__file__).resolve().parent / "results" / "phase8_graph_experiment.json"
 DEMO_HTML_PATH = Path(__file__).resolve().parents[1] / "examples" / "capability-graph-demo.html"
@@ -263,11 +263,11 @@ def run_experiment() -> dict[str, Any]:
             1
             for b in bundles
             for f in run_assessment(b).findings
-            if f.severity.rank >= Severity.MEDIUM.rank and f.rule_id not in {"IQ-006"}
+            if f.severity.rank >= Severity.MEDIUM.rank and f.rule_id not in {"CS-006"}
         )
         single_ms = (time.perf_counter() - t0) * 1000.0
 
-        # 2. Existing fleet rules (IQ-101..IQ-104)
+        # 2. Existing fleet rules (CS-101..CS-104)
         t1 = time.perf_counter()
         fleet_rep = run_fleet_assessment(bundles)
         fleet_ms = (time.perf_counter() - t1) * 1000.0
@@ -459,9 +459,9 @@ def run_experiment() -> dict[str, Any]:
 if __name__ == "__main__":
     res = run_experiment()
     s = res["comparative_summary"]
-    print("INQUISITOR Phase VIII Capability Graph Comparative Experiment:")
+    print("Capispect Phase VIII Capability Graph Comparative Experiment:")
     print(
-        f"  Existing Fleet Rules (IQ-101..104): TP={s['existing_fleet_rules_tp']}/2, "
+        f"  Existing Fleet Rules (CS-101..104): TP={s['existing_fleet_rules_tp']}/2, "
         f"FP={s['existing_fleet_rules_fp']}/3"
     )
     print(

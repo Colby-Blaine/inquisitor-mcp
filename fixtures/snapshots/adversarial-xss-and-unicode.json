@@ -1,5 +1,5 @@
 {
-  "schema_version": "inquisitor.evidence/v1",
+  "schema_version": "capispect.evidence/v1",
   "target_id": "adversarial-xss-and-unicode",
   "collection_mode": "offline",
   "collected_at": "2026-12-15T00:00:00+00:00",

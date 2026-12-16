@@ -5,20 +5,20 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from inquisitor.baselines import compare_against_baseline, create_baseline
-from inquisitor.cli import (
+from capispect.baselines import compare_against_baseline, create_baseline
+from capispect.cli import (
     EXIT_INVALID_INPUT,
     EXIT_OK,
     EXIT_THRESHOLD_OR_POLICY_FAIL,
     main,
 )
-from inquisitor.collectors import discover_approved_target, load_offline_snapshot
-from inquisitor.policies import (
+from capispect.collectors import discover_approved_target, load_offline_snapshot
+from capispect.policies import (
     load_assessment_policy,
     load_regression_policy,
     resolve_approved_target,
 )
-from inquisitor.rules import run_assessment
+from capispect.rules import run_assessment
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = REPO_ROOT / "fixtures" / "configurations" / "approved_targets.json"
@@ -89,7 +89,7 @@ def test_offline_policy_scan_and_indeterminate_fixture() -> None:
     assert rep_a.findings == []
 
     rep_b = run_assessment(snap_b, policy=policy)
-    assert any(f.rule_id == "IQ-010" for f in rep_b.findings)
+    assert any(f.rule_id == "CS-010" for f in rep_b.findings)
 
     # Partial/indeterminate snapshot explicitly reports indeterminate findings
     snap_indet = load_offline_snapshot(
@@ -109,8 +109,8 @@ def test_cli_end_to_end_commands_and_exit_codes(tmp_path: Path) -> None:
 
     # rules list / describe
     assert main(["rules", "list"]) == EXIT_OK
-    assert main(["rules", "describe", "IQ-001"]) == EXIT_OK
-    assert main(["rules", "describe", "IQ-999"]) == EXIT_INVALID_INPUT
+    assert main(["rules", "describe", "CS-001"]) == EXIT_OK
+    assert main(["rules", "describe", "CS-999"]) == EXIT_INVALID_INPUT
 
     # scan Reference A -> 0 findings, exit 0 even with --fail-on low
     assert main(["scan", "--snapshot", snap_a, "--fail-on", "low"]) == EXIT_OK
@@ -148,7 +148,7 @@ def test_cli_end_to_end_commands_and_exit_codes(tmp_path: Path) -> None:
         )
         == EXIT_OK
     )
-    assert "INQUISITOR — MCP Security Assessment Report" in assess_b_html.read_text(
+    assert "Capispect — MCP Security Assessment Report" in assess_b_html.read_text(
         encoding="utf-8"
     )
 

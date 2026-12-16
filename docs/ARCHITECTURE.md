@@ -1,34 +1,34 @@
-# INQUISITOR — System Architecture
+# Capispect — System Architecture
 
 *Version: 0.4.0 | Last updated: 2026-12-15*
 
 ## 1. Architectural Overview
 
-INQUISITOR implements a strictly unidirectional, offline-capable assessment pipeline separating **evidence collection**, **canonical normalization**, **rule evaluation**, **baseline/regression comparison**, and **report rendering**.
+Capispect implements a strictly unidirectional, offline-capable assessment pipeline separating **evidence collection**, **canonical normalization**, **rule evaluation**, **baseline/regression comparison**, and **report rendering**.
 
 ```mermaid
 flowchart TD
     Target["Assessment Target\n(Offline Snapshot OR Approved Local MCP Server)"]
     Target --> Collectors
 
-    subgraph Collectors["1. Collection Adapters (inquisitor.collectors)"]
+    subgraph Collectors["1. Collection Adapters (capispect.collectors)"]
         Offline["OfflineSnapshotCollector\n(Zero code exec / zero network)"]
         Discovery["LocalMCPDiscoveryCollector\n(Approved targets only; initialize + list*; NO tools/call)"]
     end
 
-    Collectors -->|"RawEvidenceBundle"| Norm["2. Evidence Normalizer\n(inquisitor.normalization)\nCanonical sorting, defaults, SHA-256 fingerprints"]
+    Collectors -->|"RawEvidenceBundle"| Norm["2. Evidence Normalizer\n(capispect.normalization)\nCanonical sorting, defaults, SHA-256 fingerprints"]
 
-    Norm -->|"EvidenceBundle (canonical)"| Rules["3. Security Rule Engine\n(inquisitor.rules)\nIndependent deterministic rules IQ-001..IQ-010"]
-    Norm -->|"EvidenceBundle (canonical)"| BaseMgr["4. Baseline Manager\n(inquisitor.baselines)\nVersioned SecurityBaseline + integrity hash"]
+    Norm -->|"EvidenceBundle (canonical)"| Rules["3. Security Rule Engine\n(capispect.rules)\nIndependent deterministic rules CS-001..CS-010"]
+    Norm -->|"EvidenceBundle (canonical)"| BaseMgr["4. Baseline Manager\n(capispect.baselines)\nVersioned SecurityBaseline + integrity hash"]
 
-    BaseMgr -->|"Baseline A vs B"| RegEng["5. Regression Engine\n(inquisitor.baselines.regression)\nStructural diff, schema expansion, policy check"]
+    BaseMgr -->|"Baseline A vs B"| RegEng["5. Regression Engine\n(capispect.baselines.regression)\nStructural diff, schema expansion, policy check"]
 
-    Rules -->|"list[Finding] + RuleExecutionRecord"| ReportModel["6. AssessmentReport / ComparisonReport\n(inquisitor.models)"]
+    Rules -->|"list[Finding] + RuleExecutionRecord"| ReportModel["6. AssessmentReport / ComparisonReport\n(capispect.models)"]
     RegEng -->|"RegressionResult + RegressionFinding"| ReportModel
 
     ReportModel --> Renderers
 
-    subgraph Renderers["7. Report Engine (inquisitor.reporting)"]
+    subgraph Renderers["7. Report Engine (capispect.reporting)"]
         Term["Terminal Reporter\n(ANSI/control-safe)"]
         JSONRep["JSON Reporter\n(Deterministic canonical JSON)"]
         HTMLRep["HTML Reporter\n(Self-contained, CSP, strict escaping)"]
@@ -46,7 +46,7 @@ flowchart TD
 5. **Deterministic Identity & Fingerprinting:**
    - Normalized collections (tools, resources, resource templates, prompts, capabilities) are canonically sorted by stable keys.
    - Fingerprints use SHA-256 over canonical JSON (`sort_keys=True`, `separators=(",", ":")`, `ensure_ascii=True`) excluding volatile runtime metadata (collection timestamp, local file path).
-   - Finding IDs (`IQ-XXX-<12-char-sha256>`) are derived deterministically from `(rule_id, component_type, component_name, evidence_key)` so findings correlate cleanly across repeated scans and baseline comparisons.
+   - Finding IDs (`CS-XXX-<12-char-sha256>`) are derived deterministically from `(rule_id, component_type, component_name, evidence_key)` so findings correlate cleanly across repeated scans and baseline comparisons.
 
 ---
 
@@ -63,7 +63,7 @@ flowchart TD
 ## 4. Module Structure
 
 ```text
-src/inquisitor/
+src/capispect/
 ├── __init__.py              # Package version and public schema versions
 ├── models/
 │   ├── evidence.py          # EvidenceBundle, ToolEvidence, ResourceEvidence, CollectionStatus, TransportMetadata
@@ -81,17 +81,17 @@ src/inquisitor/
 ├── rules/
 │   ├── base.py              # SecurityRule ABC, RuleMetadata, RuleContext
 │   ├── registry.py          # Rule registry & deterministic execution engine
-│   ├── cross_server.py      # Multi-server fleet collision, shadowing & toxic-flow engine (IQ-101..104)
-│   └── checks/              # IQ-001 through IQ-010 (independently testable modules)
+│   ├── cross_server.py      # Multi-server fleet collision, shadowing & toxic-flow engine (CS-101..104)
+│   └── checks/              # CS-001 through CS-010 (independently testable modules)
 ├── config_audit/
-│   └── auditor.py           # Offline MCP client config auditor (IQ-201..204, redacted secrets)
+│   └── auditor.py           # Offline MCP client config auditor (CS-201..204, redacted secrets)
 ├── source_audit/
-│   ├── python_ast.py        # Zero-execution Python AST analyzer (IQ-301..305)
-│   └── ts_js_audit.py       # Zero-execution TypeScript/JavaScript static analyzer (IQ-301..305)
+│   ├── python_ast.py        # Zero-execution Python AST analyzer (CS-301..305)
+│   └── ts_js_audit.py       # Zero-execution TypeScript/JavaScript static analyzer (CS-301..305)
 ├── supply_chain/
-│   └── auditor.py           # Offline manifest/lockfile/advisory auditor (IQ-401..404)
+│   └── auditor.py           # Offline manifest/lockfile/advisory auditor (CS-401..404)
 ├── behavioral/
-│   └── verifier.py          # Double-opt-in controlled behavioral verification (IQ-501..503)
+│   └── verifier.py          # Double-opt-in controlled behavioral verification (CS-501..503)
 ├── baselines/
 │   ├── manager.py           # Baseline creation, persistence, integrity verification
 │   └── regression.py        # Baseline diffing, JSON Schema domain-expansion inference, policy gates
@@ -116,9 +116,9 @@ src/inquisitor/
 
 ## 5. Data Format Versioning & External Interoperability Boundary
 
-All top-level serialized artifacts include an explicit `schema_version` field (e.g., `"inquisitor.evidence/v1"`, `"inquisitor.baseline/v1"`, `"inquisitor.assessment/v1"`, `"inquisitor.comparison/v1"`).
+All top-level serialized artifacts include an explicit `schema_version` field (e.g., `"capispect.evidence/v1"`, `"capispect.baseline/v1"`, `"capispect.assessment/v1"`, `"capispect.comparison/v1"`).
 
-Future external systems (such as runtime authorization frameworks or CI security platforms) may consume INQUISITOR's versioned JSON outputs without any Python-level dependency or shared internal code. INQUISITOR makes zero assumptions about external runtime internals.
+Future external systems (such as runtime authorization frameworks or CI security platforms) may consume Capispect's versioned JSON outputs without any Python-level dependency or shared internal code. Capispect makes zero assumptions about external runtime internals.
 
 ---
 
@@ -136,8 +136,8 @@ Future external systems (such as runtime authorization frameworks or CI security
 ## 7. Measurable Phase I Acceptance Criteria
 
 1. **Vertical Slice Complete:** All CLI commands (`scan`, `discover`, `baseline create`, `baseline compare`, `report`, `rules list`, `rules describe`) operate end-to-end on Windows (Python 3.12+).
-2. **Live + Offline Parity:** `inquisitor discover` against Reference A, B, and C local MCP servers produces canonical snapshots that match expected ground-truth capabilities and yield deterministic fingerprints across repeated runs.
-3. **Rule Coverage & Accuracy:** All 10 Phase I rules (`IQ-001`–`IQ-010`) pass unit tests covering positive, negative, and `indeterminate` cases with documented rationales and limitations.
+2. **Live + Offline Parity:** `capispect discover` against Reference A, B, and C local MCP servers produces canonical snapshots that match expected ground-truth capabilities and yield deterministic fingerprints across repeated runs.
+3. **Rule Coverage & Accuracy:** All 10 Phase I rules (`CS-001`–`CS-010`) pass unit tests covering positive, negative, and `indeterminate` cases with documented rationales and limitations.
 4. **Regression Detection:** Comparing Reference A -> B detects added tools, broadened schemas, weakened annotations, suspicious instructions, newly exposed resources, and newly introduced findings; comparing Reference B -> C detects remediated findings and residual uncertainties.
 5. **Security Self-Tests:** Automated security tests verify HTML XSS escaping, terminal ANSI escape neutralization, rejection of unapproved discovery targets, sanitized child environments, and zero `tools/call` invocation during discovery.
 6. **Code Quality:** `pytest` passes 100%, `ruff check` reports 0 errors (including `S` security rules), and `mypy --strict` passes with 0 errors.

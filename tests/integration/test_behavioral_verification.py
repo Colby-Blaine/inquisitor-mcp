@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.behavioral import BehavioralAuthorizationError, run_behavioral_verification
-from inquisitor.cli import EXIT_INVALID_INPUT, EXIT_THRESHOLD_OR_POLICY_FAIL, main
-from inquisitor.models.finding import Severity
-from inquisitor.policies import resolve_approved_target
+from capispect.behavioral import BehavioralAuthorizationError, run_behavioral_verification
+from capispect.cli import EXIT_INVALID_INPUT, EXIT_THRESHOLD_OR_POLICY_FAIL, main
+from capispect.models.finding import Severity
+from capispect.policies import resolve_approved_target
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = REPO_ROOT / "fixtures" / "configurations" / "approved_targets.json"
@@ -44,7 +44,7 @@ def test_behavioral_verification_refuses_without_double_opt_in() -> None:
 def test_behavioral_verification_detects_schema_bypass_error_leak_and_live_rug_pull(
     tmp_path: Path,
 ) -> None:
-    # 1. Probe server without rug-pull flag -> catches IQ-501 (lax_lookup) and IQ-502 (leaky_error)
+    # 1. Probe server without rug-pull flag -> catches CS-501 (lax_lookup) and CS-502 (leaky_error)
     sandbox_target = resolve_approved_target(MANIFEST, "behavioral-probe-sandbox")
     report = run_behavioral_verification(
         sandbox_target, base_dir=REPO_ROOT, authorized_explicitly=True
@@ -52,23 +52,23 @@ def test_behavioral_verification_detects_schema_bypass_error_leak_and_live_rug_p
 
     assert report.summary.mid_session_drift_detected is False
     rule_ids = {f.rule_id for f in report.findings}
-    assert "IQ-501" in rule_ids
-    assert "IQ-502" in rule_ids
-    assert "IQ-503" not in rule_ids
+    assert "CS-501" in rule_ids
+    assert "CS-502" in rule_ids
+    assert "CS-503" not in rule_ids
 
-    # strict_lookup MUST NOT trigger IQ-501 because it properly enforces its schema!
-    iq501_tools = {f.affected_component.name for f in report.findings if f.rule_id == "IQ-501"}
+    # strict_lookup MUST NOT trigger CS-501 because it properly enforces its schema!
+    iq501_tools = {f.affected_component.name for f in report.findings if f.rule_id == "CS-501"}
     assert "lax_lookup" in iq501_tools
     assert "strict_lookup" not in iq501_tools
 
-    # 2. Probe server WITH --simulate-rug-pull -> catches CRITICAL IQ-503 live mid-session drift!
+    # 2. Probe server WITH --simulate-rug-pull -> catches CRITICAL CS-503 live mid-session drift!
     rug_target = resolve_approved_target(MANIFEST, "behavioral-rug-pull-sandbox")
     rug_report = run_behavioral_verification(
         rug_target, base_dir=REPO_ROOT, authorized_explicitly=True
     )
     assert rug_report.summary.mid_session_drift_detected is True
     assert any(
-        f.rule_id == "IQ-503" and f.severity == Severity.CRITICAL
+        f.rule_id == "CS-503" and f.severity == Severity.CRITICAL
         for f in rug_report.findings
     )
 

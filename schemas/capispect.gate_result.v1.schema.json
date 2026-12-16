@@ -1,0 +1,300 @@
+{
+  "$defs": {
+    "BaselineAuthenticityResult": {
+      "additionalProperties": false,
+      "description": "Structured result separating integrity, approval, authenticity, and freshness checks.",
+      "properties": {
+        "approval_binding_ok": {
+          "title": "Approval Binding Ok",
+          "type": "boolean"
+        },
+        "baseline_sequence": {
+          "title": "Baseline Sequence",
+          "type": "integer"
+        },
+        "external_digest_checked": {
+          "default": false,
+          "title": "External Digest Checked",
+          "type": "boolean"
+        },
+        "external_digest_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Digest Ok"
+        },
+        "freshness_ok": {
+          "default": true,
+          "title": "Freshness Ok",
+          "type": "boolean"
+        },
+        "integrity_ok": {
+          "title": "Integrity Ok",
+          "type": "boolean"
+        },
+        "lifecycle_status": {
+          "$ref": "#/$defs/BaselineStatus"
+        },
+        "policy_binding_ok": {
+          "default": true,
+          "title": "Policy Binding Ok",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "rollback_check_ok": {
+          "default": true,
+          "title": "Rollback Check Ok",
+          "type": "boolean"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "valid",
+        "integrity_ok",
+        "approval_binding_ok",
+        "lifecycle_status",
+        "baseline_sequence"
+      ],
+      "title": "BaselineAuthenticityResult",
+      "type": "object"
+    },
+    "BaselineStatus": {
+      "description": "Governance lifecycle state of a SecurityBaseline artifact.",
+      "enum": [
+        "candidate",
+        "approved",
+        "superseded",
+        "invalid"
+      ],
+      "title": "BaselineStatus",
+      "type": "string"
+    },
+    "CoverageCheckItem": {
+      "additionalProperties": false,
+      "description": "Single assessment coverage requirement evaluation.",
+      "properties": {
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "requirement": {
+          "title": "Requirement",
+          "type": "string"
+        },
+        "satisfied": {
+          "title": "Satisfied",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "requirement",
+        "satisfied",
+        "detail"
+      ],
+      "title": "CoverageCheckItem",
+      "type": "object"
+    },
+    "GateState": {
+      "description": "Structured continuous assurance gate outcome.",
+      "enum": [
+        "passed",
+        "failed",
+        "incomplete",
+        "invalid",
+        "operational_error"
+      ],
+      "title": "GateState",
+      "type": "string"
+    },
+    "SuppressedFindingRecord": {
+      "additionalProperties": false,
+      "description": "Explicit audit record preserving visibility of a suppressed finding.",
+      "properties": {
+        "approved_by": {
+          "title": "Approved By",
+          "type": "string"
+        },
+        "component_name": {
+          "title": "Component Name",
+          "type": "string"
+        },
+        "expires_at": {
+          "title": "Expires At",
+          "type": "string"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "status": {
+          "default": "suppressed_not_resolved",
+          "title": "Status",
+          "type": "string"
+        },
+        "suppression_id": {
+          "title": "Suppression Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "severity",
+        "component_name",
+        "title",
+        "suppression_id",
+        "approved_by",
+        "justification",
+        "expires_at"
+      ],
+      "title": "SuppressedFindingRecord",
+      "type": "object"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.gate_result.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned continuous assurance gate decision artifact.",
+  "properties": {
+    "actionable_findings_exceeding_threshold": {
+      "default": 0,
+      "title": "Actionable Findings Exceeding Threshold",
+      "type": "integer"
+    },
+    "active_findings_count": {
+      "default": 0,
+      "title": "Active Findings Count",
+      "type": "integer"
+    },
+    "assurance_disclaimer": {
+      "default": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "baseline_authenticity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaselineAuthenticityResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "coverage_checks": {
+      "items": {
+        "$ref": "#/$defs/CoverageCheckItem"
+      },
+      "title": "Coverage Checks",
+      "type": "array"
+    },
+    "evaluated_at": {
+      "title": "Evaluated At",
+      "type": "string"
+    },
+    "evidence_fingerprint": {
+      "title": "Evidence Fingerprint",
+      "type": "string"
+    },
+    "exit_code": {
+      "title": "Exit Code",
+      "type": "integer"
+    },
+    "expired_suppression_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Expired Suppression Ids",
+      "type": "array"
+    },
+    "indeterminate_findings_count": {
+      "default": 0,
+      "title": "Indeterminate Findings Count",
+      "type": "integer"
+    },
+    "inquisitor_version": {
+      "default": "0.6.0rc1",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "regression_policy_passed": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Regression Policy Passed"
+    },
+    "schema_version": {
+      "default": "capispect.gate_result/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/GateState"
+    },
+    "suppressed_findings": {
+      "items": {
+        "$ref": "#/$defs/SuppressedFindingRecord"
+      },
+      "title": "Suppressed Findings",
+      "type": "array"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evaluated_at",
+    "target_id",
+    "state",
+    "exit_code",
+    "evidence_fingerprint"
+  ],
+  "title": "GateEvaluationResult",
+  "type": "object"
+}

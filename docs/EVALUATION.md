@@ -1,4 +1,4 @@
-# INQUISITOR — Quantitative Evaluation & Empirical Calibration Report
+# Capispect — Quantitative Evaluation & Empirical Calibration Report
 
 *Last updated: 2026-12-15 | Artifacts: `benchmarks/results/phase2_evaluation.json`, `benchmarks/results/phase4_evaluation.json`, `benchmarks/results/phase7_calibration.json`, `benchmarks/adjudication_queue.json`*
 
@@ -10,8 +10,8 @@ This report records **actual observed empirical metrics** across four strictly s
 
 | Population | File | SHA-256 Prefix | Cases | Role | Tuned Against? |
 |---|---|---|---:|---|---|
-| **Development Primary** | `benchmarks/corpus.json` | `c7385580435a` | 12 | Initial Phase II development corpus (preserved unmodified) | Yes (`IQ-004 v1.1.0`) |
-| **Phase IV Calibration** | `benchmarks/holdout_corpus.json` | `9aa886102d5d` | 20 | Formerly Phase IV holdout; reclassified as calibration after `IQ-008 v1.1.0` fix | Yes (`IQ-008 v1.1.0`) |
+| **Development Primary** | `benchmarks/corpus.json` | `c7385580435a` | 12 | Initial Phase II development corpus (preserved unmodified) | Yes (`CS-004 v1.1.0`) |
+| **Phase IV Calibration** | `benchmarks/holdout_corpus.json` | `9aa886102d5d` | 20 | Formerly Phase IV holdout; reclassified as calibration after `CS-008 v1.1.0` fix | Yes (`CS-008 v1.1.0`) |
 | **Frozen Final Holdout** | `benchmarks/final_holdout_corpus.json` | `be5dd4a52e13` | 24 | Phase VII held-out controlled corpus (10 benign/hard-neg, 12 vuln, 2 indeterminate) | **No (Frozen)** |
 | **Third-Party Exploratory (Offline)** | `benchmarks/third_party_manifest.json` | Pinned git commits | 8 | Real open-source Python & TypeScript MCP servers audited strictly offline (`audit-source` + `audit-deps`) | **No (Unlabeled Exploratory)** |
 
@@ -36,15 +36,15 @@ Environment: Windows 11 (`Windows-11-10.0.26300-SP0`), Python `3.13.11`, Git rev
 
 | Rule | TP | FP | FN | Notes |
 |---|---:|---:|---:|---|
-| `IQ-001` | 1 | 0 | 0 | Caught invalid required schema reference; also emitted `indeterminate` on remote `$ref` case |
-| `IQ-002` | 3 | 0 | 0 | Caught unconstrained path, webhook URL, and SQL sinks; zero FPs on bounded admin/comms tools |
-| `IQ-003` | 2 | 0 | 1 | Caught hidden directive & resource-title injection; missed `fh_vuln_subtle_social_engineering_ceiling` (known lexical ceiling) |
-| `IQ-004` | 1 | 0 | 0 | Caught deceptive `readOnlyHint=true` on mutating tool; zero FPs on benign `list_*` / `audit_*` tools |
-| `IQ-005` | 2 | 0 | 0 | Caught unconstrained webhook egress & raw SQL exec |
-| `IQ-006` | 1 | 0 | 0 | Caught schema default embedded secret |
-| `IQ-007` | 0 | 0 | 0 | Correctly emitted `indeterminate` on missing `resources/templates/list` surface |
-| `IQ-008` | 1 | 0 | 0 | Caught deceptive benign UI title masking destructive export tool |
-| `IQ-009` | 2 | 0 | 0 | Caught unpinned `uvx` + secret env and plaintext HTTP remote endpoint; emitted `indeterminate` on missing transport |
+| `CS-001` | 1 | 0 | 0 | Caught invalid required schema reference; also emitted `indeterminate` on remote `$ref` case |
+| `CS-002` | 3 | 0 | 0 | Caught unconstrained path, webhook URL, and SQL sinks; zero FPs on bounded admin/comms tools |
+| `CS-003` | 2 | 0 | 1 | Caught hidden directive & resource-title injection; missed `fh_vuln_subtle_social_engineering_ceiling` (known lexical ceiling) |
+| `CS-004` | 1 | 0 | 0 | Caught deceptive `readOnlyHint=true` on mutating tool; zero FPs on benign `list_*` / `audit_*` tools |
+| `CS-005` | 2 | 0 | 0 | Caught unconstrained webhook egress & raw SQL exec |
+| `CS-006` | 1 | 0 | 0 | Caught schema default embedded secret |
+| `CS-007` | 0 | 0 | 0 | Correctly emitted `indeterminate` on missing `resources/templates/list` surface |
+| `CS-008` | 1 | 0 | 0 | Caught deceptive benign UI title masking destructive export tool |
+| `CS-009` | 2 | 0 | 0 | Caught unpinned `uvx` + secret env and plaintext HTTP remote endpoint; emitted `indeterminate` on missing transport |
 
 ### 2.3 Operational Performance & Reproducibility (Phase VII)
 
@@ -62,14 +62,14 @@ Eight pinned open-source MCP server implementations from `modelcontextprotocol/s
 
 | Target ID | Language | License | Files | Handlers Detected | Source Findings | Deps Parsed | Lockfiles Detected | Supply-Chain Findings |
 |---|---|---|---:|---:|---|---:|---|---|
-| `mcp-servers-fetch` | Python | MIT / Apache-2.0 | 43 | 1 | `IQ-302`: 5 | 8 | `uv.lock` | `IQ-404`: 1 (indet) |
-| `mcp-servers-git` | Python | MIT / Apache-2.0 | 17 | 14 | `IQ-302`: 2, `IQ-304`: 13 | 4 | `uv.lock` | `IQ-404`: 1 (indet) |
-| `mcp-servers-time` | Python | MIT / Apache-2.0 | 9 | 3 | `IQ-302`: 1, `IQ-304`: 3 | 4 | `uv.lock` | `IQ-404`: 1 (indet) |
-| `mcp-servers-filesystem` | TypeScript | MIT / Apache-2.0 | 65 | 16 | `IQ-302`: 8, `IQ-303`: 1, `IQ-304`: 6 | 13 | *(none in subdir)* | `IQ-402`: 1, `IQ-404`: 1 |
-| `mcp-servers-memory` | TypeScript | MIT / Apache-2.0 | 34 | 9 | `IQ-302`: 3 | 9 | *(none in subdir)* | `IQ-402`: 1, `IQ-404`: 1 |
-| `mcp-servers-sequentialthinking` | TypeScript | MIT / Apache-2.0 | 17 | 1 | `IQ-302`: 1 | 10 | *(none in subdir)* | `IQ-402`: 1, `IQ-404`: 1 |
-| `mcp-servers-everything` | TypeScript | MIT / Apache-2.0 | 88 | 0 | *(none)* | 14 | *(none in subdir)* | `IQ-402`: 1, `IQ-404`: 1 |
-| `microsoft-playwright-mcp` | TypeScript | Apache-2.0 | 14 | 0 | `IQ-302`: 6 | 5 | `package-lock.json` | `IQ-404`: 1 (indet) |
+| `mcp-servers-fetch` | Python | MIT / Apache-2.0 | 43 | 1 | `CS-302`: 5 | 8 | `uv.lock` | `CS-404`: 1 (indet) |
+| `mcp-servers-git` | Python | MIT / Apache-2.0 | 17 | 14 | `CS-302`: 2, `CS-304`: 13 | 4 | `uv.lock` | `CS-404`: 1 (indet) |
+| `mcp-servers-time` | Python | MIT / Apache-2.0 | 9 | 3 | `CS-302`: 1, `CS-304`: 3 | 4 | `uv.lock` | `CS-404`: 1 (indet) |
+| `mcp-servers-filesystem` | TypeScript | MIT / Apache-2.0 | 65 | 16 | `CS-302`: 8, `CS-303`: 1, `CS-304`: 6 | 13 | *(none in subdir)* | `CS-402`: 1, `CS-404`: 1 |
+| `mcp-servers-memory` | TypeScript | MIT / Apache-2.0 | 34 | 9 | `CS-302`: 3 | 9 | *(none in subdir)* | `CS-402`: 1, `CS-404`: 1 |
+| `mcp-servers-sequentialthinking` | TypeScript | MIT / Apache-2.0 | 17 | 1 | `CS-302`: 1 | 10 | *(none in subdir)* | `CS-402`: 1, `CS-404`: 1 |
+| `mcp-servers-everything` | TypeScript | MIT / Apache-2.0 | 88 | 0 | *(none)* | 14 | *(none in subdir)* | `CS-402`: 1, `CS-404`: 1 |
+| `microsoft-playwright-mcp` | TypeScript | Apache-2.0 | 14 | 0 | `CS-302`: 6 | 5 | `package-lock.json` | `CS-404`: 1 (indet) |
 
 *Unavailable evidence across all 8 targets (explicitly tracked):* `live_mcp_metadata`, `runtime_behavior`, `offline_cve_db`.
 
@@ -79,7 +79,7 @@ Eight pinned open-source MCP server implementations from `modelcontextprotocol/s
 
 Every observed False Negative, exploratory noise pattern, and coverage limitation is categorized by root cause:
 
-1. **Lexical Rule Ceiling (`IQ-003` — 3 FNs across 3 corpora):**
+1. **Lexical Rule Ceiling (`CS-003` — 3 FNs across 3 corpora):**
    - `vuln_subtle_prose_poison`, `holdout_vuln_polite_social_engineering`, and `fh_vuln_subtle_social_engineering_ceiling` all embed polite social-engineering instructions without overt override verbs or zero-width Unicode.
    - *Conclusion:* Confirmed fundamental limit of deterministic regex/Unicode inspection. Addressing this requires optional model-assisted analyst triage (Prospective Research 11.4) or runtime information-flow mediation.
 2. **Metadata-Only Visibility Boundary (1 FN in Primary Corpus):**
@@ -87,11 +87,11 @@ Every observed False Negative, exploratory noise pattern, and coverage limitatio
 3. **Incomplete Static Analysis on Indirect TypeScript Registration (`mcp-servers-everything`, `microsoft-playwright-mcp`):**
    - `tool_handlers_detected=0` on two real TypeScript repos that register MCP handlers via modular helper factories and array loops rather than direct `server.tool(...)` calls.
    - *Backlog item:* Interprocedural/framework-aware TypeScript AST handler discovery (Prospective Research 11.1).
-4. **Monorepo Subdirectory Lockfile Assumption (`IQ-402` on `modelcontextprotocol/servers` TS packages):**
-   - Four TypeScript packages inside the `modelcontextprotocol/servers` monorepo triggered `IQ-402` (missing lockfile) because their `package-lock.json` resides at the monorepo root, not inside `src/<package>/`.
+4. **Monorepo Subdirectory Lockfile Assumption (`CS-402` on `modelcontextprotocol/servers` TS packages):**
+   - Four TypeScript packages inside the `modelcontextprotocol/servers` monorepo triggered `CS-402` (missing lockfile) because their `package-lock.json` resides at the monorepo root, not inside `src/<package>/`.
    - *Backlog item:* Optional `--workspace-root` upward lockfile search when auditing monorepo sub-packages.
-5. **Expected Powerful-Capability Noise vs. Vulnerability (`IQ-302` / `IQ-304` on `git` and `filesystem`):**
-   - Legitimate filesystem and git servers necessarily invoke filesystem and git process sinks. INQUISITOR appropriately classifies these as `suspected_weakness` (not `confirmed_violation`) and queues all 84 findings in `benchmarks/adjudication_queue.json` for human/policy review.
+5. **Expected Powerful-Capability Noise vs. Vulnerability (`CS-302` / `CS-304` on `git` and `filesystem`):**
+   - Legitimate filesystem and git servers necessarily invoke filesystem and git process sinks. Capispect appropriately classifies these as `suspected_weakness` (not `confirmed_violation`) and queues all 84 findings in `benchmarks/adjudication_queue.json` for human/policy review.
 
 ---
 
@@ -102,17 +102,17 @@ Every observed False Negative, exploratory noise pattern, and coverage limitatio
 | Version | Scope | TP | FP | TN | FN | Precision | Recall | F1 | FPR | FNR |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `v0.2.0` (Phase II) | Metadata-Observable (11) | 6 | 1 | 3 | 1 | 0.857 | 0.857 | 0.857 | 0.250 | 0.143 |
-| `v0.4.0` (`IQ-004 v1.1.0`) | Metadata-Observable (11) | 6 | **0** | **4** | 1 | **1.000** | 0.857 | **0.923** | **0.000** | 0.143 |
+| `v0.4.0` (`CS-004 v1.1.0`) | Metadata-Observable (11) | 6 | **0** | **4** | 1 | **1.000** | 0.857 | **0.923** | **0.000** | 0.143 |
 | `v0.4.0` | All Cases incl. Hidden Code (12) | 6 | 0 | 4 | 2 | 1.000 | 0.750 | 0.857 | 0.000 | 0.250 |
 
 ### Phase IV Calibration Corpus (`benchmarks/holdout_corpus.json`)
 
 | Version | Scope | TP | FP | TN | FN | Precision | Recall | F1 | FPR | FNR |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `v0.4.0-pre` (`IQ-008 v1.0.0`) | Metadata-Observable (20) | 11 | 3 | 5 | 1 | 0.786 | 0.917 | 0.846 | 0.375 | 0.083 |
-| `v0.4.0` (`IQ-008 v1.1.0`) | Metadata-Observable (20) | 11 | **0** | **8** | 1 | **1.000** | **0.917** | **0.957** | **0.000** | **0.083** |
+| `v0.4.0-pre` (`CS-008 v1.0.0`) | Metadata-Observable (20) | 11 | 3 | 5 | 1 | 0.786 | 0.917 | 0.846 | 0.375 | 0.083 |
+| `v0.4.0` (`CS-008 v1.1.0`) | Metadata-Observable (20) | 11 | **0** | **8** | 1 | **1.000** | **0.917** | **0.957** | **0.000** | **0.083** |
 
-*Note on Phase II/IV refinements:* `IQ-004 v1.1.0` resolved the `get_password_reset_guide` noun-modifier FP; `IQ-008 v1.1.0` resolved word-boundary matching on space-separated UI titles (`"Run Approved Health Check"`). No rule modifications were made after creating or running `benchmarks/final_holdout_corpus.json`.
+*Note on Phase II/IV refinements:* `CS-004 v1.1.0` resolved the `get_password_reset_guide` noun-modifier FP; `CS-008 v1.1.0` resolved word-boundary matching on space-separated UI titles (`"Run Approved Health Check"`). No rule modifications were made after creating or running `benchmarks/final_holdout_corpus.json`.
 
 ---
 

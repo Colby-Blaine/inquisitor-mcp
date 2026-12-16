@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from inquisitor.baselines import compare_against_baseline, create_baseline
-from inquisitor.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
-from inquisitor.collectors import load_offline_snapshot
-from inquisitor.config_audit import audit_mcp_config
-from inquisitor.models.finding import EpistemicClass, Severity
-from inquisitor.reporting import (
+from capispect.baselines import compare_against_baseline, create_baseline
+from capispect.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
+from capispect.collectors import load_offline_snapshot
+from capispect.config_audit import audit_mcp_config
+from capispect.models.finding import EpistemicClass, Severity
+from capispect.reporting import (
     SARIF_VERSION,
     render_assessment_sarif,
     render_comparison_sarif,
@@ -18,7 +18,7 @@ from inquisitor.reporting import (
     render_config_audit_terminal,
     render_json,
 )
-from inquisitor.rules import run_assessment
+from capispect.rules import run_assessment
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INSECURE_CFG = REPO_ROOT / "fixtures" / "configurations" / "sample_insecure_claude_config.json"
@@ -37,14 +37,14 @@ def test_assessment_and_comparison_sarif_2_1_0_structure() -> None:
     assert "sarif-schema-2.1.0.json" in sarif["$schema"]
     assert len(sarif["runs"]) == 1
     run = sarif["runs"][0]
-    assert run["tool"]["driver"]["name"] == "INQUISITOR"
+    assert run["tool"]["driver"]["name"] == "Capispect"
     assert len(run["results"]) == len(report_b.findings)
 
     rule_ids_in_driver = {r["id"] for r in run["tool"]["driver"]["rules"]}
     for res in run["results"]:
         assert res["ruleId"] in rule_ids_in_driver
         assert res["level"] in {"error", "warning", "note"}
-        assert "inquisitorFindingId/v1" in res["partialFingerprints"]
+        assert "capispectFindingId/v1" in res["partialFingerprints"]
         assert "epistemic_class" in res["properties"]
         assert "verification_status" in res["properties"]
 
@@ -62,7 +62,7 @@ def test_config_audit_detects_weaknesses_and_redacts_all_secrets(tmp_path: Path)
     assert report.summary.server_count == 4
 
     rule_ids = {f.rule_id for f in report.findings}
-    assert {"IQ-201", "IQ-202", "IQ-203", "IQ-204"}.issubset(rule_ids)
+    assert {"CS-201", "CS-202", "CS-203", "CS-204"}.issubset(rule_ids)
     assert any(f.severity == Severity.CRITICAL for f in report.findings)
     assert any(f.epistemic_class == EpistemicClass.INDETERMINATE for f in report.findings)
 

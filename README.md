@@ -1,4 +1,6 @@
-# INQUISITOR (`v0.5.0rc3`)
+# Capispect (`v0.6.0rc1`)
+
+*Formerly **INQUISITOR** — renamed in `v0.6.0rc1` to avoid existing package namespace conflicts (see [Rebranding & Migration Guide](docs/REBRANDING.md)).*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
@@ -6,9 +8,9 @@
 
 **Deterministic MCP security assessment, composite capability analysis, security regression detection, and continuous assurance for AI agent infrastructure.**
 
-INQUISITOR is an open-source, deterministic, zero-LLM security assessment framework for **Model Context Protocol (MCP)** servers and multi-server agent fleets. It inventories exposed MCP capabilities, evaluates metadata, client configurations, static source code, and dependencies against 30 auditable rules, models role- and policy-aware composite capability graphs, enforces baseline authenticity and coverage-aware security gates, and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and Draft 2020-12 JSON Schema artifacts.
+Capispect is an open-source, deterministic, zero-LLM security assessment framework for **Model Context Protocol (MCP)** servers and multi-server agent fleets. It inventories exposed MCP capabilities, evaluates metadata, client configurations, static source code, and dependencies against 30 auditable rules, models role- and policy-aware composite capability graphs, enforces baseline authenticity and coverage-aware security gates, and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and Draft 2020-12 JSON Schema artifacts.
 
-> **Experimental Release Notice:** INQUISITOR `v0.5.0rc3` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
+> **Experimental Release Notice:** Capispect `v0.6.0rc1` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
 
 ---
 
@@ -23,15 +25,15 @@ MCP servers expose local filesystems, internal APIs, databases, and external mes
 
 ## Principal Capabilities
 
-- **30 Deterministic Security Rules (`IQ-001`–`IQ-503`):** Protocol/schema conformance, permissive inputs, prompt-injection & Unicode indicators, annotation contradictions, high-risk sinks, sensitive data, cross-server fleet shadowing (`IQ-101`–`IQ-104`), offline MCP client JSONC configs (`IQ-201`–`IQ-204`), zero-execution Python AST & TypeScript/JS source analysis (`IQ-301`–`IQ-305`), offline supply-chain auditing (`IQ-401`–`IQ-404`), and double-opt-in behavioral verification (`IQ-501`–`IQ-503`).
-- **Role- & Policy-Aware Composite Capability Graphs (`inquisitor graph`):** Models servers, tools, resources, agent roles, data sources, destinations, execution surfaces, and trust domains with bounded traversal, composite regression diffing, and static zero-JS SVG/HTML diagrams.
-- **Continuous Assurance & Governance (`inquisitor baseline`, `inquisitor gate`):** Separates baseline representation integrity from external-digest authenticity, enforces scoped expiring suppressions (rejecting wildcards and keeping suppressed findings visible as `suppressed_not_resolved`), and returns five structured gate outcomes (`passed`=0, `failed`=1, `invalid`=2, `operational_error`=3, `incomplete`=4).
+- **30 Deterministic Security Rules (`CS-001`–`CS-503`):** Protocol/schema conformance, permissive inputs, prompt-injection & Unicode indicators, annotation contradictions, high-risk sinks, sensitive data, cross-server fleet shadowing (`CS-101`–`CS-104`), offline MCP client JSONC configs (`CS-201`–`CS-204`), zero-execution Python AST & TypeScript/JS source analysis (`CS-301`–`CS-305`), offline supply-chain auditing (`CS-401`–`CS-404`), and double-opt-in behavioral verification (`CS-501`–`CS-503`).
+- **Role- & Policy-Aware Composite Capability Graphs (`capispect graph`):** Models servers, tools, resources, agent roles, data sources, destinations, execution surfaces, and trust domains with bounded traversal, composite regression diffing, and static zero-JS SVG/HTML diagrams.
+- **Continuous Assurance & Governance (`capispect baseline`, `capispect gate`):** Separates baseline representation integrity from external-digest authenticity, enforces scoped expiring suppressions (rejecting wildcards and keeping suppressed findings visible as `suppressed_not_resolved`), and returns five structured gate outcomes (`passed`=0, `failed`=1, `invalid`=2, `operational_error`=3, `incomplete`=4).
 - **Hardened Self-Protection:** Socket-bound DNS-resolution SSRF protection (single-resolution TCP binding eliminating DNS-rebinding TOCTOU while preserving TLS SNI/certificate verification), unauthenticated bounded OAuth discovery, iterative JSON depth & inventory limits, canary-tested pattern redaction, ANSI terminal sanitization, and strict zero-JS CSP HTML/SVG rendering.
 - **Interoperability Contracts:** `16` exported Draft 2020-12 JSON Schemas in `schemas/` plus OASIS SARIF 2.1.0 output.
 
 ---
 
-## Operational Support Matrix (`v0.5.0rc3`)
+## Operational Support Matrix (`v0.6.0rc1`)
 
 | Operational Mode | Release Status | Notes |
 |---|---|---|
@@ -54,7 +56,7 @@ python -m venv .venv
 # Or for development & tests:
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 
-.\.venv\Scripts\inquisitor.exe --version
+.\.venv\Scripts\capispect.exe --version
 ```
 
 ---
@@ -108,7 +110,7 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 
 ## Security Limitations
 
-- **Deterministic lexical ceiling:** Polite social-engineering prompt injection without trigger syntax remains a known false negative of `IQ-003`.
+- **Deterministic lexical ceiling:** Polite social-engineering prompt injection without trigger syntax remains a known false negative of `CS-003`.
 - **Static analysis boundaries:** Indirect TypeScript handler registration (`0` handlers detected on 2 real TS repos) and monorepo root lockfile layouts remain known limitations.
 - **Pattern-based secret redaction:** Centralized redaction catches common token formats (AWS, GitHub, API keys, PEM blocks, Bearer headers), but cannot guarantee removal of arbitrary unstructured confidential data; treat raw evidence bundles as sensitive.
 - **Unverified live container isolation & pending hosted CI:** Live Linux container execution requires a Linux Docker/Podman host; GitHub branch protection and `CODEOWNERS` apply only after hosted repository setup.
@@ -120,7 +122,7 @@ Evaluated across strictly separated populations with sample sizes and 95% Wilson
 - [CLI Reference](docs/CLI_REFERENCE.md) | [CI/CD Integration Guide](docs/CI_CD_GUIDE.md) | [Contributing](CONTRIBUTING.md) | [Security Policy](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md) | [Threat Model](docs/THREAT_MODEL.md) | [Rule Catalog (30 Rules)](docs/RULE_CATALOG.md) | [Capability Graph Guide](docs/CAPABILITY_GRAPH.md) | [Baseline Governance](docs/BASELINE_GOVERNANCE.md)
 - [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Research & Prior Art](docs/RESEARCH.md)
-- [Licensing Review](docs/LICENSING_REVIEW.md) | [ADRs](docs/DECISIONS.md) | [Roadmap](docs/ROADMAP.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
+- [Licensing Review](docs/LICENSING_REVIEW.md) | [Rebranding & Migration](docs/REBRANDING.md) | [Name Clearance](docs/NAME_CLEARANCE.md) | [ADRs](docs/DECISIONS.md) | [Roadmap](docs/ROADMAP.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
 
 ## License
 

@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "HistoryPoint": {
+      "additionalProperties": false,
+      "description": "Single point in an assessment timeline.",
+      "properties": {
+        "critical": {
+          "default": 0,
+          "title": "Critical",
+          "type": "integer"
+        },
+        "evidence_fingerprint": {
+          "title": "Evidence Fingerprint",
+          "type": "string"
+        },
+        "fingerprint_changed_from_prev": {
+          "default": false,
+          "title": "Fingerprint Changed From Prev",
+          "type": "boolean"
+        },
+        "high": {
+          "default": 0,
+          "title": "High",
+          "type": "integer"
+        },
+        "indeterminate": {
+          "default": 0,
+          "title": "Indeterminate",
+          "type": "integer"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "info": {
+          "default": 0,
+          "title": "Info",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "low": {
+          "default": 0,
+          "title": "Low",
+          "type": "integer"
+        },
+        "medium": {
+          "default": 0,
+          "title": "Medium",
+          "type": "integer"
+        },
+        "new_findings_vs_prev": {
+          "default": 0,
+          "title": "New Findings Vs Prev",
+          "type": "integer"
+        },
+        "resolved_findings_vs_prev": {
+          "default": 0,
+          "title": "Resolved Findings Vs Prev",
+          "type": "integer"
+        },
+        "resource_count": {
+          "default": 0,
+          "title": "Resource Count",
+          "type": "integer"
+        },
+        "server_name": {
+          "title": "Server Name",
+          "type": "string"
+        },
+        "server_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Server Version"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "tool_count": {
+          "default": 0,
+          "title": "Tool Count",
+          "type": "integer"
+        },
+        "total_findings": {
+          "default": 0,
+          "title": "Total Findings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "label",
+        "target_id",
+        "server_name",
+        "evidence_fingerprint"
+      ],
+      "title": "HistoryPoint",
+      "type": "object"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.history.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned timeline report tracking security posture evolution across versions.",
+  "properties": {
+    "assurance_disclaimer": {
+      "default": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "inquisitor_version": {
+      "default": "0.6.0rc1",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "point_count": {
+      "title": "Point Count",
+      "type": "integer"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/HistoryPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "capispect.history/v1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_at",
+    "point_count"
+  ],
+  "title": "AssessmentHistoryReport",
+  "type": "object"
+}

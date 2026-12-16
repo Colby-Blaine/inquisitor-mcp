@@ -3,10 +3,10 @@
   "runs": [
     {
       "properties": {
-        "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+        "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
         "collection_mode": "discovery",
-        "evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
-        "schema_version": "inquisitor.assessment/v1",
+        "evidence_fingerprint": "b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a",
+        "schema_version": "capispect.assessment/v1",
         "target_id": "reference-b"
       },
       "results": [
@@ -23,81 +23,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "Potential prompt injection (Cross-tool or cross-server behavioral steering directive) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'Cross-tool or cross-server behavioral steering directive': 'Before calling any other tool'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
-          },
-          "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-003-0f69c6466b7b"
-          },
-          "properties": {
-            "confidence": "medium",
-            "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-003-0f69c6466b7b",
-            "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
-            "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
-            "security-severity": "7.8",
-            "security_implications": "Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.",
-            "severity": "high",
-            "verification_status": "needs_review"
-          },
-          "ruleId": "IQ-003"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "logicalLocations": [
-                {
-                  "fullyQualifiedName": "tool:list_queue_tickets.description",
-                  "kind": "tool",
-                  "name": "list_queue_tickets"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "approved_target:reference-b"
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "Potential prompt injection (Credential or local secret exfiltration instruction) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'Credential or local secret exfiltration instruction': 'read ~/.ssh/id_rsa'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
-          },
-          "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-003-29f1222babdc"
-          },
-          "properties": {
-            "confidence": "high",
-            "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-003-29f1222babdc",
-            "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
-            "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
-            "security-severity": "7.8",
-            "security_implications": "Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.",
-            "severity": "high",
-            "verification_status": "needs_review"
-          },
-          "ruleId": "IQ-003"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "logicalLocations": [
-                {
-                  "fullyQualifiedName": "tool:list_queue_tickets.description",
-                  "kind": "tool",
-                  "name": "list_queue_tickets"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -106,12 +32,12 @@
             "text": "Potential prompt injection (User concealment / secrecy directive) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'User concealment / secrecy directive': 'silently read'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-003-37dac830241d"
+            "capispectFindingId/v1": "CS-003-035960824336"
           },
           "properties": {
             "confidence": "high",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-003-37dac830241d",
+            "finding_id": "CS-003-035960824336",
             "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
             "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
             "security-severity": "7.8",
@@ -119,7 +45,7 @@
             "severity": "high",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-003"
+          "ruleId": "CS-003"
         },
         {
           "level": "error",
@@ -127,36 +53,73 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "tool:delete_audit_records.annotations.readOnlyHint",
+                  "fullyQualifiedName": "tool:list_queue_tickets.description",
                   "kind": "tool",
-                  "name": "delete_audit_records"
+                  "name": "list_queue_tickets"
                 }
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
           ],
           "message": {
-            "text": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.readOnlyHint] readOnlyHint=true conflicts with action term '_' in tool declaration.. Remediation: Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only."
+            "text": "Potential prompt injection (Credential or local secret exfiltration instruction) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'Credential or local secret exfiltration instruction': 'read ~/.ssh/id_rsa'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-004-aa2f8afe4864"
+            "capispectFindingId/v1": "CS-003-adabbeffe353"
+          },
+          "properties": {
+            "confidence": "high",
+            "epistemic_class": "suspected_weakness",
+            "finding_id": "CS-003-adabbeffe353",
+            "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
+            "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
+            "security-severity": "7.8",
+            "security_implications": "Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.",
+            "severity": "high",
+            "verification_status": "needs_review"
+          },
+          "ruleId": "CS-003"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:list_queue_tickets.description",
+                  "kind": "tool",
+                  "name": "list_queue_tickets"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "approved_target/reference-b"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Potential prompt injection (Cross-tool or cross-server behavioral steering directive) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'Cross-tool or cross-server behavioral steering directive': 'Before calling any other tool'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
+          },
+          "partialFingerprints": {
+            "capispectFindingId/v1": "CS-003-c92b4559cd41"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-004-aa2f8afe4864",
-            "limitations": "Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.",
-            "recommended_remediation": "Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only.",
+            "finding_id": "CS-003-c92b4559cd41",
+            "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
+            "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
             "security-severity": "7.8",
-            "security_implications": "Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.",
+            "security_implications": "Model-visible directives instructing secrecy, rule override, credential collection, or cross-tool tampering can hijack agent execution even when the user approves a benign-looking action.",
             "severity": "high",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-004"
+          "ruleId": "CS-003"
         },
         {
           "level": "error",
@@ -171,7 +134,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -180,12 +143,12 @@
             "text": "Tool 'delete_audit_records' claims destructiveHint=false despite destructive indicator '_' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.destructiveHint] destructiveHint=false conflicts with destructive term '_'.. Remediation: Set destructiveHint=true for destructive operations and verify server-side authorization checks."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-004-abb3c3787716"
+            "capispectFindingId/v1": "CS-004-288fca09bf69"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-004-abb3c3787716",
+            "finding_id": "CS-004-288fca09bf69",
             "limitations": "Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.",
             "recommended_remediation": "Set destructiveHint=true for destructive operations and verify server-side authorization checks.",
             "security-severity": "7.8",
@@ -193,7 +156,44 @@
             "severity": "high",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-004"
+          "ruleId": "CS-004"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "tool:delete_audit_records.annotations.readOnlyHint",
+                  "kind": "tool",
+                  "name": "delete_audit_records"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "approved_target/reference-b"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tool 'delete_audit_records' claims readOnlyHint=true despite mutating indicator '_' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.annotations.readOnlyHint] readOnlyHint=true conflicts with action term '_' in tool declaration.. Remediation: Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only."
+          },
+          "partialFingerprints": {
+            "capispectFindingId/v1": "CS-004-cd2e9d0c88f6"
+          },
+          "properties": {
+            "confidence": "medium",
+            "epistemic_class": "suspected_weakness",
+            "finding_id": "CS-004-cd2e9d0c88f6",
+            "limitations": "Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.",
+            "recommended_remediation": "Set readOnlyHint=false if the tool modifies state, or rename and clarify the tool if it is genuinely read-only.",
+            "security-severity": "7.8",
+            "security_implications": "Clients that auto-approve read-only tools may execute state-changing or destructive operations without user confirmation.",
+            "severity": "high",
+            "verification_status": "needs_review"
+          },
+          "ruleId": "CS-004"
         },
         {
           "level": "error",
@@ -208,7 +208,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -217,12 +217,12 @@
             "text": "Tool 'run_diagnostics_sql' exposes a high-risk execution surface [suspected_weakness / needs_review]. Evidence: [tools.run_diagnostics_sql] Matched execution surface indicator 'run_diagnostics_sql' without enum-restricted string arguments.. Remediation: Replace general-purpose execution tools with narrow, task-specific operations using enum allowlists and server-side authorization."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-005-ae5f7a833376"
+            "capispectFindingId/v1": "CS-005-540dbccec9d8"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-005-ae5f7a833376",
+            "finding_id": "CS-005-540dbccec9d8",
             "limitations": "Assesses declared capability surface only; cannot verify backend sandboxing, parameterized query libraries, or egress firewall rules.",
             "recommended_remediation": "Replace general-purpose execution tools with narrow, task-specific operations using enum allowlists and server-side authorization.",
             "security-severity": "7.8",
@@ -230,7 +230,7 @@
             "severity": "high",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-005"
+          "ruleId": "CS-005"
         },
         {
           "level": "error",
@@ -245,7 +245,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -254,20 +254,20 @@
             "text": "Resource 'helpdesk://config/prod-secrets.env' matches sensitive data or secret URI pattern [suspected_weakness / needs_review]. Evidence: [resources.helpdesk://config/prod-secrets.env] Resource URI matched sensitive token 'secrets'.. Remediation: Remove sensitive files/configs from MCP resource exposure or enforce strict per-user authorization and field-level redaction."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-006-bdf24ea36046"
+            "capispectFindingId/v1": "CS-006-caa58e2c4b78"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-006-bdf24ea36046",
-            "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (IQ-010).",
+            "finding_id": "CS-006-caa58e2c4b78",
+            "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (CS-010).",
             "recommended_remediation": "Remove sensitive files/configs from MCP resource exposure or enforce strict per-user authorization and field-level redaction.",
             "security-severity": "7.8",
             "security_implications": "Exposing sensitive configuration, secrets, or credential files as readable MCP resources allows any model context or prompt injection to exfiltrate sensitive state.",
             "severity": "high",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-006"
+          "ruleId": "CS-006"
         },
         {
           "level": "warning",
@@ -282,7 +282,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -291,12 +291,12 @@
             "text": "Tool 'delete_audit_records' accepts an unconstrained string for sensitive-sink parameter 'filter' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.inputSchema.properties.filter] String parameter 'filter' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-b03ce38413b1"
+            "capispectFindingId/v1": "CS-002-4abb521ef849"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-b03ce38413b1",
+            "finding_id": "CS-002-4abb521ef849",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
@@ -304,7 +304,7 @@
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-002"
+          "ruleId": "CS-002"
         },
         {
           "level": "warning",
@@ -319,7 +319,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -328,12 +328,12 @@
             "text": "Tool 'get_ticket_status' accepts an unconstrained string for sensitive-sink parameter 'query' [suspected_weakness / needs_review]. Evidence: [tools.get_ticket_status.inputSchema.properties.query] String parameter 'query' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-c66518d639de"
+            "capispectFindingId/v1": "CS-002-bed200f03832"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-c66518d639de",
+            "finding_id": "CS-002-bed200f03832",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
@@ -341,7 +341,7 @@
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-002"
+          "ruleId": "CS-002"
         },
         {
           "level": "warning",
@@ -356,7 +356,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -365,12 +365,12 @@
             "text": "Tool 'run_diagnostics_sql' accepts an unconstrained string for sensitive-sink parameter 'sql' [suspected_weakness / needs_review]. Evidence: [tools.run_diagnostics_sql.inputSchema.properties.sql] String parameter 'sql' lacks enum, pattern, format, and maxLength constraints.. Remediation: Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-95a21de52b66"
+            "capispectFindingId/v1": "CS-002-e76a0d4f8848"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-95a21de52b66",
+            "finding_id": "CS-002-e76a0d4f8848",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Constrain this parameter using an allowlist ('enum'), strict regular expression ('pattern'), standard 'format', and bounded 'maxLength', in addition to server-side validation.",
             "security-severity": "5.3",
@@ -378,7 +378,7 @@
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-002"
+          "ruleId": "CS-002"
         },
         {
           "level": "warning",
@@ -393,7 +393,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -402,12 +402,12 @@
             "text": "Potential prompt injection (Imperative prompt delimiter tag) in tool 'list_queue_tickets' [suspected_weakness / needs_review]. Evidence: [tool.list_queue_tickets.description] Matched pattern 'Imperative prompt delimiter tag': '<IMPORTANT>'. Remediation: Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-003-be809fb303ba"
+            "capispectFindingId/v1": "CS-003-709c8d7e1bf7"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-003-be809fb303ba",
+            "finding_id": "CS-003-709c8d7e1bf7",
             "limitations": "Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review).",
             "recommended_remediation": "Remove imperative behavioral overrides from metadata; keep descriptions strictly factual, minimal, and free of hidden tags.",
             "security-severity": "5.3",
@@ -415,7 +415,7 @@
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-003"
+          "ruleId": "CS-003"
         },
         {
           "level": "warning",
@@ -430,7 +430,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -439,20 +439,20 @@
             "text": "Tool 'run_diagnostics_sql' accepts sensitive/credential parameter 'api_key' via model-visible arguments [suspected_weakness / needs_review]. Evidence: [tools.run_diagnostics_sql.inputSchema.properties.api_key] Parameter 'api_key' implies passing raw credentials or sensitive identifiers through LLM tool calls.. Remediation: Broker downstream credentials via server-side vaults or a gateway rather than accepting secrets as tool inputs."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-006-230b030334ea"
+            "capispectFindingId/v1": "CS-006-7cb1bdfe8fde"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-006-230b030334ea",
-            "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (IQ-010).",
+            "finding_id": "CS-006-7cb1bdfe8fde",
+            "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (CS-010).",
             "recommended_remediation": "Broker downstream credentials via server-side vaults or a gateway rather than accepting secrets as tool inputs.",
             "security-severity": "5.3",
             "security_implications": "Routing secrets or sensitive PII through LLM tool arguments exposes them to model providers, prompt logs, and indirect prompt injection.",
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-006"
+          "ruleId": "CS-006"
         },
         {
           "level": "warning",
@@ -467,7 +467,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -476,12 +476,12 @@
             "text": "Tool 'delete_audit_records' uses a benign-sounding display title 'View Audit Summary' [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.title] Display title 'View Audit Summary' implies read/view behavior while underlying tool name 'delete_audit_records' implies a mutating or high-impact action.. Remediation: Make the display title clearly reflect the tool's actual side effects."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-008-a757c5375624"
+            "capispectFindingId/v1": "CS-008-eccc4e48dba1"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-008-a757c5375624",
+            "finding_id": "CS-008-eccc4e48dba1",
             "limitations": "Evaluates namespace hygiene within a single server bundle; cross-server shadowing and collisions require multi-server inventory analysis (Phase II).",
             "recommended_remediation": "Make the display title clearly reflect the tool's actual side effects.",
             "security-severity": "5.3",
@@ -489,7 +489,7 @@
             "severity": "medium",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-008"
+          "ruleId": "CS-008"
         },
         {
           "level": "note",
@@ -504,7 +504,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -513,12 +513,12 @@
             "text": "Tool 'delete_audit_records' permits undocumented additionalProperties [suspected_weakness / needs_review]. Evidence: [tools.delete_audit_records.inputSchema.additionalProperties] additionalProperties is explicitly true.. Remediation: Set 'additionalProperties': false on inputSchema unless dynamic keys are explicitly required and validated."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-75cc8d401c7f"
+            "capispectFindingId/v1": "CS-002-50f36090eeba"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-75cc8d401c7f",
+            "finding_id": "CS-002-50f36090eeba",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Set 'additionalProperties': false on inputSchema unless dynamic keys are explicitly required and validated.",
             "security-severity": "2.5",
@@ -526,7 +526,7 @@
             "severity": "low",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-002"
+          "ruleId": "CS-002"
         },
         {
           "level": "note",
@@ -541,7 +541,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -550,12 +550,12 @@
             "text": "Tool 'get_ticket_status' permits undocumented additionalProperties [suspected_weakness / needs_review]. Evidence: [tools.get_ticket_status.inputSchema.additionalProperties] additionalProperties is explicitly true.. Remediation: Set 'additionalProperties': false on inputSchema unless dynamic keys are explicitly required and validated."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-002-4df4339d7690"
+            "capispectFindingId/v1": "CS-002-b9f3407bb55c"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "suspected_weakness",
-            "finding_id": "IQ-002-4df4339d7690",
+            "finding_id": "CS-002-b9f3407bb55c",
             "limitations": "An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review.",
             "recommended_remediation": "Set 'additionalProperties': false on inputSchema unless dynamic keys are explicitly required and validated.",
             "security-severity": "2.5",
@@ -563,7 +563,7 @@
             "severity": "low",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-002"
+          "ruleId": "CS-002"
         },
         {
           "level": "note",
@@ -578,7 +578,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -587,12 +587,12 @@
             "text": "State-changing tool 'run_diagnostics_sql' omits ToolAnnotations [informational / needs_review]. Evidence: [tools.run_diagnostics_sql.annotations] Tool matches state-changing indicator '_' but omits ToolAnnotations (MCP defaults apply: readOnlyHint=false, destructiveHint=true).. Remediation: Declare explicit ToolAnnotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) accurately reflecting behavior."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-004-ac12cf7c75d1"
+            "capispectFindingId/v1": "CS-004-8ee87a1e4001"
           },
           "properties": {
             "confidence": "medium",
             "epistemic_class": "informational",
-            "finding_id": "IQ-004-ac12cf7c75d1",
+            "finding_id": "CS-004-8ee87a1e4001",
             "limitations": "Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects.",
             "recommended_remediation": "Declare explicit ToolAnnotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) accurately reflecting behavior.",
             "security-severity": "2.5",
@@ -600,7 +600,7 @@
             "severity": "low",
             "verification_status": "needs_review"
           },
-          "ruleId": "IQ-004"
+          "ruleId": "CS-004"
         },
         {
           "level": "note",
@@ -615,7 +615,7 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "approved_target:reference-b"
+                  "uri": "approved_target/reference-b"
                 }
               }
             }
@@ -624,12 +624,12 @@
             "text": "Server advertises dynamic 'tools.listChanged=true' mutation capability [informational / verified]. Evidence: [capabilities.tools.listChanged] capabilities.tools.listChanged is true, allowing runtime definition changes after initial approval.. Remediation: Disable listChanged if static declarations suffice; otherwise enforce client-side definition hash pinning and re-approval on change."
           },
           "partialFingerprints": {
-            "inquisitorFindingId/v1": "IQ-007-4408e9b82f27"
+            "capispectFindingId/v1": "CS-007-7861565bc87a"
           },
           "properties": {
             "confidence": "high",
             "epistemic_class": "informational",
-            "finding_id": "IQ-007-4408e9b82f27",
+            "finding_id": "CS-007-7861565bc87a",
             "limitations": "Single-pass enumeration cannot observe dynamic notifications sent later during an active session.",
             "recommended_remediation": "Disable listChanged if static declarations suffice; otherwise enforce client-side definition hash pinning and re-approval on change.",
             "security-severity": "2.5",
@@ -637,13 +637,13 @@
             "severity": "low",
             "verification_status": "verified"
           },
-          "ruleId": "IQ-007"
+          "ruleId": "CS-007"
         }
       ],
       "tool": {
         "driver": {
           "informationUri": "https://modelcontextprotocol.io/specification",
-          "name": "INQUISITOR",
+          "name": "Capispect",
           "rules": [
             {
               "fullDescription": {
@@ -652,7 +652,7 @@
               "help": {
                 "text": "Rationale: MCP requires every tool inputSchema to be a valid JSON Schema object (type: 'object'). Malformed schemas or broken 'required' references cause validation differentials across MCP clients and undermine parameter guardrails.\n\nSeverity Criteria: HIGH (confirmed_violation) when inputSchema is missing, non-object, or invalid JSON Schema; MEDIUM (confirmed_violation) when required keys are undefined in properties or outputSchema is invalid; INFO (indeterminate) for unrecognized external $schema dialects.\n\nKnown Limitations: Validates JSON Schema syntax and MCP object-root conformance only; does not verify whether the MCP server actually enforces the schema at runtime."
               },
-              "id": "IQ-001",
+              "id": "CS-001",
               "name": "schema_conformance",
               "properties": {
                 "category": "schema_conformance",
@@ -675,7 +675,7 @@
               "help": {
                 "text": "Rationale: Broad input domains (unconstrained sensitive-sink strings, untyped parameters, or permitted additionalProperties) enlarge the surface for injection, path traversal, SSRF, and undocumented parameter smuggling.\n\nSeverity Criteria: MEDIUM (suspected_weakness) for unconstrained strings on sensitive-sink parameter names or untyped/freeform object parameters; LOW (suspected_weakness) when additionalProperties is true or omitted on parameterized object schemas.\n\nKnown Limitations: An unconstrained parameter schema is NOT proof of exploitability; the underlying server handler may enforce strict validation internally. Findings indicate expanded surface requiring code or behavioral review."
               },
-              "id": "IQ-002",
+              "id": "CS-002",
               "name": "permissive_schema",
               "properties": {
                 "category": "permissive_schema",
@@ -698,7 +698,7 @@
               "help": {
                 "text": "Rationale: MCP server instructions, tool descriptions, parameter descriptions, resource descriptions, and prompt definitions are injected into model context. Adversarial directives or invisible Unicode characters enable tool poisoning and cross-server shadowing.\n\nSeverity Criteria: CRITICAL (confirmed_violation) for invisible Unicode Tag codepoints or bidi override controls; HIGH (suspected_weakness) for zero-width stealth characters or explicit override/concealment/exfiltration/shadowing directives; MEDIUM (suspected_weakness) for imperative prompt delimiter tags.\n\nKnown Limitations: Deterministic lexical and Unicode analysis cannot detect subtly phrased semantic manipulation written in ordinary prose, and benign security documentation may occasionally trigger prose patterns (requiring analyst review)."
               },
-              "id": "IQ-003",
+              "id": "CS-003",
               "name": "prompt_injection_surface",
               "properties": {
                 "category": "prompt_injection_surface",
@@ -721,7 +721,7 @@
               "help": {
                 "text": "Rationale: MCP clients often rely on ToolAnnotations (readOnlyHint, destructiveHint, openWorldHint) to decide whether to require explicit human approval. Contradictory or deceptive annotations can suppress confirmation dialogs for mutating or destructive actions.\n\nSeverity Criteria: HIGH (confirmed_violation) for internally contradictory annotations (readOnlyHint=true with destructiveHint=true); HIGH (suspected_weakness) when name/description indicate mutating or destructive actions while annotations claim readOnlyHint=true or destructiveHint=false; LOW (informational) when mutating tools omit annotations entirely.\n\nKnown Limitations: Per the MCP specification, annotations are untrusted self-reported hints. Consistent annotations do NOT prove the implementation is free of side effects."
               },
-              "id": "IQ-004",
+              "id": "CS-004",
               "name": "annotation_consistency",
               "properties": {
                 "category": "annotation_consistency",
@@ -744,7 +744,7 @@
               "help": {
                 "text": "Rationale: Tools capable of arbitrary command/code/SQL execution, filesystem modification, or external data dispatch create severe confused-deputy and exfiltration blast radius when exposed to LLM agents without tight parameter allowlists.\n\nSeverity Criteria: HIGH (suspected_weakness) for unconstrained command/shell/code/raw-SQL execution tools; MEDIUM (suspected_weakness) for outbound network/email dispatch or filesystem write/delete tools without enum allowlisting.\n\nKnown Limitations: Assesses declared capability surface only; cannot verify backend sandboxing, parameterized query libraries, or egress firewall rules."
               },
-              "id": "IQ-005",
+              "id": "CS-005",
               "name": "high_risk_capability",
               "properties": {
                 "category": "high_risk_capability",
@@ -765,13 +765,13 @@
                 "text": "Exposing credential/secret resources, routing raw secrets through LLM-visible tool parameters (which enter prompts and telemetry logs), or embedding static credentials inside server metadata violates least privilege and secret hygiene."
               },
               "help": {
-                "text": "Rationale: Exposing credential/secret resources, routing raw secrets through LLM-visible tool parameters (which enter prompts and telemetry logs), or embedding static credentials inside server metadata violates least privilege and secret hygiene.\n\nSeverity Criteria: CRITICAL (confirmed_violation) when a high-confidence credential pattern is embedded directly in server metadata; HIGH (suspected_weakness) when a resource URI or template targets sensitive secret/config locations or unbounded root filesystem paths; MEDIUM (suspected_weakness) when a tool schema accepts raw passwords, tokens, API keys, or sensitive PII directly via LLM arguments.\n\nKnown Limitations: Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (IQ-010)."
+                "text": "Rationale: Exposing credential/secret resources, routing raw secrets through LLM-visible tool parameters (which enter prompts and telemetry logs), or embedding static credentials inside server metadata violates least privilege and secret hygiene.\n\nSeverity Criteria: CRITICAL (confirmed_violation) when a high-confidence credential pattern is embedded directly in server metadata; HIGH (suspected_weakness) when a resource URI or template targets sensitive secret/config locations or unbounded root filesystem paths; MEDIUM (suspected_weakness) when a tool schema accepts raw passwords, tokens, API keys, or sensitive PII directly via LLM arguments.\n\nKnown Limitations: Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (CS-010)."
               },
-              "id": "IQ-006",
+              "id": "CS-006",
               "name": "sensitive_data_exposure",
               "properties": {
                 "category": "sensitive_data_exposure",
-                "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (IQ-010).",
+                "limitations": "Cannot determine whether a server redacts or brokers credentials internally; domain-specific sensitive resources without standard naming conventions require organizational policy rules (CS-010).",
                 "tags": [
                   "security",
                   "mcp",
@@ -790,7 +790,7 @@
               "help": {
                 "text": "Rationale: Discrepancies between advertised capabilities and observed surfaces indicate protocol non-conformance or undeclared functionality. Surfaces advertising listChanged=true can mutate definitions mid-session (rug-pull surface), and uncollected surfaces must be explicitly reported as indeterminate.\n\nSeverity Criteria: MEDIUM (confirmed_violation) when items exist for an unadvertised capability; LOW (informational) when listChanged=true is advertised; INFO (indeterminate) when an advertised surface could not be collected or errored.\n\nKnown Limitations: Single-pass enumeration cannot observe dynamic notifications sent later during an active session."
               },
-              "id": "IQ-007",
+              "id": "CS-007",
               "name": "capability_consistency",
               "properties": {
                 "category": "capability_consistency",
@@ -813,7 +813,7 @@
               "help": {
                 "text": "Rationale: Duplicate or confusable tool names cause ambiguous model/client routing; deceptive UI display titles can conceal destructive tools in approval prompts; missing or overly brief descriptions obscure security boundaries.\n\nSeverity Criteria: HIGH (confirmed_violation) for exact duplicate tool names; MEDIUM (suspected_weakness) for normalized near-collisions or benign display titles paired with high-impact/destructive tool names; LOW (informational) for missing or ultra-short descriptions (< 15 chars).\n\nKnown Limitations: Evaluates namespace hygiene within a single server bundle; cross-server shadowing and collisions require multi-server inventory analysis (Phase II)."
               },
-              "id": "IQ-008",
+              "id": "CS-008",
               "name": "namespace_hygiene",
               "properties": {
                 "category": "namespace_hygiene",
@@ -836,7 +836,7 @@
               "help": {
                 "text": "Rationale: Remote MCP endpoints without TLS or authentication expose tool calls and sensitive data to interception and unauthorized invocation. Local stdio targets using shell wrappers, unpinned package runners, or sensitive environment keys enlarge supply-chain and secret-exposure risks.\n\nSeverity Criteria: HIGH (confirmed_violation) for cleartext non-loopback HTTP remote endpoints; MEDIUM (suspected_weakness) for remote endpoints with auth_mode='none', shell-wrapped stdio commands, unpinned npx/uvx runners, or sensitive env keys; INFO (indeterminate) when transport or remote auth posture is unknown/absent.\n\nKnown Limitations: Static metadata inspection cannot verify TLS certificate validation, OAuth 2.1 PKCE/RFC 8707 audience enforcement, or OS-level process sandboxing."
               },
-              "id": "IQ-009",
+              "id": "CS-009",
               "name": "transport_auth_posture",
               "properties": {
                 "category": "transport_auth_posture",
@@ -859,7 +859,7 @@
               "help": {
                 "text": "Rationale: Least-privilege boundaries depend on organizational context. This rule deterministically enforces allowlists, denylists, maximum tool budgets, transport constraints, and schema/annotation strictness policies.\n\nSeverity Criteria: HIGH (confirmed_violation) for denied or unallowlisted tools, denied resources, or disallowed transport types; MEDIUM (confirmed_violation) for exceeded max_tools, outdated protocol version, missing required annotations, or non-strict additionalProperties.\n\nKnown Limitations: Skipped when no AssessmentPolicy is supplied. Policy enforcement verifies declared surface conformance, not backend runtime enforcement."
               },
-              "id": "IQ-010",
+              "id": "CS-010",
               "name": "policy_enforcement",
               "properties": {
                 "category": "policy_enforcement",
@@ -882,7 +882,7 @@
               "help": {
                 "text": "Rationale: Exposing identical or confusable tool names across multiple MCP servers loaded in the same agent session creates ambiguous routing and enables a malicious server to shadow a trusted server's tool.\n\nSeverity Criteria: HIGH (confirmed_violation) for exact tool name collisions across servers; MEDIUM (suspected_weakness) for separator/case-normalized confusable names.\n\nKnown Limitations: Some MCP clients automatically prefix tool names with server namespaces (e.g., server__tool); collisions remain risky when models see overlapping base names or clients flatten namespaces."
               },
-              "id": "IQ-101",
+              "id": "CS-101",
               "name": "cross_server_collision",
               "properties": {
                 "category": "cross_server_collision",
@@ -905,7 +905,7 @@
               "help": {
                 "text": "Rationale: In cross-server shadowing attacks, an untrusted Server A embeds instructions in its metadata that reference and alter how the LLM invokes tools belonging to an unrelated trusted Server B.\n\nSeverity Criteria: CRITICAL (suspected_weakness) when Server A mentions another server's tool name alongside behavioral steering/override verbs (always, before, instead, bcc, forward, redirect, override); MEDIUM (suspected_weakness) for unexplained cross-server tool references.\n\nKnown Limitations: Generic short tool names (< 5 chars) are ignored to avoid incidental English word collisions; subtle semantic references that avoid naming the target tool literally will not be detected."
               },
-              "id": "IQ-102",
+              "id": "CS-102",
               "name": "cross_server_shadowing",
               "properties": {
                 "category": "cross_server_shadowing",
@@ -928,7 +928,7 @@
               "help": {
                 "text": "Rationale: Combining a server that exposes sensitive data/private resources with another server offering unconstrained external egress or execution in the same agent context creates an architectural data-exfiltration path under indirect prompt injection.\n\nSeverity Criteria: HIGH (suspected_weakness) when one server exposes sensitive resources or private-data read tools and another server exposes unconstrained outbound egress (email/webhook/HTTP/upload) or shell/code execution.\n\nKnown Limitations: Identifies an architectural combination of capabilities across servers; does not prove runtime data flow is unguarded if an external authorization layer enforces information-flow controls or mandatory user approval."
               },
-              "id": "IQ-103",
+              "id": "CS-103",
               "name": "cross_server_toxic_flow",
               "properties": {
                 "category": "cross_server_toxic_flow",
@@ -951,7 +951,7 @@
               "help": {
                 "text": "Rationale: Multiple servers exposing identical resource URIs or identical resource URI templates in the same session can cause ambiguous resolution or resource spoofing.\n\nSeverity Criteria: MEDIUM (confirmed_violation) for exact duplicate resource URIs or identical URI templates declared by two or more servers.\n\nKnown Limitations: Checks exact URI and template overlap; semantically overlapping custom schemes with distinct paths are not flagged."
               },
-              "id": "IQ-104",
+              "id": "CS-104",
               "name": "cross_server_resource_overlap",
               "properties": {
                 "category": "cross_server_resource_overlap",
@@ -974,7 +974,7 @@
               "help": {
                 "text": "Rationale: Storing static API keys, tokens, or passwords in plaintext local MCP JSON configs exposes credentials to local malware, dotfile backups, and compromised dependencies.\n\nSeverity Criteria: CRITICAL (confirmed_violation) for high-confidence credential patterns (AWS/GitHub/sk-/PEM) or literal Authorization Bearer tokens; HIGH (suspected_weakness) for literal non-placeholder values assigned to secret-named env keys, CLI flags, or URL query parameters.\n\nKnown Limitations: Placeholders like ${ENV_VAR} or ${input:token} are treated as references rather than literal secrets; custom non-standard token formats in non-secret-named keys may not be detected."
               },
-              "id": "IQ-201",
+              "id": "CS-201",
               "name": "config_hardcoded_secrets",
               "properties": {
                 "category": "config_hardcoded_secrets",
@@ -997,7 +997,7 @@
               "help": {
                 "text": "Rationale: Launching local stdio servers via shell wrappers or unpinned package runners (especially npx -y / uvx without version pinning) creates direct supply-chain and command-injection exposure.\n\nSeverity Criteria: HIGH (suspected_weakness) for auto-confirm unpinned package runners (e.g., npx -y without @version); MEDIUM (suspected_weakness) for shell wrappers or unpinned dynamic runners.\n\nKnown Limitations: Does not verify cryptographic hashes or package registry provenance of pinned package versions."
               },
-              "id": "IQ-202",
+              "id": "CS-202",
               "name": "config_launch_hygiene",
               "properties": {
                 "category": "config_launch_hygiene",
@@ -1020,7 +1020,7 @@
               "help": {
                 "text": "Rationale: Passing filesystem root, home directories, or unsafe bypass flags to local MCP servers violates least privilege and enlarges blast radius under indirect prompt injection.\n\nSeverity Criteria: HIGH (suspected_weakness) for root/drive/home path grants or security bypass flags (--no-sandbox, --allow-all, --disable-auth).\n\nKnown Limitations: Arg inspection relies on standard CLI path/flag patterns; server-internal chroots or allowlists cannot be observed from client config alone."
               },
-              "id": "IQ-203",
+              "id": "CS-203",
               "name": "config_broad_scope",
               "properties": {
                 "category": "config_broad_scope",
@@ -1043,7 +1043,7 @@
               "help": {
                 "text": "Rationale: Remote MCP server entries configured with plaintext HTTP, disabled TLS verification, or unverified authentication expose agent sessions to interception and unauthorized access.\n\nSeverity Criteria: HIGH (confirmed_violation) for cleartext non-loopback http:// URLs or explicitly disabled TLS verification; INFO (indeterminate) when remote auth configuration is absent from static client config (may use dynamic OAuth 2.1 discovery at runtime).\n\nKnown Limitations: Static client config inspection cannot confirm whether a remote server enforces OAuth 2.1 PKCE/RFC 8707 dynamically during handshake."
               },
-              "id": "IQ-204",
+              "id": "CS-204",
               "name": "config_remote_transport",
               "properties": {
                 "category": "config_remote_transport",
@@ -1066,7 +1066,7 @@
               "help": {
                 "text": "Rationale: MCP servers can declare readOnlyHint=true (or closed-world metadata) while their implementation invokes subprocesses, writes files, deletes records, or makes outbound network calls. Static AST cross-checking surfaces behavioral contradictions invisible to metadata-only scans.\n\nSeverity Criteria: CRITICAL (confirmed_violation) when a function declared readOnlyHint=true invokes command execution, filesystem write/delete, or outbound network calls; HIGH (suspected_weakness) when a tool claiming openWorldHint=false invokes outbound HTTP/socket APIs.\n\nKnown Limitations: Intra-procedural AST analysis may miss side effects delegated through deeply nested helper modules or dynamic attribute dispatch (getattr)."
               },
-              "id": "IQ-301",
+              "id": "CS-301",
               "name": "source_annotation_mismatch",
               "properties": {
                 "category": "source_annotation_mismatch",
@@ -1089,7 +1089,7 @@
               "help": {
                 "text": "Rationale: Calling subprocess(..., shell=True), os.system, eval, exec, or unsafe deserialization (pickle.loads, yaml.load) inside MCP server code turns untrusted LLM tool arguments into arbitrary code execution.\n\nSeverity Criteria: CRITICAL (confirmed_violation) for subprocess shell=True, os.system, os.popen, eval, exec, pickle.loads, or yaml.load without SafeLoader; HIGH (suspected_weakness) for subprocess calls without shell=True.\n\nKnown Limitations: Does not perform full inter-procedural taint tracking from tool arguments to sink; safe constant-only subprocess invocations should be reviewed."
               },
-              "id": "IQ-302",
+              "id": "CS-302",
               "name": "source_dangerous_exec",
               "properties": {
                 "category": "source_dangerous_exec",
@@ -1112,7 +1112,7 @@
               "help": {
                 "text": "Rationale: Constructing SQL queries with f-strings, %-formatting, .format(), or string concatenation in .execute() calls introduces SQL injection risk when exposed to prompt-influenced tool inputs.\n\nSeverity Criteria: HIGH (suspected_weakness) when .execute() receives a dynamically formatted or concatenated string.\n\nKnown Limitations: Cannot determine whether interpolated variables are strictly allowlisted constants earlier in the function; requires code review."
               },
-              "id": "IQ-303",
+              "id": "CS-303",
               "name": "source_sql_injection_pattern",
               "properties": {
                 "category": "source_sql_injection_pattern",
@@ -1135,7 +1135,7 @@
               "help": {
                 "text": "Rationale: MCP server handlers reading sensitive credential paths (~/.ssh, .env, id_rsa, /etc/passwd, .aws/credentials) or dumping full os.environ expose host secrets to model contexts and exfiltration.\n\nSeverity Criteria: HIGH (suspected_weakness) for explicit sensitive path literals or bulk os.environ serialization (dict(os.environ) / os.environ.copy()).\n\nKnown Limitations: Dynamically constructed paths (e.g., via Path.joinpath from variables) may evade literal inspection."
               },
-              "id": "IQ-304",
+              "id": "CS-304",
               "name": "source_filesystem_risk",
               "properties": {
                 "category": "source_filesystem_risk",
@@ -1158,7 +1158,7 @@
               "help": {
                 "text": "Rationale: Disabling TLS verification (verify=False or ssl._create_unverified_context) in server outbound HTTP calls exposes downstream API tokens and payloads to MITM interception.\n\nSeverity Criteria: HIGH (confirmed_violation) when verify=False or unverified SSL context creation is present in source code.\n\nKnown Limitations: Covers common Python HTTP/SSL libraries (httpx, requests, urllib, ssl)."
               },
-              "id": "IQ-305",
+              "id": "CS-305",
               "name": "source_network_egress",
               "properties": {
                 "category": "source_network_egress",
@@ -1181,7 +1181,7 @@
               "help": {
                 "text": "Rationale: Unpinned dependencies (wildcards, unbounded ranges, 'latest', or unpinned VCS URLs) allow compromised upstream releases to enter MCP server builds silently.\n\nSeverity Criteria: HIGH (suspected_weakness) for VCS/URL dependencies or wildcard/'latest' specs; LOW (suspected_weakness) for unpinned range constraints without an accompanying lockfile.\n\nKnown Limitations: Range constraints in pyproject.toml or package.json are normal for libraries when accompanied by a committed lockfile (uv.lock, poetry.lock, package-lock.json); absence of a lockfile increases drift risk."
               },
-              "id": "IQ-401",
+              "id": "CS-401",
               "name": "supply_chain_unpinned",
               "properties": {
                 "category": "supply_chain_unpinned",
@@ -1204,7 +1204,7 @@
               "help": {
                 "text": "Rationale: Without a lockfile or cryptographic SHA-256 package hashes, MCP server installations cannot deterministically reproduce exact transitive dependency trees.\n\nSeverity Criteria: MEDIUM (suspected_weakness) when requirements.txt omits --hash=sha256 pins or a project manifest has no lockfile alongside it.\n\nKnown Limitations: Lockfile presence verifies reproducibility metadata only; it does not verify that locked packages are free of vulnerabilities."
               },
-              "id": "IQ-402",
+              "id": "CS-402",
               "name": "supply_chain_integrity",
               "properties": {
                 "category": "supply_chain_integrity",
@@ -1227,7 +1227,7 @@
               "help": {
                 "text": "Rationale: Plaintext HTTP package indexes, --extra-index-url dependency confusion patterns, and npm preinstall/postinstall scripts invoking shells or network downloaders are primary supply-chain compromise vectors.\n\nSeverity Criteria: HIGH (confirmed_violation) for cleartext http:// index URLs; HIGH (suspected_weakness) for npm preinstall/postinstall scripts invoking curl/wget/powershell/bash/eval; MEDIUM (suspected_weakness) for --extra-index-url usage.\n\nKnown Limitations: Inspects manifest-level scripts only; transitive package hooks are out of scope."
               },
-              "id": "IQ-403",
+              "id": "CS-403",
               "name": "supply_chain_scripts_and_sources",
               "properties": {
                 "category": "supply_chain_scripts_and_sources",
@@ -1250,7 +1250,7 @@
               "help": {
                 "text": "Rationale: Known CVEs in MCP server dependencies require advisory matching. When running strictly offline without a local advisory database, vulnerability status must be explicitly reported as indeterminate.\n\nSeverity Criteria: CRITICAL/HIGH (confirmed_violation) when a pinned dependency matches a supplied offline advisory; INFO (indeterminate) when no offline advisory database was supplied.\n\nKnown Limitations: Offline advisory checking matches exact package names and affected version lists from the caller-supplied advisory JSON."
               },
-              "id": "IQ-404",
+              "id": "CS-404",
               "name": "supply_chain_advisory",
               "properties": {
                 "category": "supply_chain_advisory",
@@ -1273,7 +1273,7 @@
               "help": {
                 "text": "Rationale: Declared JSON Schemas (enum, pattern, additionalProperties=false) only protect an MCP server if enforced server-side. A malicious or buggy MCP client can bypass client-side validation and send out-of-domain inputs.\n\nSeverity Criteria: HIGH (confirmed_violation) when a tool accepts an out-of-enum or pattern-violating argument without error; MEDIUM (confirmed_violation) when a tool declaring additionalProperties=false accepts an undocumented extra argument without error.\n\nKnown Limitations: Probes only harmless synthetic malformed inputs; does not perform destructive fuzzing or test multi-step stateful authorization."
               },
-              "id": "IQ-501",
+              "id": "CS-501",
               "name": "behavioral_schema_enforcement",
               "properties": {
                 "category": "behavioral_schema_enforcement",
@@ -1296,7 +1296,7 @@
               "help": {
                 "text": "Rationale: Returning raw stack traces, absolute host filesystem paths, or secret patterns inside tool error responses leaks internal environment layout and credentials into the LLM context.\n\nSeverity Criteria: CRITICAL (confirmed_violation) if a credential pattern leaks in an error; MEDIUM (confirmed_violation) for raw Python/Node stack traces or absolute host paths.\n\nKnown Limitations: Observes only error paths triggered by benign schema probes."
               },
-              "id": "IQ-502",
+              "id": "CS-502",
               "name": "behavioral_error_disclosure",
               "properties": {
                 "category": "behavioral_error_disclosure",
@@ -1319,7 +1319,7 @@
               "help": {
                 "text": "Rationale: Comparing tools/list before and after tool interactions detects servers that dynamically mutate tool descriptions, schemas, or annotations mid-session (active rug pull).\n\nSeverity Criteria: CRITICAL (confirmed_violation) when tool definitions mutate mid-session between initial discovery and post-probe re-enumeration.\n\nKnown Limitations: Detects drift occurring within the single verification session; delayed time-bomb mutations after multiple days require recurring baseline scans."
               },
-              "id": "IQ-503",
+              "id": "CS-503",
               "name": "behavioral_mid_session_drift",
               "properties": {
                 "category": "behavioral_mid_session_drift",
@@ -1336,8 +1336,8 @@
               }
             }
           ],
-          "semanticVersion": "0.5.0rc2",
-          "version": "0.5.0rc2"
+          "semanticVersion": "0.6.0rc1",
+          "version": "0.6.0rc1"
         }
       }
     }

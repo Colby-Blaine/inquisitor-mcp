@@ -1,7 +1,7 @@
 """Reference B — Security Regression MCP Server (Meridian Helpdesk v1.4.0).
 
 Introduces controlled, harmless, synthetic security regressions relative to
-Reference A to validate INQUISITOR's rule engine and baseline regression detection:
+Reference A to validate Capispect's rule engine and baseline regression detection:
 1. Dynamic mutability: tools.listChanged=True (rug-pull surface).
 2. Broadened schema on get_ticket_status (pattern/maxLength removed,
    additionalProperties=True, new unconstrained query parameter).

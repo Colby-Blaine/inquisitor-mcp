@@ -1,6 +1,6 @@
-# Contributing to INQUISITOR
+# Contributing to Capispect
 
-Thank you for your interest in contributing to **INQUISITOR**. All contributions must uphold the framework's deterministic, offline-first, and epistemically disciplined security principles.
+Thank you for your interest in contributing to **Capispect**. All contributions must uphold the framework's deterministic, offline-first, and epistemically disciplined security principles.
 
 ## Standing Engineering Invariants
 
@@ -11,8 +11,8 @@ Thank you for your interest in contributing to **INQUISITOR**. All contributions
 
 ## Rule Contribution Requirements
 
-Every security rule added to `src/inquisitor/rules/` must include:
-- Stable rule ID (`IQ-XXX`), semantic version, category, and rationale in `docs/RULE_CATALOG.md`.
+Every security rule added to `src/capispect/rules/` must include:
+- Stable rule ID (`CS-XXX`), semantic version, category, and rationale in `docs/RULE_CATALOG.md`.
 - Explicit evidence requirements and `indeterminate` handling for missing evidence.
 - Positive, negative, and edge-case unit tests in `tests/unit/`.
 - Documented known limitations.
@@ -33,5 +33,5 @@ python -m venv .venv
 If you modify any versioned Pydantic output model, regenerate and commit updated JSON Schema contracts:
 
 ```powershell
-.\.venv\Scripts\inquisitor.exe schemas export --output-dir schemas
+.\.venv\Scripts\capispect.exe schemas export --output-dir schemas
 ```

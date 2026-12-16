@@ -1,4 +1,4 @@
-"""Stage B & C Consecration security regression tests (INQUISITOR-003).
+"""Stage B & C Consecration security regression tests (Capispect-003).
 
 Validates:
 1. Socket-level DNS destination binding (eliminating DNS-rebinding TOCTOU).
@@ -19,26 +19,26 @@ import httpcore
 import httpx
 import pytest
 
-from inquisitor.cli.main import _render_gate_terminal, _render_graph_terminal
-from inquisitor.collectors.base import CollectorError
-from inquisitor.collectors.http_discovery import (
+from capispect.cli.main import _render_gate_terminal, _render_graph_terminal
+from capispect.collectors.base import CollectorError
+from capispect.collectors.http_discovery import (
     MAX_OAUTH_METADATA_BYTES,
     _fetch_json_metadata,
     inspect_oauth_metadata,
 )
-from inquisitor.collectors.network_guard import (
+from capispect.collectors.network_guard import (
     ValidatedAsyncNetworkBackend,
     create_validated_async_transport,
 )
-from inquisitor.execution.isolated_runner import (
+from capispect.execution.isolated_runner import (
     ContainerIsolationSpec,
     IsolationUnavailableError,
     build_isolated_container_argv,
     run_bounded_isolated_command,
 )
-from inquisitor.gates import GateEvaluationResult, GateState
-from inquisitor.graph import build_capability_graph, render_capability_graph_html
-from inquisitor.models.evidence import (
+from capispect.gates import GateEvaluationResult, GateState
+from capispect.graph import build_capability_graph, render_capability_graph_html
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
@@ -49,7 +49,7 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.models.finding import (
+from capispect.models.finding import (
     AffectedComponent,
     ComponentType,
     Confidence,
@@ -59,7 +59,7 @@ from inquisitor.models.finding import (
     Severity,
     VerificationStatus,
 )
-from inquisitor.reporting import (
+from capispect.reporting import (
     render_findings_html,
     render_findings_sarif,
     render_findings_terminal,
@@ -189,9 +189,9 @@ def test_experimental_isolated_runner_is_restricted_and_names_container() -> Non
         run_bounded_isolated_command(spec, runtime_override="/usr/bin/podman")
 
     argv = build_isolated_container_argv(
-        "/usr/bin/podman", spec, container_name="inquisitor-iso-test"
+        "/usr/bin/podman", spec, container_name="capispect-iso-test"
     )
-    assert "--name=inquisitor-iso-test" in argv
+    assert "--name=capispect-iso-test" in argv
     assert "--network=none" in argv
     assert "--read-only" in argv
 
@@ -202,8 +202,8 @@ def test_defense_in_depth_canary_redaction_and_ansi_stripping_across_outputs() -
     ansi_payload = "\x1b[31mRED_ATTACK\x1b[0m"
 
     finding = Finding(
-        finding_id="IQ-999-canary",
-        rule_id="IQ-999",
+        finding_id="CS-999-canary",
+        rule_id="CS-999",
         rule_version="1.0.0",
         category="test",
         title=f"Leaked {canary_aws} {ansi_payload}",

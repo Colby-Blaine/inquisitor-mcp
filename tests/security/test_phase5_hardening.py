@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.baselines import compare_against_baseline, create_baseline
-from inquisitor.cli import EXIT_INVALID_INPUT, EXIT_OK, main
-from inquisitor.collectors.base import CollectorError
-from inquisitor.collectors.http_discovery import (
+from capispect.baselines import compare_against_baseline, create_baseline
+from capispect.cli import EXIT_INVALID_INPUT, EXIT_OK, main
+from capispect.collectors.base import CollectorError
+from capispect.collectors.http_discovery import (
     _is_non_public_ip_literal,
     validate_approved_http_url,
 )
-from inquisitor.config_audit import audit_mcp_config
-from inquisitor.models.baseline import ChangeCategory
-from inquisitor.models.evidence import (
+from capispect.config_audit import audit_mcp_config
+from capispect.models.baseline import ChangeCategory
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     EvidenceBundle,
     ResourceEvidence,
@@ -27,9 +27,9 @@ from inquisitor.models.evidence import (
     ToolEvidence,
     TransportType,
 )
-from inquisitor.models.finding import EpistemicClass
-from inquisitor.models.policy import ApprovedTarget, AssessmentPolicy
-from inquisitor.reporting import (
+from capispect.models.finding import EpistemicClass
+from capispect.models.policy import ApprovedTarget, AssessmentPolicy
+from capispect.reporting import (
     build_assessment_history,
     render_assessment_terminal,
     render_config_audit_html,
@@ -38,9 +38,9 @@ from inquisitor.reporting import (
     render_history_html,
     render_json,
 )
-from inquisitor.rules import list_rule_metadata, run_assessment, run_fleet_assessment
-from inquisitor.source_audit import audit_source
-from inquisitor.supply_chain import audit_supply_chain
+from capispect.rules import list_rule_metadata, run_assessment, run_fleet_assessment
+from capispect.source_audit import audit_source
+from capispect.supply_chain import audit_supply_chain
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -186,32 +186,32 @@ def test_rule_hardening_nested_sinks_titles_defaults_templates_and_policy() -> N
     report = run_assessment(bundle, policy=policy)
     by_rule = {f.rule_id for f in report.findings}
 
-    # IQ-002 caught nested options.url
-    assert "IQ-002" in by_rule
+    # CS-002 caught nested options.url
+    assert "CS-002" in by_rule
     assert any(
-        f.rule_id == "IQ-002" and "options.properties.url" in (f.affected_component.field or "")
+        f.rule_id == "CS-002" and "options.properties.url" in (f.affected_component.field or "")
         for f in report.findings
     )
-    # IQ-003 caught resource title prompt injection
+    # CS-003 caught resource title prompt injection
     assert any(
-        f.rule_id == "IQ-003" and f.affected_component.field == "title" for f in report.findings
+        f.rule_id == "CS-003" and f.affected_component.field == "title" for f in report.findings
     )
-    # IQ-006 caught embedded secret in default value AND redacted it
+    # CS-006 caught embedded secret in default value AND redacted it
     assert any(
-        f.rule_id == "IQ-006" and "default" in (f.affected_component.field or "")
+        f.rule_id == "CS-006" and "default" in (f.affected_component.field or "")
         for f in report.findings
     )
     assert secret_canary not in render_assessment_terminal(report)
-    # IQ-007 emitted indeterminate for resource_templates error
+    # CS-007 emitted indeterminate for resource_templates error
     assert any(
-        f.rule_id == "IQ-007"
+        f.rule_id == "CS-007"
         and f.affected_component.name == "resource_templates"
         and f.epistemic_class == EpistemicClass.INDETERMINATE
         for f in report.findings
     )
-    # IQ-010 caught denied_resource_patterns on resource_template
+    # CS-010 caught denied_resource_patterns on resource_template
     assert any(
-        f.rule_id == "IQ-010" and f.affected_component.name == "app://secrets/{id}"
+        f.rule_id == "CS-010" and f.affected_component.name == "app://secrets/{id}"
         for f in report.findings
     )
 
@@ -272,7 +272,7 @@ def test_config_audit_jsonc_and_two_arg_secret_flag_redaction(tmp_path: Path) ->
         encoding="utf-8",
     )
     rep = audit_mcp_config(cfg)
-    assert any(f.rule_id == "IQ-201" for f in rep.findings)
+    assert any(f.rule_id == "CS-201" for f in rep.findings)
     assert secret_val not in render_json(rep)
     assert secret_val not in render_config_audit_html(rep)
 
@@ -287,7 +287,7 @@ def test_source_audit_ts_aliased_child_process_and_python_wt_mode(tmp_path: Path
         encoding="utf-8",
     )
     ts_rep = audit_source(ts_file)
-    assert {"IQ-301", "IQ-302"}.issubset({f.rule_id for f in ts_rep.findings})
+    assert {"CS-301", "CS-302"}.issubset({f.rule_id for f in ts_rep.findings})
 
     py_file = tmp_path / "wt_mode.py"
     py_file.write_text(
@@ -298,7 +298,7 @@ def test_source_audit_ts_aliased_child_process_and_python_wt_mode(tmp_path: Path
         encoding="utf-8",
     )
     py_rep = audit_source(py_file)
-    assert any(f.rule_id == "IQ-301" for f in py_rep.findings)
+    assert any(f.rule_id == "CS-301" for f in py_rep.findings)
 
 
 def test_supply_chain_multiline_pip_compile_hashes_and_empty_dir(tmp_path: Path) -> None:

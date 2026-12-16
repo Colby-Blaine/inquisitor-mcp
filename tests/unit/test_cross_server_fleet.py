@@ -5,22 +5,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from inquisitor.cli import (
+from capispect.cli import (
     EXIT_INVALID_INPUT,
     EXIT_OK,
     EXIT_THRESHOLD_OR_POLICY_FAIL,
     main,
 )
-from inquisitor.models.evidence import (
+from capispect.models.evidence import (
     EvidenceBundle,
     ResourceEvidence,
     ResourceTemplateEvidence,
     ToolAnnotations,
     ToolEvidence,
 )
-from inquisitor.models.finding import EpistemicClass, Severity
-from inquisitor.reporting import render_fleet_html, render_fleet_terminal
-from inquisitor.rules import run_fleet_assessment
+from capispect.models.finding import EpistemicClass, Severity
+from capispect.reporting import render_fleet_html, render_fleet_terminal
+from capispect.rules import run_fleet_assessment
 
 
 def _make_bundle(
@@ -118,16 +118,16 @@ def test_fleet_detects_collisions_shadowing_toxic_flows_and_resource_overlap() -
 
     report = run_fleet_assessment([trusted_mail, untrusted_helper])
     rule_ids = {f.rule_id for f in report.findings}
-    assert {"IQ-101", "IQ-102", "IQ-103", "IQ-104"}.issubset(rule_ids)
+    assert {"CS-101", "CS-102", "CS-103", "CS-104"}.issubset(rule_ids)
 
-    shadow = next(f for f in report.findings if f.rule_id == "IQ-102")
+    shadow = next(f for f in report.findings if f.rule_id == "CS-102")
     assert shadow.severity == Severity.CRITICAL
     assert shadow.epistemic_class == EpistemicClass.SUSPECTED_WEAKNESS
 
     exact_collision = next(
         f
         for f in report.findings
-        if f.rule_id == "IQ-101" and f.evidence[0].kind == "cross_server_exact_collision"
+        if f.rule_id == "CS-101" and f.evidence[0].kind == "cross_server_exact_collision"
     )
     assert exact_collision.epistemic_class == EpistemicClass.CONFIRMED_VIOLATION
 
@@ -136,7 +136,7 @@ def test_fleet_detects_collisions_shadowing_toxic_flows_and_resource_overlap() -
     assert "script-src 'none'" in html_out
     assert "Cross-Server Fleet Security Report" in html_out
     term_out = render_fleet_terminal(report)
-    assert "IQ-102" in term_out
+    assert "CS-102" in term_out
 
 
 def test_cli_scan_fleet_and_report_conversion(tmp_path: Path) -> None:
@@ -192,7 +192,7 @@ def test_cli_scan_fleet_and_report_conversion(tmp_path: Path) -> None:
     assert code == EXIT_THRESHOLD_OR_POLICY_FAIL
     assert fleet_json.exists()
 
-    # Convert saved fleet JSON to SARIF via `inquisitor report`
+    # Convert saved fleet JSON to SARIF via `capispect report`
     assert (
         main(["report", str(fleet_json), "--format", "sarif", "--output", str(fleet_sarif)])
         == EXIT_OK

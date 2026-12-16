@@ -1,0 +1,368 @@
+{
+  "$defs": {
+    "AffectedComponent": {
+      "additionalProperties": false,
+      "description": "Precise pointer to the component implicated by a finding.",
+      "properties": {
+        "component_type": {
+          "$ref": "#/$defs/ComponentType"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_type",
+        "name"
+      ],
+      "title": "AffectedComponent",
+      "type": "object"
+    },
+    "BehavioralVerificationSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate statistics for a behavioral verification run.",
+      "properties": {
+        "by_severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Severity",
+          "type": "object"
+        },
+        "mid_session_drift_detected": {
+          "default": false,
+          "title": "Mid Session Drift Detected",
+          "type": "boolean"
+        },
+        "probes_executed": {
+          "default": 0,
+          "title": "Probes Executed",
+          "type": "integer"
+        },
+        "tools_enumerated": {
+          "default": 0,
+          "title": "Tools Enumerated",
+          "type": "integer"
+        },
+        "total_findings": {
+          "default": 0,
+          "title": "Total Findings",
+          "type": "integer"
+        }
+      },
+      "title": "BehavioralVerificationSummary",
+      "type": "object"
+    },
+    "ComponentType": {
+      "description": "Type of MCP artifact targeted by a finding.",
+      "enum": [
+        "server",
+        "tool",
+        "resource",
+        "resource_template",
+        "prompt",
+        "transport",
+        "capability",
+        "policy"
+      ],
+      "title": "ComponentType",
+      "type": "string"
+    },
+    "Confidence": {
+      "description": "Confidence in the accuracy of the rule's observation.",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "EpistemicClass": {
+      "description": "Explicit separation of directly observed violations from inferred risks and gaps.",
+      "enum": [
+        "confirmed_violation",
+        "suspected_weakness",
+        "informational",
+        "indeterminate"
+      ],
+      "title": "EpistemicClass",
+      "type": "string"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "Concrete, bounded evidence supporting a finding.",
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "title": "Location",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "location",
+        "summary"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "Deterministic, evidence-backed security assessment finding.",
+      "properties": {
+        "affected_component": {
+          "$ref": "#/$defs/AffectedComponent"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "epistemic_class": {
+          "$ref": "#/$defs/EpistemicClass"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        },
+        "recommended_remediation": {
+          "title": "Recommended Remediation",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/ReferenceLink"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "security_implications": {
+          "title": "Security Implications",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "rule_version",
+        "category",
+        "title",
+        "severity",
+        "confidence",
+        "epistemic_class",
+        "verification_status",
+        "affected_component",
+        "evidence",
+        "security_implications",
+        "recommended_remediation",
+        "limitations"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "ProbeOutcome": {
+      "additionalProperties": false,
+      "description": "Audit record of a single harmless behavioral probe.",
+      "properties": {
+        "is_error_response": {
+          "title": "Is Error Response",
+          "type": "boolean"
+        },
+        "probe_kind": {
+          "title": "Probe Kind",
+          "type": "string"
+        },
+        "rejected_as_expected": {
+          "title": "Rejected As Expected",
+          "type": "boolean"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool_name": {
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool_name",
+        "probe_kind",
+        "rejected_as_expected",
+        "is_error_response",
+        "summary"
+      ],
+      "title": "ProbeOutcome",
+      "type": "object"
+    },
+    "ReferenceLink": {
+      "additionalProperties": false,
+      "description": "Authoritative external or internal specification reference.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "ReferenceLink",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Ordered finding severity scale.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "VerificationStatus": {
+      "description": "Whether a finding is directly verified from evidence or requires further analysis.",
+      "enum": [
+        "verified",
+        "needs_review",
+        "indeterminate"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://capispect.mcp.local/schemas/capispect.behavioral.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned report produced by authorized behavioral verification.",
+  "properties": {
+    "assurance_disclaimer": {
+      "default": "Behavioral verification executed strictly harmless schema-boundary probes against an explicitly authorized test target. Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+      "title": "Assurance Disclaimer",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "initial_tools_hash": {
+      "title": "Initial Tools Hash",
+      "type": "string"
+    },
+    "inquisitor_version": {
+      "default": "0.6.0rc1",
+      "title": "Inquisitor Version",
+      "type": "string"
+    },
+    "post_probe_tools_hash": {
+      "title": "Post Probe Tools Hash",
+      "type": "string"
+    },
+    "probes": {
+      "items": {
+        "$ref": "#/$defs/ProbeOutcome"
+      },
+      "title": "Probes",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "capispect.behavioral/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/BehavioralVerificationSummary"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_at",
+    "target_id",
+    "initial_tools_hash",
+    "post_probe_tools_hash"
+  ],
+  "title": "BehavioralVerificationReport",
+  "type": "object"
+}

@@ -3,14 +3,14 @@ requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "inquisitor-mcp"
-version = "0.5.0rc3"
+name = "capispect"
+version = "0.6.0rc1"
 description = "Deterministic MCP security assessment, composite capability analysis, security regression detection, and continuous assurance for AI agent infrastructure."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
 authors = [
-    { name = "INQUISITOR Contributors" }
+    { name = "Capispect Contributors" }
 ]
 keywords = [
     "mcp",
@@ -47,10 +47,10 @@ dev = [
 ]
 
 [project.scripts]
-inquisitor = "inquisitor.cli.main:main"
+capispect = "capispect.cli.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/inquisitor"]
+packages = ["src/capispect"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -80,8 +80,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101", "S105", "S106", "S108"]
 "fixtures/**/*.py" = ["S101", "S105", "S106", "S108"]
-"src/inquisitor/reporting/html_reporter.py" = ["E501"]
-"src/inquisitor/reporting/history_reporter.py" = ["E501"]
+"src/capispect/reporting/html_reporter.py" = ["E501"]
+"src/capispect/reporting/history_reporter.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -89,7 +89,7 @@ strict = true
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
-packages = ["inquisitor"]
+packages = ["capispect"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]

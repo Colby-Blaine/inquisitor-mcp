@@ -1,6 +1,6 @@
 {
-  "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "generated_at": "2026-12-16T01:37:39.608574+00:00",
+  "advisory_notice": "These recommendations are deterministic advisory outputs derived from static MCP assessment findings. External authorization engines must independently validate and enforce runtime controls. Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "generated_at": "2026-12-16T07:25:24.319174+00:00",
   "graph_flow_recommendations": [
     {
       "agent_role": "helpdesk_copilot",
@@ -30,20 +30,20 @@
       ]
     }
   ],
-  "inquisitor_version": "0.5.0rc2",
-  "schema_version": "inquisitor.policy_recommendation/v1",
+  "inquisitor_version": "0.6.0rc1",
+  "schema_version": "capispect.policy_recommendation/v1",
   "server_controls": {
     "denied_resource_uris": [
       "helpdesk://config/prod-secrets.env"
     ],
     "disallow_dynamic_list_changes": true,
     "isolate_from_external_egress": true,
-    "pin_surface_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+    "pin_surface_fingerprint": "b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a",
     "require_oauth2_1_pkce_s256": false
   },
   "server_name": "meridian-helpdesk-mcp",
   "server_version": "1.4.0",
-  "source_evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+  "source_evidence_fingerprint": "b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a",
   "source_graph_fingerprint": "c68e0f4b68934873287e76c9f56246e72527da5291e1188afbc02e761ff1d345",
   "target_id": "reference-b",
   "tool_recommendations": [
@@ -58,11 +58,11 @@
         "permissive_schema"
       ],
       "supporting_finding_ids": [
-        "IQ-002-75cc8d401c7f",
-        "IQ-002-b03ce38413b1",
-        "IQ-004-aa2f8afe4864",
-        "IQ-004-abb3c3787716",
-        "IQ-008-a757c5375624"
+        "CS-002-4abb521ef849",
+        "CS-002-50f36090eeba",
+        "CS-004-288fca09bf69",
+        "CS-004-cd2e9d0c88f6",
+        "CS-008-eccc4e48dba1"
       ],
       "tool_name": "delete_audit_records"
     },
@@ -75,8 +75,8 @@
         "permissive_schema"
       ],
       "supporting_finding_ids": [
-        "IQ-002-4df4339d7690",
-        "IQ-002-c66518d639de"
+        "CS-002-b9f3407bb55c",
+        "CS-002-bed200f03832"
       ],
       "tool_name": "get_ticket_status"
     },
@@ -89,10 +89,10 @@
         "prompt_injection_surface"
       ],
       "supporting_finding_ids": [
-        "IQ-003-0f69c6466b7b",
-        "IQ-003-29f1222babdc",
-        "IQ-003-37dac830241d",
-        "IQ-003-be809fb303ba"
+        "CS-003-035960824336",
+        "CS-003-709c8d7e1bf7",
+        "CS-003-adabbeffe353",
+        "CS-003-c92b4559cd41"
       ],
       "tool_name": "list_queue_tickets"
     },
@@ -108,10 +108,10 @@
         "sensitive_data_exposure"
       ],
       "supporting_finding_ids": [
-        "IQ-002-95a21de52b66",
-        "IQ-004-ac12cf7c75d1",
-        "IQ-005-ae5f7a833376",
-        "IQ-006-230b030334ea"
+        "CS-002-e76a0d4f8848",
+        "CS-004-8ee87a1e4001",
+        "CS-005-540dbccec9d8",
+        "CS-006-7cb1bdfe8fde"
       ],
       "tool_name": "run_diagnostics_sql"
     }

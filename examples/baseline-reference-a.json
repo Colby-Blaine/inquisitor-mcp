@@ -1,14 +1,14 @@
 {
-  "approval_digest": "e7fb45b314ea1f756a17c9bd1f5d64c567f524044baa25ef2da7be0f5be4f69a",
-  "approved_at": "2026-12-16T01:37:39.572880+00:00",
+  "approval_digest": "1f55ef7b9e025bc4c0e959328a53c85f92a5b29a2628a4a0815f9eecb61e6748",
+  "approved_at": "2026-12-16T07:25:24.282734+00:00",
   "approved_by": "enterprise-security-review",
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
-  "baseline_fingerprint": "54104586178bdadf6565d5d254eec265477a4c601ba415d5fa0649f447c5509b",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "baseline_fingerprint": "a045eb3a5a453f80e66c415d8b96a1b263e8c20122e0b67c0e409afdb58e952c",
   "baseline_id": "meridian-helpdesk-v1.0.0",
   "baseline_sequence": 1,
-  "created_at": "2026-12-16T01:37:39.572712+00:00",
+  "created_at": "2026-12-16T07:25:24.282604+00:00",
   "evidence": {
-    "canonical_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
+    "canonical_fingerprint": "3f52dc58d6240c646d2aba28e3dc20e96829b3def3863fd944f918ac67da92fc",
     "capabilities": {
       "experimental": {},
       "extra": {},
@@ -24,7 +24,7 @@
         "listChanged": false
       }
     },
-    "collected_at": "2026-12-16T01:37:38.464559+00:00",
+    "collected_at": "2026-12-16T07:25:23.220643+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -33,7 +33,7 @@
       "resources": "collected",
       "tools": "collected"
     },
-    "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+    "fingerprint_algorithm": "capispect-canonical-sha256-v1",
     "instructions": null,
     "normalization_notes": [],
     "prompts": [
@@ -62,7 +62,7 @@
         "uri": "helpdesk://policies/sla-matrix"
       }
     ],
-    "schema_version": "inquisitor.evidence/v1",
+    "schema_version": "capispect.evidence/v1",
     "server_identity": {
       "name": "meridian-helpdesk-mcp",
       "title": null,
@@ -156,11 +156,11 @@
   },
   "finding_ids": [],
   "findings": [],
-  "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
+  "fingerprint_algorithm": "capispect-canonical-sha256-v1",
   "lifecycle_status": "approved",
   "notes": "Approved minimally privileged baseline for Meridian Helpdesk MCP.",
   "policy_digest": null,
-  "schema_version": "inquisitor.baseline/v1",
+  "schema_version": "capispect.baseline/v1",
   "supersedes_baseline_fingerprint": null,
-  "surface_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e"
+  "surface_fingerprint": "3f52dc58d6240c646d2aba28e3dc20e96829b3def3863fd944f918ac67da92fc"
 }

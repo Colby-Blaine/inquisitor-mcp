@@ -3,7 +3,7 @@
 Evaluates clearly separated populations without conflating them:
 1. Primary Development Corpus (`corpus.json` — 12 cases, preserved).
 2. Phase IV Calibration Corpus (`holdout_corpus.json` — 20 cases, reclassified as
-   calibration data because IQ-008 v1.1.0 was refined after inspecting it).
+   calibration data because CS-008 v1.1.0 was refined after inspecting it).
 3. Frozen Final Held-Out Controlled Corpus (`final_holdout_corpus.json` — 24 cases,
    frozen with SHA-256 digest before evaluation; zero rule tuning after execution).
 4. Optional Exploratory Third-Party Open-Source Offline Audit (strictly offline
@@ -31,17 +31,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from inquisitor.models.evidence import (
+from capispect.compat import normalize_rule_id
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
     SurfaceStatus,
 )
-from inquisitor.models.finding import EpistemicClass, Severity
-from inquisitor.normalization import normalize_evidence
-from inquisitor.rules import run_assessment
-from inquisitor.source_audit import audit_source
-from inquisitor.supply_chain import audit_supply_chain
+from capispect.models.finding import EpistemicClass, Severity
+from capispect.normalization import normalize_evidence
+from capispect.rules import run_assessment
+from capispect.source_audit import audit_source
+from capispect.supply_chain import audit_supply_chain
 
 BENCH_DIR = Path(__file__).resolve().parent
 RESULTS_PATH = BENCH_DIR / "results" / "phase7_calibration.json"
@@ -128,7 +129,7 @@ def _evaluate_controlled_corpus(
         expected_vuln = bool(case["expected_vulnerable"])
         observable = bool(case.get("observable_via_metadata", True))
         expect_indet = bool(case.get("expect_indeterminate", False))
-        expected_rules = sorted(case.get("expected_rules", []))
+        expected_rules = sorted(normalize_rule_id(r) for r in case.get("expected_rules", []))
 
         fps: set[str] = set()
         fsets: set[tuple[str, ...]] = set()
@@ -442,7 +443,7 @@ if __name__ == "__main__":
     tp_path = Path(args.third_party_dir) if args.third_party_dir else None
     res = run_phase7_calibration(third_party_dir=tp_path)
 
-    print("INQUISITOR Phase VII Empirical Calibration Summary:")
+    print("Capispect Phase VII Empirical Calibration Summary:")
     for name, sec in res["populations"].items():
         m = sec["metadata_observable_metrics"]
         c = m["counts"]

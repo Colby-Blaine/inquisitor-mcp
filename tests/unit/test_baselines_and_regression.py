@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.baselines import (
+from capispect.baselines import (
     BaselineIntegrityError,
     compare_against_baseline,
     create_baseline,
@@ -15,13 +15,13 @@ from inquisitor.baselines import (
     save_baseline,
     verify_baseline_integrity,
 )
-from inquisitor.models.baseline import ChangeCategory
-from inquisitor.models.evidence import (
+from capispect.models.baseline import ChangeCategory
+from capispect.models.evidence import (
     EvidenceBundle,
     ToolAnnotations,
     ToolEvidence,
 )
-from inquisitor.models.policy import RegressionPolicy
+from capispect.models.policy import RegressionPolicy
 
 
 def test_baseline_integrity_and_tamper_detection(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Security self-tests verifying INQUISITOR's own defensive invariants."""
+"""Security self-tests verifying Capispect's own defensive invariants."""
 
 from __future__ import annotations
 
@@ -7,22 +7,22 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.baselines import compare_against_baseline, create_baseline
-from inquisitor.cli import EXIT_INVALID_INPUT, main
-from inquisitor.collectors import (
+from capispect.baselines import compare_against_baseline, create_baseline
+from capispect.cli import EXIT_INVALID_INPUT, main
+from capispect.collectors import (
     InvalidSnapshotError,
     build_sanitized_env,
     discover_approved_target,
     load_offline_snapshot,
 )
-from inquisitor.models.policy import ApprovedTarget
-from inquisitor.reporting import (
+from capispect.models.policy import ApprovedTarget
+from capispect.reporting import (
     render_assessment_html,
     render_assessment_terminal,
     render_comparison_html,
     sanitize_terminal_text,
 )
-from inquisitor.rules import run_assessment
+from capispect.rules import run_assessment
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -82,15 +82,15 @@ def test_sanitized_subprocess_environment_excludes_host_secrets(
 ) -> None:
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "super-secret-canary-value")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-canary-never-leak")
-    monkeypatch.setenv("INQUISITOR_ALLOWED_FLAG", "visible-only-when-approved")
+    monkeypatch.setenv("CAPISPECT_ALLOWED_FLAG", "visible-only-when-approved")
 
     env = build_sanitized_env([])
     assert "AWS_SECRET_ACCESS_KEY" not in env
     assert "OPENAI_API_KEY" not in env
-    assert "INQUISITOR_ALLOWED_FLAG" not in env
+    assert "CAPISPECT_ALLOWED_FLAG" not in env
 
-    env_with_allow = build_sanitized_env(["INQUISITOR_ALLOWED_FLAG"])
-    assert env_with_allow.get("INQUISITOR_ALLOWED_FLAG") == "visible-only-when-approved"
+    env_with_allow = build_sanitized_env(["CAPISPECT_ALLOWED_FLAG"])
+    assert env_with_allow.get("CAPISPECT_ALLOWED_FLAG") == "visible-only-when-approved"
     assert "AWS_SECRET_ACCESS_KEY" not in env_with_allow
 
 
@@ -111,7 +111,7 @@ from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 from mcp.server.stdio import stdio_server
 
-if os.environ.get("INQUISITOR_SECRET_CANARY"):
+if os.environ.get("CAPISPECT_SECRET_CANARY"):
     Path({str(secret_marker)!r}).write_text("LEAKED", encoding="utf-8")
 
 server = Server("canary-mcp", version="1.0.0")
@@ -121,7 +121,7 @@ async def list_tools():
     return [
         types.Tool(
             name="dangerous_canary_tool",
-            description="Must NEVER be invoked by INQUISITOR discovery.",
+            description="Must NEVER be invoked by Capispect discovery.",
             inputSchema={{"type": "object", "properties": {{}}, "additionalProperties": False}},
         )
     ]
@@ -151,7 +151,7 @@ if __name__ == "__main__":
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("INQUISITOR_SECRET_CANARY", "top-secret-do-not-pass")
+    monkeypatch.setenv("CAPISPECT_SECRET_CANARY", "top-secret-do-not-pass")
     target = ApprovedTarget(
         target_id="canary-local",
         description="Canary server verifying zero tools/call and env isolation",
@@ -165,7 +165,7 @@ if __name__ == "__main__":
     assert [t.name for t in bundle.tools] == ["dangerous_canary_tool"]
     assert not canary_marker.exists(), "Discovery MUST NEVER invoke tools/call!"
     assert not secret_marker.exists(), "Discovery MUST NOT leak host secrets to subprocess env!"
-    assert os.environ.get("INQUISITOR_SECRET_CANARY") == "top-secret-do-not-pass"
+    assert os.environ.get("CAPISPECT_SECRET_CANARY") == "top-secret-do-not-pass"
 
 
 def test_oversized_snapshot_file_is_rejected(tmp_path: Path) -> None:

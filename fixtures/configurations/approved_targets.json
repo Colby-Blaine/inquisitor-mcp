@@ -1,5 +1,5 @@
 {
-  "schema_version": "inquisitor.targets/v1",
+  "schema_version": "capispect.targets/v1",
   "targets": {
     "reference-a": {
       "target_id": "reference-a",

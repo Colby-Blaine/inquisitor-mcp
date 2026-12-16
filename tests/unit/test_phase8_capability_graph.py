@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from inquisitor.cli.main import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
-from inquisitor.graph import (
+from capispect.cli.main import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
+from capispect.graph import (
     DataClassification,
     DeploymentContext,
     FlowPathType,
@@ -17,8 +17,8 @@ from inquisitor.graph import (
     compare_capability_graphs,
     render_capability_graph_html,
 )
-from inquisitor.limits import AssessmentLimits, ResourceLimitExceededError
-from inquisitor.models.evidence import (
+from capispect.limits import AssessmentLimits, ResourceLimitExceededError
+from capispect.models.evidence import (
     CapabilitySurfaceStatus,
     CollectionMode,
     EvidenceBundle,
@@ -31,8 +31,8 @@ from inquisitor.models.evidence import (
     TransportMetadata,
     TransportType,
 )
-from inquisitor.policies.exporter import export_policy_recommendations
-from inquisitor.rules import run_assessment
+from capispect.policies.exporter import export_policy_recommendations
+from capispect.rules import run_assessment
 
 
 def _bundle(
@@ -213,4 +213,4 @@ def test_cli_graph_build_and_compare(tmp_path: Path) -> None:
     assert rc3 == EXIT_THRESHOLD_OR_POLICY_FAIL
     assert "<svg" in diff_html.read_text(encoding="utf-8")
     data = json.loads(g2_path.read_text(encoding="utf-8"))
-    assert data["schema_version"] == "inquisitor.capability_graph/v1"
+    assert data["schema_version"] == "capispect.capability_graph/v1"

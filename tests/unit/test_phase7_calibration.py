@@ -55,9 +55,11 @@ def test_frozen_final_holdout_digest_and_reproducibility() -> None:
 
 
 def test_third_party_manifest_is_pinned_and_offline_only() -> None:
+    from capispect.compat import normalize_schema_version
+
     manifest_path = BENCHMARKS_DIR / "third_party_manifest.json"
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert data["manifest_version"] == "inquisitor.third_party_corpus/v1"
+    assert normalize_schema_version(data["manifest_version"]) == "capispect.third_party_corpus/v1"
     assert "STRICTLY OFFLINE ONLY" in data["execution_policy"]
     targets = data["targets"]
     assert len(targets) == 8

@@ -1,7 +1,7 @@
 {
   "actionable_findings_exceeding_threshold": 7,
   "active_findings_count": 17,
-  "assurance_disclaimer": "INQUISITOR performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
+  "assurance_disclaimer": "Capispect performs deterministic metadata and structural assessment. Absence of findings does not prove that an MCP server is secure, and a matching baseline fingerprint certifies equality of the captured metadata representation rather than proof that the underlying server implementation is unchanged.",
   "baseline_authenticity": {
     "approval_binding_ok": true,
     "baseline_sequence": 1,
@@ -32,12 +32,12 @@
       "satisfied": true
     }
   ],
-  "evaluated_at": "2026-12-16T01:37:39.590425+00:00",
-  "evidence_fingerprint": "d435e3b865ca1459f825adf897d18ad24e108da50e0d8f2604e6d0ae1094264e",
+  "evaluated_at": "2026-12-16T07:25:24.300695+00:00",
+  "evidence_fingerprint": "b8c4ce091bd571ea0fff358b73662204441206ec0267ef1510fbfa5586f3333a",
   "exit_code": 1,
   "expired_suppression_ids": [],
   "indeterminate_findings_count": 0,
-  "inquisitor_version": "0.5.0rc2",
+  "inquisitor_version": "0.6.0rc1",
   "reasons": [
     "Regression violation (fail_on_new_tools): Newly introduced tool(s) detected relative to approved baseline. (2 change(s))",
     "Regression violation (fail_on_schema_expansion): Tool input schema domain expansion detected. (5 change(s))",
@@ -47,7 +47,7 @@
     "7 active finding(s) met or exceeded fail_on_severity 'high'."
   ],
   "regression_policy_passed": false,
-  "schema_version": "inquisitor.gate_result/v1",
+  "schema_version": "capispect.gate_result/v1",
   "state": "failed",
   "suppressed_findings": [],
   "target_id": "reference-b"

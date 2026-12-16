@@ -8,19 +8,19 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from inquisitor import HISTORY_SCHEMA_VERSION
-from inquisitor.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
-from inquisitor.models.evidence import EvidenceBundle, ToolAnnotations, ToolEvidence
-from inquisitor.models.finding import Severity
-from inquisitor.reporting import (
+from capispect import HISTORY_SCHEMA_VERSION
+from capispect.cli import EXIT_OK, EXIT_THRESHOLD_OR_POLICY_FAIL, main
+from capispect.models.evidence import EvidenceBundle, ToolAnnotations, ToolEvidence
+from capispect.models.finding import Severity
+from capispect.reporting import (
     build_history_from_paths,
     render_history_html,
     render_history_terminal,
 )
-from inquisitor.rules.base import RuleContext
-from inquisitor.rules.checks import AnnotationConsistencyRule, NamespaceHygieneRule
-from inquisitor.schemas import CONTRACT_MODELS, export_all_schemas, schema_filename_for_version
-from inquisitor.source_audit import audit_python_source
+from capispect.rules.base import RuleContext
+from capispect.rules.checks import AnnotationConsistencyRule, NamespaceHygieneRule
+from capispect.schemas import CONTRACT_MODELS, export_all_schemas, schema_filename_for_version
+from capispect.source_audit import audit_python_source
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TS_FACADE = REPO_ROOT / "fixtures" / "source_samples" / "facade_ts_server_sample.ts"
@@ -28,7 +28,7 @@ TS_CLEAN = REPO_ROOT / "fixtures" / "source_samples" / "clean_ts_server_sample.t
 SCHEMAS_DIR = REPO_ROOT / "schemas"
 
 
-def test_iq004_and_iq008_v1_1_distinguish_noun_modifiers_from_imperatives() -> None:
+def test_cs004_and_cs008_v1_1_distinguish_noun_modifiers_from_imperatives() -> None:
     bundle = EvidenceBundle(
         target_id="verb-vs-noun",
         collected_at="2026-12-15T00:00:00+00:00",
@@ -70,7 +70,7 @@ def test_typescript_static_source_audit_and_comment_stripping(tmp_path: Path) ->
 
     facade_rep = audit_python_source(TS_FACADE)
     rule_ids = {f.rule_id for f in facade_rep.findings}
-    assert {"IQ-301", "IQ-302", "IQ-303", "IQ-304", "IQ-305"}.issubset(rule_ids)
+    assert {"CS-301", "CS-302", "CS-303", "CS-304", "CS-305"}.issubset(rule_ids)
     assert any(f.severity == Severity.CRITICAL for f in facade_rep.findings)
 
     # Mixed directory scan covers both Python and TypeScript files together
@@ -150,16 +150,16 @@ def test_exported_json_schemas_are_in_sync_and_validate_artifacts(tmp_path: Path
 
     # 2. Validate concrete example artifacts against their exported Draft 2020-12 JSON Schemas
     artifact_pairs = [
-        ("inquisitor.evidence/v1", REPO_ROOT / "fixtures" / "snapshots" / "reference-a.json"),
-        ("inquisitor.baseline/v1", REPO_ROOT / "examples" / "baseline-reference-a.json"),
-        ("inquisitor.assessment/v1", REPO_ROOT / "examples" / "assessment-reference-b.json"),
-        ("inquisitor.comparison/v1", REPO_ROOT / "examples" / "regression-a-to-b.json"),
+        ("capispect.evidence/v1", REPO_ROOT / "fixtures" / "snapshots" / "reference-a.json"),
+        ("capispect.baseline/v1", REPO_ROOT / "examples" / "baseline-reference-a.json"),
+        ("capispect.assessment/v1", REPO_ROOT / "examples" / "assessment-reference-b.json"),
+        ("capispect.comparison/v1", REPO_ROOT / "examples" / "regression-a-to-b.json"),
         (
-            "inquisitor.policy_recommendation/v1",
+            "capispect.policy_recommendation/v1",
             REPO_ROOT / "examples" / "policy-recommendation-reference-b.json",
         ),
         (
-            "inquisitor.targets/v1",
+            "capispect.targets/v1",
             REPO_ROOT / "fixtures" / "configurations" / "approved_targets.json",
         ),
     ]
