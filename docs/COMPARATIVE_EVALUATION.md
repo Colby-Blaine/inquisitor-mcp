@@ -10,7 +10,7 @@ This comparative evaluation examines contemporary MCP security scanners and adja
 
 | Tool | Maintainer / Repo | License | Primary Scope | Execution Model |
 |---|---|---|---|---|
-| **INQUISITOR (`v0.4.0+`)** | Project-owned | Apache-2.0 (provisional) | MCP metadata, baselines/regressions, configs, Python/TS source, supply chain, fleet shadowing, opt-in behavioral | 100% offline/deterministic local Python; zero LLM/API |
+| **INQUISITOR (`v0.5.0rc2`)** | Project-owned | MIT | MCP metadata, baselines/regressions, configs, Python/TS source, supply chain, fleet shadowing, role/policy capability graphs, coverage-aware gates, opt-in behavioral | 100% offline/deterministic local Python; zero LLM/API |
 | **Snyk Agent Scan** (`snyk/agent-scan`, formerly Invariant `mcp-scan`) | Snyk (acquired Invariant Labs, June 2025) | Apache-2.0 CLI + Snyk Cloud | Local IDE config discovery, stdio tool metadata scanning, rug-pull hash tracking, prompt injection & toxic flows | Local CLI + Snyk cloud inspection API for semantic analysis |
 | **Cisco AI Defense MCP Scanner** (`cisco-ai-defense/mcp-scanner`) | Cisco AI Defense | Apache-2.0 | MCP servers/tools/prompts/resources, Python source/code analysis, `pip-audit`, YARA, optional VirusTotal | Hybrid: YARA offline + LLM-as-a-Judge / Cisco AI Defense Inspect API |
 | **Semgrep / Bandit** | Semgrep Inc. / PyCQA | LGPL-2.1 / Apache-2.0 | General-purpose SAST across Python/TS/JS | Local static AST/pattern rules (not MCP-protocol-aware by default) |

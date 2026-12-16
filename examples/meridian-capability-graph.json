@@ -243,9 +243,9 @@
       "target_id": "resource:reference-b:helpdesk://policies/sla-matrix"
     }
   ],
-  "generated_at": "2026-12-15T23:48:14.444257+00:00",
+  "generated_at": "2026-12-16T01:37:39.591685+00:00",
   "graph_fingerprint": "c68e0f4b68934873287e76c9f56246e72527da5291e1188afbc02e761ff1d345",
-  "inquisitor_version": "0.5.0rc1",
+  "inquisitor_version": "0.5.0rc2",
   "limits_applied": {
     "max_graph_edges": 10000,
     "max_graph_nodes": 2000,

@@ -10,13 +10,13 @@
     "s7_unknown_preserved": true,
     "visual_demo_path": "examples/capability-graph-demo.html"
   },
-  "evaluated_at": "2026-12-15T23:48:12.162592+00:00",
+  "evaluated_at": "2026-12-16T01:37:39.934692+00:00",
   "scenarios": [
     {
       "capability_graph": {
         "edges": 10,
         "flagged_unconstrained_risk": true,
-        "latency_ms": 0.3893,
+        "latency_ms": 0.4315,
         "nodes": 10,
         "total_paths": 2,
         "unconstrained_high_crit": 2,
@@ -25,7 +25,7 @@
       "description": "Two individually constrained servers exposed to the same agent role",
       "existing_fleet_rules": {
         "flagged": true,
-        "latency_ms": 0.2266,
+        "latency_ms": 0.2346,
         "rules_hit": [
           "IQ-103"
         ]
@@ -35,14 +35,14 @@
       "scenario_id": "s1_shared_role_toxic_combination",
       "single_server": {
         "flagged_composite_risk": false,
-        "latency_ms": 1.7766
+        "latency_ms": 1.8475
       }
     },
     {
       "capability_graph": {
         "edges": 10,
         "flagged_unconstrained_risk": false,
-        "latency_ms": 0.2958,
+        "latency_ms": 0.2998,
         "nodes": 11,
         "total_paths": 0,
         "unconstrained_high_crit": 0,
@@ -51,7 +51,7 @@
       "description": "Same two servers strictly separated into distinct agent roles",
       "existing_fleet_rules": {
         "flagged": true,
-        "latency_ms": 0.1572,
+        "latency_ms": 0.1536,
         "rules_hit": [
           "IQ-103"
         ]
@@ -61,7 +61,7 @@
       "scenario_id": "s2_role_isolated_servers",
       "single_server": {
         "flagged_composite_risk": false,
-        "latency_ms": 1.3002
+        "latency_ms": 1.2725
       }
     },
     {
@@ -83,7 +83,7 @@
       "capability_graph": {
         "edges": 9,
         "flagged_unconstrained_risk": true,
-        "latency_ms": 0.2585,
+        "latency_ms": 0.2615,
         "nodes": 9,
         "total_paths": 1,
         "unconstrained_high_crit": 0,
@@ -102,14 +102,14 @@
       "scenario_id": "s5_overlapping_resource_declarations",
       "single_server": {
         "flagged_composite_risk": false,
-        "latency_ms": 0.7285
+        "latency_ms": 0.7252
       }
     },
     {
       "capability_graph": {
         "edges": 10,
         "flagged_unconstrained_risk": false,
-        "latency_ms": 0.3075,
+        "latency_ms": 0.3021,
         "nodes": 10,
         "total_paths": 2,
         "unconstrained_high_crit": 0,
@@ -118,7 +118,7 @@
       "description": "Same shared-role pair with explicit require_mediation policy on external_egress",
       "existing_fleet_rules": {
         "flagged": true,
-        "latency_ms": 0.1483,
+        "latency_ms": 0.1393,
         "rules_hit": [
           "IQ-103"
         ]
@@ -128,14 +128,14 @@
       "scenario_id": "s6_policy_constrained_mediation",
       "single_server": {
         "flagged_composite_risk": false,
-        "latency_ms": 1.2848
+        "latency_ms": 1.221
       }
     },
     {
       "capability_graph": {
         "edges": 2,
         "flagged_unconstrained_risk": false,
-        "latency_ms": 0.1097,
+        "latency_ms": 0.1068,
         "nodes": 3,
         "total_paths": 0,
         "unconstrained_high_crit": 0,
@@ -144,7 +144,7 @@
       "description": "Opaque tool with minimal description and no deployment context",
       "existing_fleet_rules": {
         "flagged": false,
-        "latency_ms": 0.0681,
+        "latency_ms": 0.0644,
         "rules_hit": []
       },
       "expect_unconstrained_composite_risk": false,
@@ -152,7 +152,7 @@
       "scenario_id": "s7_ambiguous_insufficient_evidence",
       "single_server": {
         "flagged_composite_risk": false,
-        "latency_ms": 0.5357
+        "latency_ms": 0.5132
       }
     }
   ]

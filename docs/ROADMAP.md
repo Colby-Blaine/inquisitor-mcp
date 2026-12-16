@@ -1,6 +1,6 @@
 # INQUISITOR — Project Roadmap
 
-*Last updated: 2026-12-15 | Version: `0.5.0rc1` (Public Release Candidate)*
+*Last updated: 2026-12-15 | Version: `0.5.0rc2` (Experimental Public Release Candidate — MIT License)*
 
 ---
 
@@ -15,7 +15,7 @@
 - **Phase VII — Calibration (`research-phase-vii-calibration`):** Frozen 24-case final holdout corpus (`be5dd4a52e13...`, zero post-run tuning, Wilson 95% CIs), 8 pinned real open-source MCP servers audited strictly offline, adjudication queue (`84` items), comparative evaluation, structured error analysis.
 - **Phase VIII — Convergence (`research-phase-viii-convergence`):** Role- & policy-aware composite capability graph (`inquisitor.capability_graph/v1`), bounded potential information-flow analysis, graph-based composite regression detection (`inquisitor.graph_diff/v1`), static zero-JS SVG/HTML visualizer, advisory graph policy export, 7-scenario comparative evaluation (`FP 2/3 -> 0/3`).
 - **Phase IX — Vigilance (`research-phase-ix-vigilance`):** Baseline lifecycle & external-digest authenticity verification, scoped expiring suppression governance (`inquisitor.suppressions/v1`), 5-state coverage-aware security gate (`inquisitor.gate_result/v1`, exit `0/1/2/3/4`), hardened reusable CI workflow.
-- **Phase X — Ascension (`v0.5.0rc1`):** Clean wheel packaging & fresh-venv verification, single-command flagship demonstration, CLI/CI/licensing/security reviews, draft technical research article, portfolio & video script materials, Phase XI interoperability proposal, prioritized research backlog.
+- **Phase X — Ascension (`v0.5.0rc1`) & INQUISITOR-003 Consecration (`v0.5.0rc2`):** MIT License conversion (`Copyright (c) 2026 Colby Parker`), socket-bound DNS SSRF pinning & OAuth Bearer token isolation, experimental container restriction, defense-in-depth SARIF/HTML/SVG/terminal redaction, clean wheel & sdist verification, single-command flagship demonstration, public docs, draft technical article, portfolio materials, Phase XI interoperability proposal, and GitHub publication runbook.
 
 ---
 
@@ -23,7 +23,7 @@
 
 1. **Linux Container Live Verification:** Exercise `isolated_container` mode on a Linux host/runner with Podman or Docker installed.
 2. **Public Repository & Hosted CI Publication:** Human authorization required before creating a GitHub repo, enabling branch protection/`CODEOWNERS`, or publishing to PyPI/LinkedIn/portfolio site.
-3. **Final Licensing Confirmation:** Confirm provisional Apache-2.0 license and copyright attribution (`docs/LICENSING_REVIEW.md`).
+3. **Ownership & Distribution Sign-Off:** Final human confirmation of `Copyright (c) 2026 Colby Parker` MIT attribution prior to making the GitHub repository public (`docs/LICENSING_REVIEW.md`).
 4. **Empirical Third-Party Scanner Head-to-Head:** Requires separate authorization to install/execute third-party scanner software (Snyk Agent Scan, Cisco MCP Scanner).
 5. **Phase XI — Covenant (external runtime governance Interoperability):** Architectural proposal complete (`docs/PHASE_XI_external runtime governance_PROPOSAL.md`); implementation requires a separate directive.
 6. **Post-Release Research Backlog (Sections 11.1–11.8):** Prioritized in `docs/RESEARCH_BACKLOG.md`.

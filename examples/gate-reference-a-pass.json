@@ -32,12 +32,12 @@
       "satisfied": true
     }
   ],
-  "evaluated_at": "2026-12-15T23:48:14.430573+00:00",
+  "evaluated_at": "2026-12-16T01:37:39.576088+00:00",
   "evidence_fingerprint": "caaa0ac57b1f4ce387df0b8a09e17251747ff5c13c7862e672e0c4217be8958e",
   "exit_code": 0,
   "expired_suppression_ids": [],
   "indeterminate_findings_count": 0,
-  "inquisitor_version": "0.5.0rc1",
+  "inquisitor_version": "0.5.0rc2",
   "reasons": [],
   "regression_policy_passed": true,
   "schema_version": "inquisitor.gate_result/v1",

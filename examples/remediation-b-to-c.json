@@ -510,7 +510,7 @@
       "summary": "Tool 'list_queue_tickets' tightened schema constraints for parameter 'queue': enum restricted by removing ['security-internal']."
     }
   ],
-  "compared_at": "2026-12-15T23:48:14.451036+00:00",
+  "compared_at": "2026-12-16T01:37:39.598883+00:00",
   "current_fingerprint": "e20a8725c079f35b049a822ef77c308105d50c0c02288cbc42df35b34d1f7120",
   "current_target_id": "reference-c",
   "fingerprint_matched": false,

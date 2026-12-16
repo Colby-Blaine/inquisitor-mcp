@@ -94,7 +94,7 @@ INQUISITOR does **not** claim to invent MCP tool poisoning detection or definiti
 
 ## 6. Licensing Constraints & Attribution
 
-- INQUISITOR is licensed under **Apache License 2.0** (compatible with MIT dependencies such as `mcp` and `pydantic`, and standard across enterprise security tooling).
+- INQUISITOR is licensed under the **MIT License** (superseding the initial provisional Apache-2.0 draft; fully compatible with MIT/BSD-3-Clause runtime dependencies such as `mcp`, `pydantic`, `jsonschema`, and `httpx`).
 - No code, YARA rules, or proprietary signatures are copied from Snyk Agent Scan or Cisco MCP Scanner.
 - OWASP standards are referenced by citation and conceptual mapping under CC BY-SA 4.0 attribution norms.
 

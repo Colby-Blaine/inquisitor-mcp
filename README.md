@@ -1,43 +1,59 @@
-# INQUISITOR (`v0.5.0rc1`)
+# INQUISITOR (`v0.5.0rc2`)
 
-**Deterministic Security Assessment, Capability Intelligence, and Continuous Assurance Framework for Model Context Protocol (MCP) Infrastructure**
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
+[![Status: Experimental Release Candidate](https://img.shields.io/badge/status-experimental%20RC-orange.svg)](#operational-support-matrix)
 
-INQUISITOR is an open-source, deterministic, zero-LLM security assessment and continuous assurance framework for MCP servers and multi-server agent fleets. It inventories exposed capabilities, evaluates metadata/configurations/source/dependencies against 30 auditable security rules, models role- and policy-aware composite capability graphs, enforces baseline authenticity and coverage-aware CI security gates, and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and Draft 2020-12 JSON Schema artifacts.
+**Deterministic MCP security assessment, composite capability analysis, security regression detection, and continuous assurance for AI agent infrastructure.**
 
-> **Epistemic & Assurance Notice:** Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint establishes representation equality (not proof of unchanged server code), and a modeled capability graph path establishes *potential reachability under explicit assumptions*—not observed data disclosure.
+INQUISITOR is an open-source, deterministic, zero-LLM security assessment framework for **Model Context Protocol (MCP)** servers and multi-server agent fleets. It inventories exposed MCP capabilities, evaluates metadata, client configurations, static source code, and dependencies against 30 auditable rules, models role- and policy-aware composite capability graphs, enforces baseline authenticity and coverage-aware security gates, and exports reproducible Terminal, JSON, zero-JS HTML/SVG, SARIF 2.1.0, and Draft 2020-12 JSON Schema artifacts.
 
----
-
-## Release Scope (`v0.5.0rc1` — Public Release Candidate)
-
-| Tier | Capabilities |
-|---|---|
-| **Supported (Verified on Windows 11 / Python 3.13)** | Offline snapshot assessment (`IQ-001`–`IQ-010`), approved local `stdio` & Streamable HTTP/OAuth discovery (read-only, never `tools/call`), fleet rules (`IQ-101`–`IQ-104`), MCP client JSONC config audit (`IQ-201`–`IQ-204`), Python AST & TypeScript/JS static source audit (`IQ-301`–`IQ-305`), offline supply-chain audit (`IQ-401`–`IQ-404`), double-opt-in behavioral verification (`IQ-501`–`IQ-503`), composite capability graphs & diffing, baseline approval/authenticity, scoped expiring suppressions, 5-state coverage-aware gates, Terminal/JSON/HTML/SVG/SARIF reporting, 16 JSON Schema contracts |
-| **Experimental / Partially Verified** | Hardened Linux container isolation runner (`isolated_container`: argv builder & fail-closed refusal unit-tested; live container execution unverified on Windows host lacking Docker/Podman), GitHub Actions reusable gate templates (pending hosted repository setup) |
-| **Unsupported / Explicitly Out of Scope** | Unrestricted network scanning, executing untrusted third-party MCP servers without explicit authorization, automatic runtime authorization enforcement (separated for external runtime authorization systems) |
+> **Experimental Release Notice:** INQUISITOR `v0.5.0rc2` is an **experimental open-source release candidate**, not production-certified enterprise software. Core assessment runs 100% locally and deterministically without an LLM, GPU, or paid inference provider. Absence of findings never proves an MCP server is secure, a matching baseline fingerprint certifies representation equality rather than unchanged server code, and modeled capability graph paths establish *potential reachability under explicit assumptions*—not observed data disclosure.
 
 ---
 
-## Architecture
+## Why MCP Infrastructure Security Matters
 
-```mermaid
-flowchart TD
-    Target["MCP Infrastructure (Offline Snapshots / Configs / Source / Approved Targets)"]
-    Target --> Assess["Assessment Engine (30 Rules, AST/TS, Supply Chain, SSRF/Limits Guard)"]
-    Assess --> Norm["Canonical Normalization & SHA-256 Fingerprinting"]
-    Norm --> Graph["Capability Intelligence (Role/Policy Graph & Potential Flow Analysis)"]
-    Norm --> Assurance["Assurance Engine (Approved Baselines, Suppressions, Coverage Gate)"]
-    Graph --> Assurance
-    Assurance --> Reports["Analyst Interface (Terminal / JSON / Zero-JS HTML+SVG / SARIF 2.1.0 / 16 Schemas)"]
-```
+MCP servers expose local filesystems, internal APIs, databases, and external messaging surfaces directly to AI agents. Assessing servers in isolation—or delegating security verdicts solely to non-deterministic LLM prompts—creates recurring blind spots:
+- Tool descriptions, schemas, and annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`) are **untrusted server assertions**, not verified controls.
+- Individually reasonable servers (e.g., an internal HR document reader and an external partner mailer) can compose into unintended authority paths when mounted into the same agent role.
+- Server definitions and schemas drift silently across versions unless pinned to trustworthy, externally authenticated baselines.
+
+---
+
+## Principal Capabilities
+
+- **30 Deterministic Security Rules (`IQ-001`–`IQ-503`):** Protocol/schema conformance, permissive inputs, prompt-injection & Unicode indicators, annotation contradictions, high-risk sinks, sensitive data, cross-server fleet shadowing (`IQ-101`–`IQ-104`), offline MCP client JSONC configs (`IQ-201`–`IQ-204`), zero-execution Python AST & TypeScript/JS source analysis (`IQ-301`–`IQ-305`), offline supply-chain auditing (`IQ-401`–`IQ-404`), and double-opt-in behavioral verification (`IQ-501`–`IQ-503`).
+- **Role- & Policy-Aware Composite Capability Graphs (`inquisitor graph`):** Models servers, tools, resources, agent roles, data sources, destinations, execution surfaces, and trust domains with bounded traversal, composite regression diffing, and static zero-JS SVG/HTML diagrams.
+- **Continuous Assurance & Governance (`inquisitor baseline`, `inquisitor gate`):** Separates baseline representation integrity from external-digest authenticity, enforces scoped expiring suppressions (rejecting wildcards and keeping suppressed findings visible as `suppressed_not_resolved`), and returns five structured gate outcomes (`passed`=0, `failed`=1, `invalid`=2, `operational_error`=3, `incomplete`=4).
+- **Hardened Self-Protection:** Socket-bound DNS-resolution SSRF protection (single-resolution TCP binding eliminating DNS-rebinding TOCTOU while preserving TLS SNI/certificate verification), unauthenticated bounded OAuth discovery, iterative JSON depth & inventory limits, canary-tested pattern redaction, ANSI terminal sanitization, and strict zero-JS CSP HTML/SVG rendering.
+- **Interoperability Contracts:** `16` exported Draft 2020-12 JSON Schemas in `schemas/` plus OASIS SARIF 2.1.0 output.
+
+---
+
+## Operational Support Matrix (`v0.5.0rc2`)
+
+| Operational Mode | Release Status | Notes |
+|---|---|---|
+| **Offline assessment** (`scan`, `audit-config`, `audit-source`, `audit-deps`, `graph`, `gate`) | **Supported & verified** | Default mode; zero target execution, zero network I/O |
+| **Trusted local discovery** (`discover` on `stdio` approved targets) | **Supported (explicit manifest)** | Allowlisted sanitized env, `shell=False`, read-only `list_*` only (never `tools/call`); subprocess is **not** a sandbox |
+| **Approved remote discovery** (`discover` on Streamable HTTP + OAuth) | **Supported (socket-bound SSRF guard)** | HTTPS default, `follow_redirects=False`, `trust_env=False`, `retries=0`, single-resolution IP socket binding, unauthenticated bounded OAuth probes |
+| **Isolated container execution** (`isolated_container`) | **Experimental & restricted (unverified live)** | Hardened argv builder & fail-closed refusal unit-tested; live Linux runtime unverified on Windows validation host (Docker/Podman/WSL2 unavailable); restricted by default |
+| **Arbitrary untrusted server execution** | **Unsupported** | Refused by design; manifest allowlist required |
+| **Unrestricted scanning of unrelated infrastructure** | **Unsupported / out of scope** | Never supported |
 
 ---
 
 ## Installation (Python 3.12+)
 
+From source checkout or downloaded GitHub Release wheel:
+
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+# Or for development & tests:
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+
 .\.venv\Scripts\inquisitor.exe --version
 ```
 
@@ -45,43 +61,67 @@ python -m venv .venv
 
 ## Quickstart & Flagship Demonstration
 
-Reproduce the complete **Meridian Helpdesk MCP** end-to-end narrative in a single command (approved baseline -> passing gate -> regressed update -> structural diff + SARIF + HTML -> composite capability graph regression -> gate rejection -> remediated version -> SVG trend timeline):
+Reproduce the complete **Meridian Helpdesk MCP** end-to-end narrative in a single command (approved baseline -> passing gate -> regressed update -> structural diff + HTML + SARIF -> composite capability graph regression -> gate rejection -> remediation -> inline SVG history trend):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_demo.py
 ```
 
-Observed flagship results (`v0.5.0rc1`, protocol `2025-11-25`):
+Observed results on the controlled Meridian Helpdesk fixtures (`v0.5.0rc2`, MCP protocol `2025-11-25`):
 
-| Stage | Findings / Changes | Gate Outcome | Representative Artifacts (`examples/`) |
+| Stage | Observed Findings / Changes | Gate Outcome | Representative Artifacts (`examples/`) |
 |---|---|---|---|
 | **Reference A (`v1.0.0` Approved Baseline)** | `0` findings, `seq=1` approved | **PASSED** (`exit 0`) | `baseline-reference-a.json`, `gate-reference-a-pass.json` |
 | **Reference B (`v1.4.0` Security Regression)** | `17` findings (`7` High, `6` Med, `4` Low), `29` structural diffs | **FAILED** (`exit 1`) | `assessment-reference-b.html`, `regression-a-to-b.html`, `assessment-reference-b.sarif.json`, `gate-reference-b-fail.json` |
-| **Composite Capability Graph (A -> B + Mailer)** | `+2` newly introduced HIGH potential exfiltration paths | Regression (`HIGH`) | `meridian-capability-graph.html`, `meridian-capability-graph.json` |
-| **Reference C (`v1.5.0` Remediated)** | `1` Low finding (`-17` resolved) | **PASSED** (`exit 0`) | `assessment-reference-c.html`, `remediation-b-to-c.html`, `meridian-history.html` |
+| **Composite Capability Graph (A -> B + Mailer)** | `+2` newly modeled HIGH potential egress paths | Regression (`HIGH`) | `meridian-capability-graph.html`, `meridian-capability-graph.json` |
+| **Reference C (`v1.5.0` Remediated)** | `1` Low residual finding (`-17` resolved) | **PASSED** (`exit 0`) | `assessment-reference-c.html`, `remediation-b-to-c.html`, `meridian-history.html` |
 | **Partial Offline Fixture** | `3` explicit `indeterminate` conditions | Coverage gap surfaced | `assessment-partial-indeterminate.html` |
 
-See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for every CLI subcommand and exit code (`0`, `1`, `2`, `3`, `4`).
+See [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) for all commands and exit codes (`0`, `1`, `2`, `3`, `4`).
 
 ---
 
-## Empirical Evaluation Highlights (Phase VII & VIII)
+## Architecture Overview
 
-All four evaluation populations are strictly separated and never conflated ([docs/EVALUATION.md](docs/EVALUATION.md), [docs/CAPABILITY_GRAPH.md](docs/CAPABILITY_GRAPH.md)):
-
-- **Frozen 24-Case Final Holdout (`SHA-256: be5dd4a52e13...`, zero post-run rule tuning):** Precision `1.000 [0.741, 1.000]`, Recall `0.917 [0.646, 0.985]`, F1 `0.957`, FPR `0.000`, Indeterminate Detection `2/2`, `100%` reproducibility (`1.80 ms` mean, `109.23 KiB` peak).
-- **Exploratory Offline Audit of 8 Pinned Open-Source MCP Servers:** Audited strictly offline (`audit-source` + `audit-deps`, zero code execution), surfacing concrete real-world static-analysis gaps (indirect TypeScript tool registration and monorepo root lockfile placement).
-- **Controlled Fleet Graph Experiment (7 Scenarios):** Role- and policy-aware capability graphs reduced false positives from `2/3` (stateless fleet rules) to `0/3` (`TP = 2/2`, `0.11–0.39 ms`).
+```mermaid
+flowchart TD
+    Target["MCP Infrastructure (Offline Snapshots / Configs / Source / Approved Targets)"]
+    Target --> Assess["Assessment Engine (30 Rules, AST/TS, Supply Chain, Socket-Bound SSRF & Limits)"]
+    Assess --> Norm["Canonical Normalization & SHA-256 Fingerprinting"]
+    Norm --> Graph["Capability Intelligence (Role/Policy Graph & Potential Flow Analysis)"]
+    Norm --> Assurance["Assurance Engine (Approved Baselines, Expiring Suppressions, 5-State Gate)"]
+    Graph --> Assurance
+    Assurance --> Reports["Analyst Interface (Terminal / JSON / Zero-JS HTML+SVG / SARIF 2.1.0 / 16 Schemas)"]
+```
 
 ---
 
-## Documentation Index
+## Selected Experimental Results
 
-- **Getting Started & CLI:** [CLI Reference](docs/CLI_REFERENCE.md) | [CI/CD Integration Guide](docs/CI_CD_GUIDE.md) | [Contributing](CONTRIBUTING.md) | [Security Policy](SECURITY.md)
-- **Architecture & Security:** [Architecture](docs/ARCHITECTURE.md) | [Threat Model](docs/THREAT_MODEL.md) | [Rule Catalog (30 Rules)](docs/RULE_CATALOG.md) | [Capability Graph Guide](docs/CAPABILITY_GRAPH.md) | [Baseline Governance & Gates](docs/BASELINE_GOVERNANCE.md)
-- **Empirical Research & Reviews:** [Evaluation Report](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Research & Prior Art](docs/RESEARCH.md) | [Technical Article Draft](docs/ARTICLE.md)
-- **Project & Release Governance:** [Release Security Review](docs/RELEASE_SECURITY_REVIEW.md) | [Licensing Review](docs/LICENSING_REVIEW.md) | [ADRs](docs/DECISIONS.md) | [Roadmap](docs/ROADMAP.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
+Evaluated across strictly separated populations with sample sizes and 95% Wilson confidence intervals ([docs/EVALUATION.md](docs/EVALUATION.md), [docs/CAPABILITY_GRAPH.md](docs/CAPABILITY_GRAPH.md)):
+
+- **Frozen 24-Case Held-Out Controlled Corpus (`SHA-256: be5dd4a52e13...`, zero post-run rule tuning):** `11/12` positive cases detected (`91.7%` recall, 95% CI `[64.6%, 98.5%]`), `0/10` false positives (`100%` precision, 95% CI `[74.1%, 100%]`), `F1 = 0.957`, `2/2` indeterminate cases detected, `100%` deterministic reproducibility (`1.80 ms` mean). *Small synthetic corpus results do not imply universal real-world detection.*
+- **Exploratory Offline Audit of 8 Pinned Open-Source MCP Servers:** Audited strictly offline (`audit-source` + `audit-deps`, zero code execution), surfacing concrete real-world static gaps (indirect TypeScript tool registration and monorepo root lockfile placement). Exploratory findings are unlabeled and not claimed as confirmed vulnerabilities.
+- **7-Scenario Controlled Composite Capability Graph Comparison:** Role- and policy-aware capability graphs achieved `TP=2/2`, `FP=0/3` vs. `TP=2/2`, `FP=2/3` for stateless flat fleet rules (`0.11–0.39 ms` per scenario).
+
+---
+
+## Security Limitations
+
+- **Deterministic lexical ceiling:** Polite social-engineering prompt injection without trigger syntax remains a known false negative of `IQ-003`.
+- **Static analysis boundaries:** Indirect TypeScript handler registration (`0` handlers detected on 2 real TS repos) and monorepo root lockfile layouts remain known limitations.
+- **Pattern-based secret redaction:** Centralized redaction catches common token formats (AWS, GitHub, API keys, PEM blocks, Bearer headers), but cannot guarantee removal of arbitrary unstructured confidential data; treat raw evidence bundles as sensitive.
+- **Unverified live container isolation & pending hosted CI:** Live Linux container execution requires a Linux Docker/Podman host; GitHub branch protection and `CODEOWNERS` apply only after hosted repository setup.
+
+---
+
+## Documentation
+
+- [CLI Reference](docs/CLI_REFERENCE.md) | [CI/CD Integration Guide](docs/CI_CD_GUIDE.md) | [Contributing](CONTRIBUTING.md) | [Security Policy](SECURITY.md)
+- [Architecture](docs/ARCHITECTURE.md) | [Threat Model](docs/THREAT_MODEL.md) | [Rule Catalog (30 Rules)](docs/RULE_CATALOG.md) | [Capability Graph Guide](docs/CAPABILITY_GRAPH.md) | [Baseline Governance](docs/BASELINE_GOVERNANCE.md)
+- [Empirical Evaluation](docs/EVALUATION.md) | [Adjudication Methodology](docs/ADJUDICATION.md) | [Comparative Evaluation](docs/COMPARATIVE_EVALUATION.md) | [Technical Article Draft](docs/ARTICLE.md)
+- [Final Release Review](docs/FINAL_RELEASE_REVIEW.md) | [Licensing Review](docs/LICENSING_REVIEW.md) | [ADRs](docs/DECISIONS.md) | [Research Backlog](docs/RESEARCH_BACKLOG.md) | [Changelog](CHANGELOG.md)
 
 ## License
 
-Provisionally licensed under **Apache License 2.0** (`LICENSE`), subject to final human confirmation prior to public release (see [docs/LICENSING_REVIEW.md](docs/LICENSING_REVIEW.md)).
+Released under the **MIT License** — see [LICENSE](LICENSE).

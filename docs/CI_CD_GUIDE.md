@@ -36,6 +36,7 @@ jobs:
 ## Security Controls Required on Hosted Platforms
 
 1. **Out-of-Band Baseline Trust Anchor:** Store `expected_baseline_digest` in a protected GitHub Repository/Environment Variable (or check out the baseline directly from the protected default branch) so an untrusted PR cannot approve its own baseline edits.
-2. **Branch Protection & `CODEOWNERS`:** Require security-team review for edits to `.github/workflows/`, baseline files, gate policies, and suppression manifests.
-3. **Offline PR Default:** Never run `inquisitor discover` or `inquisitor verify-behavior` against untrusted pull-request server code inside privileged CI runners.
-4. **Least-Privilege Permissions:** Keep top-level `permissions: {}`, `persist-credentials: false`, and pass workflow inputs via `env:` variables rather than raw shell interpolation.
+2. **Trusted Scanner & Action Pinning:** When running against untrusted pull requests, install INQUISITOR from a pinned released wheel (verified by SHA-256 checksum) rather than running `pip install .` from an untrusted PR head, and pin third-party GitHub Actions (`actions/checkout`, `actions/setup-python`, `github/codeql-action/upload-sarif`) to full 40-character commit SHAs.
+3. **Branch Protection & `CODEOWNERS`:** Require security-team review for edits to `.github/workflows/`, baseline files, gate policies, and suppression manifests.
+4. **Offline PR Default:** Never run `inquisitor discover` or `inquisitor verify-behavior` against untrusted pull-request server code inside privileged CI runners.
+5. **Least-Privilege Permissions:** Keep top-level `permissions: {}`, `persist-credentials: false`, and pass workflow inputs via `env:` variables rather than raw shell interpolation.

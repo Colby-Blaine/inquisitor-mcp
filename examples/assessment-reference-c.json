@@ -18,7 +18,7 @@
         "listChanged": false
       }
     },
-    "collected_at": "2026-12-15T23:48:14.423687+00:00",
+    "collected_at": "2026-12-16T01:37:39.568278+00:00",
     "collection_mode": "discovery",
     "collection_status": {
       "errors": {},
@@ -219,12 +219,12 @@
     }
   ],
   "fingerprint_algorithm": "inquisitor-canonical-sha256-v1",
-  "generated_at": "2026-12-15T23:48:14.446437+00:00",
-  "inquisitor_version": "0.5.0rc1",
+  "generated_at": "2026-12-16T01:37:39.594103+00:00",
+  "inquisitor_version": "0.5.0rc2",
   "policy_name": null,
   "rule_executions": [
     {
-      "duration_ms": 1.201,
+      "duration_ms": 1.229,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-001",
@@ -232,7 +232,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.018,
+      "duration_ms": 0.019,
       "finding_count": 1,
       "notes": null,
       "rule_id": "IQ-002",
@@ -240,7 +240,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.105,
+      "duration_ms": 0.107,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-003",
@@ -248,7 +248,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.004,
+      "duration_ms": 0.005,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-004",
@@ -264,7 +264,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.02,
+      "duration_ms": 0.021,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-006",
@@ -280,7 +280,7 @@
       "status": "executed"
     },
     {
-      "duration_ms": 0.013,
+      "duration_ms": 0.011,
       "finding_count": 0,
       "notes": null,
       "rule_id": "IQ-008",

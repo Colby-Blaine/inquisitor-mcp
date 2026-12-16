@@ -11,9 +11,9 @@ This document records significant technical and security decisions made during t
 - **Rationale:** Minimizes supply chain exposure, speeds up installation on Windows/Linux/macOS, guarantees predictable deterministic behavior, and leverages the official MCP SDK for protocol-accurate discovery without re-implementing JSON-RPC framing.
 - **Reversibility:** High. CLI can later adopt `typer`/`rich` if interactive UX demands grow, without affecting core models or rule engines.
 
-## ADR-002: Apache License 2.0
+## ADR-002: Apache License 2.0 *(Superseded by ADR-015)*
 - **Date:** 2026-12-15
-- **Status:** Accepted (pending human confirmation before public release)
+- **Status:** Superseded by ADR-015 (MIT License)
 - **Decision:** License the project under Apache License 2.0.
 - **Rationale:** Standard permissive license for enterprise open-source security tooling (aligned with peers such as Snyk Agent Scan and Cisco MCP Scanner), provides explicit patent grant protection, and is compatible with MIT-licensed dependencies.
 - **Reversibility:** High prior to public publication.
@@ -96,6 +96,15 @@ This document records significant technical and security decisions made during t
 - **Status:** Accepted
 - **Decision:** Separate baseline representation integrity from authenticity by requiring an externally retained SHA-256 trust anchor (`--expected-digest`) plus monotonic `baseline_sequence` and `approval_digest`. Reject broad wildcard suppressions (`*`, `all`, `any`), preserve suppressed findings visibly as `suppressed_not_resolved`, and return distinct exit code `4` (`incomplete`) when mandatory assessment coverage is missing.
 - **Reversibility:** Medium (versioned `inquisitor.suppressions/v1`, `inquisitor.gate_result/v1`).
+
+## ADR-015: MIT License Adoption, Socket-Bound SSRF Pinning, and Experimental Container Restriction (`v0.5.0rc2`)
+- **Date:** 2026-12-15
+- **Status:** Accepted (Supersedes ADR-002)
+- **Decision:**
+  1. Adopt the standard unmodified **MIT License** (`Copyright (c) 2026 Colby Parker`) for INQUISITOR prior to initial public GitHub release.
+  2. Eliminate the DNS-rebinding TOCTOU window in `http_discovery.py` via `ValidatedAsyncNetworkBackend` (single-resolution TCP binding to validated IP while preserving original-hostname TLS SNI/cert verification) and run OAuth metadata probes through a separate unauthenticated, byte-bounded HTTP client so hostile servers cannot capture target Bearer tokens.
+  3. Restrict live container execution (`run_bounded_isolated_command`) behind explicit `allow_experimental_unverified=False` default until exercised on a Linux Docker/Podman host.
+- **Reversibility:** High for implementation guards; MIT license finalized for public release.
 - **Rationale:** Prevents accidental invocation of `tools/call` on production or read-only discovery targets while enabling deterministic verification of runtime schema enforcement and live rug-pull behavior on isolated test servers.
 - **Reversibility:** Foundational security invariant.
 

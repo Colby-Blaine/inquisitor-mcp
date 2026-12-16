@@ -1,4 +1,4 @@
-# INQUISITOR CLI Reference (`v0.5.0rc1`)
+# INQUISITOR CLI Reference (`v0.5.0rc2`)
 
 Every command documented below corresponds directly to implemented, tested CLI subcommands in `src/inquisitor/cli/main.py`.
 
@@ -25,7 +25,7 @@ Options: `--snapshot` (required), `--policy`, `--format {terminal,json,html,sari
 ### 2. Explicitly Approved Live Read-Only Discovery (`discover`)
 ```powershell
 inquisitor discover --target reference-a --manifest fixtures/configurations/approved_targets.json --save-snapshot snap.json
-inquisitor discover --target container-target --require-isolation  # fails closed (exit 3) if Podman/Docker unavailable
+inquisitor discover --target container-target --require-isolation  # experimental/unverified live; fails closed (exit 3) when isolation unavailable
 ```
 Performs `initialize` and `list_*` enumeration **only**; never invokes `tools/call`.
 

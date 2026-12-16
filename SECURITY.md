@@ -8,20 +8,22 @@ INQUISITOR is itself a security-sensitive application that parses untrusted MCP 
 
 | Version | Status | Security Fixes |
 |---|---|---|
-| `0.5.0rc1` | Release Candidate (Pre-1.0) | Active development |
+| `0.5.0rc2` | Experimental Release Candidate (Pre-1.0) | Active development |
+| `0.5.0rc1` | Historical Release Candidate | Superseded |
 | `< 0.5.0rc1` | Research baselines | Superseded |
 
 ## Reporting a Vulnerability
 
-**Do not open public issues for suspected security vulnerabilities in INQUISITOR** (such as HTML/SVG report injection, SSRF bypasses in `network_guard.py`, container isolation bypasses, ReDoS vectors, or credential leakage).
+**Do not open public issues for suspected security vulnerabilities in INQUISITOR** (such as HTML/SVG report injection, SSRF bypasses in `network_guard.py`, OAuth token handling defects, container isolation bypasses, ReDoS vectors, or credential leakage).
 
-Until an official public repository and security contact mailbox are published:
-1. Record vulnerability details privately for the project maintainer rather than posting exploit payloads publicly.
+Until an official GitHub Security Advisories workflow is enabled on the published repository:
+1. Report vulnerability details privately to the project maintainer rather than posting exploit payloads publicly.
 2. Include reproduction steps using strictly synthetic fixtures (never real credentials or third-party production servers).
 3. Describe the affected component, trust boundary violated, and expected vs. observed behavior.
 
 ## Known Bounded Limitations (Not Silent Guarantees)
 
-- Local `stdio` subprocess execution (`execution_profile: trusted_local`) is **not** a security sandbox; run untrusted servers only inside isolated environments (`isolated_container` where Podman/Docker is available) or inspect offline snapshots.
-- Live container execution has not yet been exercised on this Windows development host (no local Docker/Podman runtime installed); fail-closed refusal and hardened container argument generation are verified via unit tests.
-- Absence of findings never proves an MCP server is secure.
+- **Local subprocesses are not sandboxes:** `execution_profile: trusted_local` runs an explicitly approved local process with a sanitized environment and `shell=False`, but does **not** provide OS-level containment.
+- **Experimental container isolation:** `isolated_container` is restricted by default (`allow_experimental_unverified=False`) because Docker/Podman/WSL2 were unavailable on the Windows release validation host; live Linux verification remains pending.
+- **Pattern-based secret redaction:** Centralized redaction (`src/inquisitor/redaction.py`) catches common high-confidence credential patterns (AWS, GitHub, API keys, PEM blocks, Bearer headers) across HTML, SVG, SARIF, Terminal, and stderr outputs, but **cannot guarantee removal of arbitrary unstructured confidential data**. Treat raw captured `EvidenceBundle` artifacts as sensitive.
+- **Epistemic boundary:** Absence of findings never proves an MCP server is secure.

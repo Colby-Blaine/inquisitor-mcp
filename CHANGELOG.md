@@ -2,6 +2,16 @@
 
 All notable changes to INQUISITOR are documented in this file.
 
+## [0.5.0rc2] — 2026-12-15 (INQUISITOR-003 Consecration — Experimental Release Candidate, Tag `v0.5.0rc2`)
+
+### Changed & Fixed (Under Feature Freeze)
+- **License Conversion (Authorized):** Converted INQUISITOR from provisional Apache-2.0 to the standard unmodified **MIT License** (`Copyright (c) 2026 Colby Parker`) in `LICENSE`, `pyproject.toml`, `README.md`, and documentation while preserving all third-party attributions (`docs/LICENSING_REVIEW.md`, ADR-015).
+- **Socket-Bound DNS SSRF Defense (`src/inquisitor/collectors/network_guard.py`, `http_discovery.py`):** Fixed confirmed DNS-rebinding TOCTOU defect by introducing `ValidatedAsyncNetworkBackend`, resolving DNS once inside `connect_tcp`, rejecting multi-record responses containing any restricted IPv4/IPv6/IPv4-mapped IPv6 address, and binding TCP directly to the validated IP while preserving original-hostname TLS SNI and X.509 verification (`retries=0`, `trust_env=False`, `follow_redirects=False`).
+- **OAuth Bearer Token Isolation & Bounded Reads (`src/inquisitor/collectors/http_discovery.py`):** Fixed confirmed token-exposure defect by executing `inspect_oauth_metadata()` through a dedicated unauthenticated `httpx.AsyncClient` with a `512 KiB` response size cap and iterative JSON depth validation.
+- **Experimental Container Runner Restriction (`src/inquisitor/execution/isolated_runner.py`):** Restricted `run_bounded_isolated_command()` behind explicit `allow_experimental_unverified=False` default (Docker/Podman/WSL2 unavailable on validation host), added unique `--name` and forced `rm -f` cleanup on timeout, and added live discovery inventory limits in `mcp_discovery.py` and `http_discovery.py`.
+- **Defense-in-Depth Redaction & Sanitization (`reporting/`, `graph/visualizer.py`, `cli/main.py`):** Closed literal secret leak in SARIF rule descriptors, applied `redact_sensitive_text()` across HTML, SVG, SARIF, and Terminal outputs, sanitized ANSI escapes on `gate`/`graph` terminal renderers, enforced bounded JSON depth on CLI loaders, and deduplicated graph regression node labels.
+- **Consecration Artifacts:** Verified wheel + sdist build with SHA-256 checksums, 7-command clean-venv install, `70` passing tests, `docs/FINAL_RELEASE_REVIEW.md`, and `docs/GITHUB_RELEASE_MANIFEST.md`.
+
 ## [0.5.0rc1] — 2026-12-15 (Phase X Ascension — Public Release Candidate, Tag `v0.5.0rc1`)
 
 ### Added
